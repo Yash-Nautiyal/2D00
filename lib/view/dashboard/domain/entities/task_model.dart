@@ -1,0 +1,119 @@
+import 'package:flutter/material.dart';
+
+enum TaskPriority { low, medium, high }
+
+enum TaskStatus { pending, inProgress, completed }
+
+class SubTask {
+  final String id;
+  final String title;
+  bool isCompleted;
+
+  SubTask({required this.id, required this.title, this.isCompleted = false});
+
+  SubTask copyWith({String? id, String? title, bool? isCompleted}) {
+    return SubTask(
+      id: id ?? this.id,
+      title: title ?? this.title,
+      isCompleted: isCompleted ?? this.isCompleted,
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {'id': id, 'title': title, 'isCompleted': isCompleted};
+  }
+
+  factory SubTask.fromJson(Map<String, dynamic> json) {
+    return SubTask(
+      id: json['id'] as String,
+      title: json['title'] as String,
+      isCompleted: json['isCompleted'] as bool,
+    );
+  }
+}
+
+class Task {
+  final String id;
+  final String title;
+  final String description;
+  final DateTime dueDate;
+  final TimeOfDay dueTime;
+  final TaskPriority priority;
+  final TaskStatus status;
+  final List<SubTask> subtasks;
+  final List<String> tags;
+
+  Task({
+    required this.id,
+    required this.title,
+    required this.description,
+    required this.dueDate,
+    required this.dueTime,
+    this.priority = TaskPriority.medium,
+    this.status = TaskStatus.pending,
+    this.subtasks = const [],
+    this.tags = const [],
+  });
+
+  Task copyWith({
+    String? id,
+    String? title,
+    String? description,
+    DateTime? dueDate,
+    TimeOfDay? dueTime,
+    TaskPriority? priority,
+    TaskStatus? status,
+    List<SubTask>? subtasks,
+    List<String>? tags,
+  }) {
+    return Task(
+      id: id ?? this.id,
+      title: title ?? this.title,
+      description: description ?? this.description,
+      dueDate: dueDate ?? this.dueDate,
+      dueTime: dueTime ?? this.dueTime,
+      priority: priority ?? this.priority,
+      status: status ?? this.status,
+      subtasks: subtasks ?? this.subtasks,
+      tags: tags ?? this.tags,
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'id': id,
+      'title': title,
+      'description': description,
+      'dueDate': dueDate.toIso8601String(),
+      'dueTime': {'hour': dueTime.hour, 'minute': dueTime.minute},
+      'priority': priority.toString(),
+      'status': status.toString(),
+      'subtasks': subtasks.map((st) => st.toJson()).toList(),
+      'tags': tags,
+    };
+  }
+
+  factory Task.fromJson(Map<String, dynamic> json) {
+    return Task(
+      id: json['id'] as String,
+      title: json['title'] as String,
+      description: json['description'] as String,
+      dueDate: DateTime.parse(json['dueDate'] as String),
+      dueTime: TimeOfDay(
+        hour: (json['dueTime'] as Map<String, dynamic>)['hour'] as int,
+        minute: (json['dueTime'] as Map<String, dynamic>)['minute'] as int,
+      ),
+      priority: TaskPriority.values.firstWhere(
+        (e) => e.toString() == json['priority'],
+      ),
+      status: TaskStatus.values.firstWhere(
+        (e) => e.toString() == json['status'],
+      ),
+      subtasks:
+          (json['subtasks'] as List<dynamic>)
+              .map((st) => SubTask.fromJson(st as Map<String, dynamic>))
+              .toList(),
+      tags: (json['tags'] as List<dynamic>).map((e) => e as String).toList(),
+    );
+  }
+}
