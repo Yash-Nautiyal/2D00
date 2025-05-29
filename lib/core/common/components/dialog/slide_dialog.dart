@@ -94,15 +94,11 @@ class _SlideDialogState extends State<SlideDialog>
                             colors: [
                               widget.theme.brightness == Brightness.dark
                                   ? AppPallete.grey900.withOpacity(0.95)
-                                  : AppPallete.grey200.withOpacity(0.95),
+                                  : AppPallete.grey100.withOpacity(0.95),
 
                               widget.theme.brightness == Brightness.dark
-                                  ? AppPallete.grey900.withOpacity(0.75)
-                                  : AppPallete.grey200.withOpacity(0.75),
-
-                              widget.theme.brightness == Brightness.dark
-                                  ? AppPallete.grey900.withOpacity(0.35)
-                                  : AppPallete.grey200.withOpacity(0.35),
+                                  ? AppPallete.grey900.withOpacity(0.8)
+                                  : AppPallete.grey100.withOpacity(0.8),
                             ],
                           ),
                         ),

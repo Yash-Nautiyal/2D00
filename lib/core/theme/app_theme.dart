@@ -93,8 +93,8 @@ class AppTheme {
     brightness: Brightness.dark,
     primaryColor: AppPallete.primaryMain,
     scaffoldBackgroundColor: AppPallete.grey900,
-    dividerColor: AppPallete.grey500,
-    disabledColor: AppPallete.grey600,
+    dividerColor: AppPallete.grey600,
+    disabledColor: AppPallete.grey500,
     fontFamily: AppTypography.primaryFont,
     textTheme: TextTheme(
       displayLarge: AppTypography.headingLarge.copyWith(

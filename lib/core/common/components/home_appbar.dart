@@ -76,11 +76,11 @@ class _HomeAppBarState extends State<HomeAppBar> with TickerProviderStateMixin {
             decoration: BoxDecoration(
               color: widget.theme.scaffoldBackgroundColor.withOpacity(0.9),
               gradient: LinearGradient(
-                begin: Alignment.bottomCenter,
-                end: Alignment.topCenter,
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
                 colors: [
                   widget.theme.scaffoldBackgroundColor.withOpacity(.9),
-                  widget.theme.scaffoldBackgroundColor.withOpacity(.5),
+                  widget.theme.scaffoldBackgroundColor.withOpacity(.4),
                 ],
               ),
             ),
@@ -116,6 +116,8 @@ class _HomeAppBarState extends State<HomeAppBar> with TickerProviderStateMixin {
               onPressed: () {},
               icon: SvgPicture.asset(
                 'assets/icons/ic-bell.svg',
+                color: widget.theme.disabledColor,
+
                 width: 24,
                 height: 24,
               ),
@@ -128,6 +130,7 @@ class _HomeAppBarState extends State<HomeAppBar> with TickerProviderStateMixin {
             turns: turnsTween.animate(_controller),
             child: SvgPicture.asset(
               'assets/icons/ic-settings.svg',
+              color: widget.theme.disabledColor,
               width: 24,
               height: 24,
             ),

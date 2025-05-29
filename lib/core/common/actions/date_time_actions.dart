@@ -1,3 +1,5 @@
+import 'package:flutter/material.dart' show TimeOfDay;
+
 bool isSameDay(DateTime a, DateTime b) {
   return a.year == b.year && a.month == b.month && a.day == b.day;
 }
@@ -29,4 +31,14 @@ String formatRelativeTime(DateTime time) {
   if (diff.inMinutes < 60) return '${diff.inMinutes} min';
   if (diff.inHours < 24) return '${diff.inHours} hr';
   return '${diff.inDays} days';
+}
+
+String formatDateTime(DateTime dateTime) {
+  return '${dateTime.day}-${dateTime.month}-${dateTime.year}';
+}
+
+String formatTime(TimeOfDay timeOfDay) {
+  final hour = timeOfDay.hour.toString().padLeft(2, '0');
+  final minute = timeOfDay.minute.toString().padLeft(2, '0');
+  return '$hour:$minute';
 }

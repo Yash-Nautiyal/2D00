@@ -2,7 +2,19 @@ import 'package:flutter/material.dart';
 
 enum TaskPriority { low, medium, high }
 
-enum TaskStatus { pending, inProgress, completed }
+enum TaskStatus { todo, inProgress, completed, overdue }
+
+class TaskData {
+  final TaskStatus status;
+  final double value;
+  final Color color;
+
+  TaskData({
+    this.status = TaskStatus.todo,
+    required this.value,
+    required this.color,
+  });
+}
 
 class SubTask {
   final String id;
@@ -39,7 +51,7 @@ class Task {
   final DateTime dueDate;
   final TimeOfDay dueTime;
   final TaskPriority priority;
-  final TaskStatus status;
+  TaskStatus status;
   final List<SubTask> subtasks;
   final List<String> tags;
 
@@ -50,7 +62,7 @@ class Task {
     required this.dueDate,
     required this.dueTime,
     this.priority = TaskPriority.medium,
-    this.status = TaskStatus.pending,
+    this.status = TaskStatus.todo,
     this.subtasks = const [],
     this.tags = const [],
   });

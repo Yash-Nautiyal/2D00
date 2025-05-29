@@ -5,8 +5,6 @@ import 'package:task_app/core/theme/app_theme.dart';
 import 'package:task_app/core/theme/bloc/theme_bloc.dart';
 import 'package:task_app/view/layout/presentation/pages/layout.dart';
 
-// main.dart
-
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await FastCachedImageConfig.init(
@@ -27,7 +25,7 @@ class MyApp extends StatelessWidget {
         builder:
             (context, state) => AnimatedTheme(
               data: state.isDarkMode ? AppTheme.darkTheme : AppTheme.lightTheme,
-              duration: const Duration(milliseconds: 200),
+              duration: const Duration(milliseconds: 100),
               child: MaterialApp(
                 title: 'EmployeeOS',
                 debugShowCheckedModeBanner: false,
