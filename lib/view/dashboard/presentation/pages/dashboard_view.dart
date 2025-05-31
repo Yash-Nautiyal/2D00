@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:syncfusion_flutter_calendar/calendar.dart';
 import 'package:task_app/view/dashboard/domain/entities/task_model.dart';
+import 'package:task_app/view/dashboard/presentation/widgets/calendar_chart.dart';
 import 'package:task_app/view/dashboard/presentation/widgets/db_add_button.dart';
 import 'package:task_app/view/dashboard/presentation/widgets/db_filters.dart';
 import 'package:task_app/view/dashboard/presentation/widgets/db_header.dart';
 import 'package:task_app/view/dashboard/presentation/widgets/db_tab_bar.dart';
+import 'package:task_app/view/dashboard/presentation/widgets/distribution_chart.dart';
 import 'package:task_app/view/dashboard/presentation/widgets/empty_tasks.dart';
 import 'package:task_app/view/dashboard/presentation/widgets/task_card.dart';
 import 'package:task_app/view/dashboard/presentation/widgets/tasks_chart.dart';
@@ -14,49 +15,6 @@ class DashboardView extends StatefulWidget {
 
   @override
   State<DashboardView> createState() => _DashboardViewState();
-}
-
-class TaskDataSource extends CalendarDataSource {
-  TaskDataSource(List<Task> tasks) {
-    appointments =
-        tasks
-            .map(
-              (task) => Appointment(
-                startTime: DateTime(
-                  task.dueDate.year,
-                  task.dueDate.month,
-                  task.dueDate.day,
-                  task.dueTime.hour,
-                  task.dueTime.minute,
-                ),
-                endTime: DateTime(
-                  task.dueDate.year,
-                  task.dueDate.month,
-                  task.dueDate.day,
-                  task.dueTime.hour,
-                  task.dueTime.minute,
-                ).add(const Duration(hours: 1)),
-                subject: task.title,
-                notes: task.description,
-                color: _getStatusColor(task.status),
-                id: task,
-              ),
-            )
-            .toList();
-  }
-
-  Color _getStatusColor(TaskStatus status) {
-    switch (status) {
-      case TaskStatus.completed:
-        return Colors.green;
-      case TaskStatus.inProgress:
-        return Colors.orange;
-      case TaskStatus.overdue:
-        return Colors.red;
-      case TaskStatus.todo:
-        return Colors.blue;
-    }
-  }
 }
 
 class _DashboardViewState extends State<DashboardView>
@@ -131,6 +89,36 @@ class _DashboardViewState extends State<DashboardView>
       status: TaskStatus.todo,
       tags: ['planning'],
     ),
+    Task(
+      id: '5',
+      title: 'Plan Execution',
+      description: 'Execute the quarterly plan.',
+      dueDate: DateTime.now().add(const Duration(days: 3)),
+      dueTime: const TimeOfDay(hour: 12, minute: 0),
+      priority: TaskPriority.high,
+      status: TaskStatus.overdue,
+      tags: ['planning'],
+    ),
+    Task(
+      id: '5',
+      title: 'Plan Execution',
+      description: 'Execute the quarterly plan.',
+      dueDate: DateTime.now().add(const Duration(days: 3)),
+      dueTime: const TimeOfDay(hour: 12, minute: 0),
+      priority: TaskPriority.high,
+      status: TaskStatus.completed,
+      tags: ['planning'],
+    ),
+    Task(
+      id: '5',
+      title: 'Plan Execution',
+      description: 'Execute the quarterly plan.',
+      dueDate: DateTime.now().add(const Duration(days: 3)),
+      dueTime: const TimeOfDay(hour: 12, minute: 0),
+      priority: TaskPriority.high,
+      status: TaskStatus.inProgress,
+      tags: ['planning'],
+    ),
   ];
 
   List<Task> get _sortedTasks {
@@ -201,57 +189,6 @@ class _DashboardViewState extends State<DashboardView>
         _expandController.forward();
       });
     }
-  }
-
-  Color _getStatusColor(TaskStatus status) {
-    switch (status) {
-      case TaskStatus.completed:
-        return Colors.green;
-      case TaskStatus.inProgress:
-        return Colors.orange;
-      case TaskStatus.overdue:
-        return Colors.red;
-      case TaskStatus.todo:
-        return Colors.blue;
-    }
-  }
-
-  String _formatTime(TimeOfDay timeOfDay) {
-    final hour = timeOfDay.hourOfPeriod;
-    final minute = timeOfDay.minute.toString().padLeft(2, '0');
-    final period = timeOfDay.period == DayPeriod.am ? 'AM' : 'PM';
-    final displayHour = hour == 0 ? 12 : hour;
-    return '$displayHour:$minute $period';
-  }
-
-  Widget _buildEventCard(Task task, ThemeData theme) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 8),
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: _getStatusColor(task.status),
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            task.title,
-            style: theme.textTheme.titleSmall?.copyWith(
-              color: Colors.white,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            '${_formatTime(task.dueTime)} - ${_formatTime(TimeOfDay(hour: (task.dueTime.hour + 1) % 24, minute: task.dueTime.minute))}',
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: Colors.white.withOpacity(0.9),
-            ),
-          ),
-        ],
-      ),
-    );
   }
 
   @override
@@ -404,191 +341,12 @@ class _DashboardViewState extends State<DashboardView>
                       child: Padding(
                         padding: const EdgeInsets.symmetric(
                           horizontal: 20.0,
-                        ).copyWith(bottom: 10),
+                        ).copyWith(bottom: 20),
                         child: Column(
                           children: [
                             TasksChart(theme: theme),
                             const SizedBox(height: 20),
-                            // Calendar Section
-                            Container(
-                              height: 400,
-                              decoration: BoxDecoration(
-                                color: theme.colorScheme.surface,
-                                borderRadius: BorderRadius.circular(12),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: Colors.black.withOpacity(0.05),
-                                    blurRadius: 10,
-                                    offset: const Offset(0, 2),
-                                  ),
-                                ],
-                              ),
-                              child: SfCalendar(
-                                view: CalendarView.month,
-                                showTodayButton: false,
-                                showNavigationArrow: true,
-                                backgroundColor: theme.colorScheme.surface,
-                                headerStyle: CalendarHeaderStyle(
-                                  textStyle: theme.textTheme.titleLarge
-                                      ?.copyWith(
-                                        color: theme.colorScheme.primary,
-                                        fontWeight: FontWeight.bold,
-                                      ),
-                                ),
-                                cellBorderColor: theme.colorScheme.outline
-                                    .withOpacity(0.1),
-                                todayHighlightColor: theme.colorScheme.primary,
-                                selectionDecoration: BoxDecoration(
-                                  color: theme.colorScheme.primary.withOpacity(
-                                    0.2,
-                                  ),
-                                  shape: BoxShape.circle,
-                                ),
-                                monthViewSettings: MonthViewSettings(
-                                  showAgenda: false,
-                                  monthCellStyle: MonthCellStyle(
-                                    textStyle: theme.textTheme.bodyMedium
-                                        ?.copyWith(
-                                          color: theme.colorScheme.tertiary,
-                                        ),
-                                    leadingDatesTextStyle: theme
-                                        .textTheme
-                                        .bodyMedium
-                                        ?.copyWith(
-                                          color: theme.colorScheme.tertiary
-                                              .withOpacity(0.5),
-                                        ),
-                                    trailingDatesTextStyle: theme
-                                        .textTheme
-                                        .bodyMedium
-                                        ?.copyWith(
-                                          color: theme.colorScheme.tertiary
-                                              .withOpacity(0.5),
-                                        ),
-                                  ),
-                                  appointmentDisplayMode:
-                                      MonthAppointmentDisplayMode.indicator,
-                                ),
-                                dataSource: TaskDataSource(_tasks),
-                                onTap: (CalendarTapDetails details) {
-                                  if (details.targetElement ==
-                                      CalendarElement.calendarCell) {
-                                    setState(() {
-                                      _selectedDate = details.date!;
-                                    });
-                                  }
-                                },
-                                monthCellBuilder: (context, details) {
-                                  // ignore: unused_local_variable
-                                  final tasksOnDate =
-                                      _tasks
-                                          .where(
-                                            (task) =>
-                                                task.dueDate.year ==
-                                                    details.date.year &&
-                                                task.dueDate.month ==
-                                                    details.date.month &&
-                                                task.dueDate.day ==
-                                                    details.date.day,
-                                          )
-                                          .toList();
-
-                                  return Container(
-                                    decoration: BoxDecoration(
-                                      border: Border.all(
-                                        color: theme.colorScheme.outline
-                                            .withOpacity(0.1),
-                                      ),
-                                    ),
-                                    child: Stack(
-                                      children: [
-                                        Center(
-                                          child: Text(
-                                            details.date.day.toString(),
-                                            style: theme.textTheme.bodyMedium
-                                                ?.copyWith(
-                                                  color:
-                                                      details.date.month ==
-                                                              DateTime.now()
-                                                                  .month
-                                                          ? theme
-                                                              .colorScheme
-                                                              .tertiary
-                                                          : theme
-                                                              .colorScheme
-                                                              .tertiary
-                                                              .withOpacity(0.5),
-                                                ),
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  );
-                                },
-                              ),
-                            ),
-                            const SizedBox(height: 20),
-                            // Events Section
-                            Container(
-                              width: double.infinity,
-                              padding: const EdgeInsets.all(16),
-                              decoration: BoxDecoration(
-                                color: theme.colorScheme.surface,
-                                borderRadius: BorderRadius.circular(12),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: Colors.black.withOpacity(0.05),
-                                    blurRadius: 10,
-                                    offset: const Offset(0, 2),
-                                  ),
-                                ],
-                              ),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Row(
-                                    children: [
-                                      Container(
-                                        width: 4,
-                                        height: 20,
-                                        decoration: BoxDecoration(
-                                          color: theme.colorScheme.primary,
-                                          borderRadius: BorderRadius.circular(
-                                            2,
-                                          ),
-                                        ),
-                                      ),
-                                      const SizedBox(width: 12),
-                                      Text(
-                                        '${_selectedDate.day} ${_getMonthName(_selectedDate.month)}',
-                                        style: theme.textTheme.titleMedium
-                                            ?.copyWith(
-                                              fontWeight: FontWeight.bold,
-                                            ),
-                                      ),
-                                    ],
-                                  ),
-                                  const SizedBox(height: 16),
-                                  if (_selectedDateTasks.isEmpty)
-                                    Text(
-                                      'No events for this date',
-                                      style: theme.textTheme.bodyMedium
-                                          ?.copyWith(
-                                            color: theme.colorScheme.tertiary
-                                                .withOpacity(0.7),
-                                          ),
-                                    )
-                                  else
-                                    ...(_selectedDateTasks
-                                        .map(
-                                          (task) =>
-                                              _buildEventCard(task, theme),
-                                        )
-                                        .toList()),
-                                ],
-                              ),
-                            ),
-                            const SizedBox(height: 100),
+                            TaskDistributionChart(tasks: _tasks),
                           ],
                         ),
                       ),
@@ -600,24 +358,6 @@ class _DashboardViewState extends State<DashboardView>
         ],
       ),
     );
-  }
-
-  String _getMonthName(int month) {
-    const months = [
-      'January',
-      'February',
-      'March',
-      'April',
-      'May',
-      'June',
-      'July',
-      'August',
-      'September',
-      'October',
-      'November',
-      'December',
-    ];
-    return months[month - 1];
   }
 }
 

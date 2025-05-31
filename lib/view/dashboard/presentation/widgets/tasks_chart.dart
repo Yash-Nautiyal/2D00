@@ -1,20 +1,28 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart';
 import 'package:syncfusion_flutter_charts/charts.dart';
+import 'package:task_app/core/common/components/animated_toggle_button.dart';
 import 'package:task_app/core/theme/app_pallete.dart';
 import 'package:task_app/view/dashboard/domain/entities/task_model.dart';
 
-class TasksChart extends StatelessWidget {
+class TasksChart extends StatefulWidget {
   final ThemeData theme;
 
   const TasksChart({super.key, required this.theme});
+
+  @override
+  State<TasksChart> createState() => _TasksChartState();
+}
+
+class _TasksChartState extends State<TasksChart>
+    with SingleTickerProviderStateMixin {
+  bool showWeekView = true;
 
   @override
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 15),
       decoration: BoxDecoration(
-        color: theme.colorScheme.surface,
+        color: widget.theme.colorScheme.surface,
         borderRadius: BorderRadius.circular(16),
       ),
       child: Column(
@@ -25,7 +33,7 @@ class TasksChart extends StatelessWidget {
                 width: 5,
                 height: 35,
                 decoration: BoxDecoration(
-                  color: theme.primaryColor,
+                  color: widget.theme.primaryColor,
                   borderRadius: BorderRadius.only(
                     topRight: Radius.circular(2),
                     bottomRight: Radius.circular(2),
@@ -35,17 +43,25 @@ class TasksChart extends StatelessWidget {
               const SizedBox(width: 10),
               Text(
                 'Tasks This Month',
-                style: theme.textTheme.titleMedium?.copyWith(
+                style: widget.theme.textTheme.titleMedium?.copyWith(
                   fontWeight: FontWeight.w700,
                 ),
               ),
+              const Spacer(),
+              AnimatedToggleButton(
+                values: const ["Week", "Month"],
+                theme: widget.theme,
+                initialIndex: showWeekView ? 0 : 1,
+                onToggle: (value) {},
+              ),
+              const SizedBox(width: 10),
             ],
           ),
           const SizedBox(height: 8),
           Text(
-            'Breakdown by status (month)',
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: theme.colorScheme.onSurface.withOpacity(0.6),
+            'Breakdown by status (${showWeekView ? 'week' : 'month'})',
+            style: widget.theme.textTheme.bodySmall?.copyWith(
+              color: widget.theme.colorScheme.onSurface.withOpacity(0.6),
             ),
           ),
           SizedBox(
@@ -60,8 +76,8 @@ class TasksChart extends StatelessWidget {
                 isResponsive: true,
                 shouldAlwaysShowScrollbar: false,
                 toggleSeriesVisibility: true,
-                textStyle: theme.textTheme.bodySmall?.copyWith(
-                  color: theme.disabledColor,
+                textStyle: widget.theme.textTheme.bodySmall?.copyWith(
+                  color: widget.theme.disabledColor,
                 ),
                 legendItemBuilder: (legendText, series, point, seriesIndex) {
                   return Row(
@@ -79,8 +95,8 @@ class TasksChart extends StatelessWidget {
                       Text(
                         legendText.split(".")[1].substring(0, 1).toUpperCase() +
                             legendText.split(".")[1].substring(1).toLowerCase(),
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: theme.disabledColor,
+                        style: widget.theme.textTheme.bodySmall?.copyWith(
+                          color: widget.theme.disabledColor,
                         ),
                       ),
                     ],
@@ -93,7 +109,7 @@ class TasksChart extends StatelessWidget {
                     width: 100,
                     height: 100,
                     decoration: BoxDecoration(
-                      color: theme.colorScheme.surface,
+                      color: widget.theme.colorScheme.surface,
                       shape: BoxShape.circle,
                     ),
                     child: Column(
@@ -102,14 +118,14 @@ class TasksChart extends StatelessWidget {
                       children: [
                         Text(
                           "Total",
-                          style: theme.textTheme.bodyLarge?.copyWith(
-                            color: theme.disabledColor,
+                          style: widget.theme.textTheme.bodyLarge?.copyWith(
+                            color: widget.theme.disabledColor,
                           ),
                         ),
                         Text(
                           "4",
-                          style: theme.textTheme.titleLarge?.copyWith(
-                            color: theme.disabledColor,
+                          style: widget.theme.textTheme.titleLarge?.copyWith(
+                            color: widget.theme.disabledColor,
                             fontWeight: FontWeight.w700,
                           ),
                         ),
@@ -158,7 +174,7 @@ class TasksChart extends StatelessWidget {
                   innerRadius: '70%',
                   animationDuration: 500,
                   cornerStyle: CornerStyle.bothFlat,
-                  strokeColor: theme.colorScheme.surface,
+                  strokeColor: widget.theme.colorScheme.surface,
                   strokeWidth: 2,
                 ),
               ],
