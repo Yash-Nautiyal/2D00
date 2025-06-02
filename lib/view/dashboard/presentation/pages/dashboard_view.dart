@@ -1,15 +1,16 @@
 import 'package:flutter/material.dart';
+import 'package:task_app/core/common/actions/task_actions.dart';
 import 'package:task_app/core/common/components/home_appbar.dart';
 import 'package:task_app/view/dashboard/domain/entities/task_model.dart';
-import 'package:task_app/view/dashboard/presentation/widgets/add_task_dialog.dart';
+import 'package:task_app/view/dashboard/presentation/widgets/dialogs/add_task_dialog.dart';
 import 'package:task_app/view/dashboard/presentation/widgets/db_add_button.dart';
 import 'package:task_app/view/dashboard/presentation/widgets/db_filters.dart';
 import 'package:task_app/view/dashboard/presentation/widgets/db_header.dart';
 import 'package:task_app/view/dashboard/presentation/widgets/db_tab_bar.dart';
-import 'package:task_app/view/dashboard/presentation/widgets/distribution_chart.dart';
+import 'package:task_app/view/dashboard/presentation/widgets/charts/distribution_chart.dart';
 import 'package:task_app/view/dashboard/presentation/widgets/empty_tasks.dart';
 import 'package:task_app/view/dashboard/presentation/widgets/task_card.dart';
-import 'package:task_app/view/dashboard/presentation/widgets/tasks_chart.dart';
+import 'package:task_app/view/dashboard/presentation/widgets/charts/tasks_chart.dart';
 
 class DashboardView extends StatefulWidget {
   const DashboardView({super.key});
@@ -134,60 +135,16 @@ class _DashboardViewState extends State<DashboardView>
   }
 
   // Get filtered tasks based on selected tab
-  List<Task> _getFilteredTasks(int tabIndex) {
-    final now = DateTime.now();
-    final today = DateTime(now.year, now.month, now.day);
-    final tomorrow = today.add(const Duration(days: 1));
-    final weekEnd = today.add(const Duration(days: 7));
-    final monthEnd = DateTime(now.year, now.month + 1, now.day);
 
-    switch (tabIndex) {
-      case 0: // Today
-        return _sortedTasks.where((task) {
-          final taskDate = DateTime(
-            task.dueDate.year,
-            task.dueDate.month,
-            task.dueDate.day,
-          );
-          return taskDate == today && task.status != TaskStatus.completed;
-        }).toList();
-      case 1: // Tomorrow
-        return _sortedTasks.where((task) {
-          final taskDate = DateTime(
-            task.dueDate.year,
-            task.dueDate.month,
-            task.dueDate.day,
-          );
-          return taskDate == tomorrow && task.status != TaskStatus.completed;
-        }).toList();
-      case 2: // This Week
-        return _sortedTasks.where((task) {
-          return task.dueDate.isBefore(weekEnd) &&
-              task.dueDate.isAfter(today.subtract(const Duration(days: 1))) &&
-              task.status != TaskStatus.completed;
-        }).toList();
-      case 3: // This Month
-        return _sortedTasks.where((task) {
-          return task.dueDate.isBefore(monthEnd) &&
-              task.dueDate.isAfter(today.subtract(const Duration(days: 1))) &&
-              task.status != TaskStatus.completed;
-        }).toList();
-      case 4: // Completed
-        return _sortedTasks
-            .where((task) => task.status == TaskStatus.completed)
-            .toList();
-      default:
-        return _sortedTasks;
-    }
-  }
-
-  void _showAddTaskDialog() {
+  void _showAddTaskDialog({Task? task, bool isEdit = false}) {
     showDialog(
       context: context,
       barrierDismissible: false,
 
       builder:
           (context) => AddTaskDialog(
+            isEdit: isEdit,
+            task: task,
             theme: Theme.of(context),
             onTaskCreated: (task) {
               setState(() {
@@ -260,7 +217,11 @@ class _DashboardViewState extends State<DashboardView>
     return Column(
       children: [
         if (priorityTask != null)
-          TaskCard(task: priorityTask, onEdit: () {}, onDelete: () {}),
+          TaskCard(
+            task: priorityTask,
+            onEdit: () => _showAddTaskDialog(task: priorityTask, isEdit: true),
+            onDelete: () {},
+          ),
         AnimatedSlide(
           offset: Offset(0, _showAllTasks ? 0 : 0.1),
           duration: const Duration(milliseconds: 300),
@@ -363,7 +324,10 @@ class _DashboardViewState extends State<DashboardView>
             child: AnimatedBuilder(
               animation: _tabController,
               builder: (context, child) {
-                final filteredTasks = _getFilteredTasks(_tabController.index);
+                final filteredTasks = getFilteredTasks(
+                  _tabController.index,
+                  _sortedTasks,
+                );
                 return Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 4.0),
                   child: _buildTasksList(filteredTasks),

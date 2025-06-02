@@ -40,6 +40,7 @@ class CustomTextfield extends StatelessWidget {
       onChanged: (value) => onchange(value),
       maxLines: maxLines,
       minLines: minLines,
+      style: theme.textTheme.titleSmall?.copyWith(fontSize: 15),
       decoration: InputDecoration(
         labelText: labelText?.isNotEmpty == true ? labelText : null,
         hintText: hintText,

@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:task_app/core/common/actions/date_time_actions.dart'
     show formatDateTime, formatTime;
+import 'package:task_app/core/common/actions/task_actions.dart'
+    show getPriorityColor;
 import 'package:task_app/core/theme/app_pallete.dart';
 import 'package:task_app/view/dashboard/domain/entities/task_model.dart';
 
@@ -89,7 +91,7 @@ class _TaskCardState extends State<TaskCard> {
                     vertical: 4,
                   ),
                   decoration: BoxDecoration(
-                    color: _getPriorityColor(widget.task.priority, theme),
+                    color: getPriorityColor(widget.task.priority),
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Text(
@@ -170,7 +172,7 @@ class _TaskCardState extends State<TaskCard> {
                               children: [
                                 IconButton(
                                   icon: const Icon(Icons.edit, size: 20),
-                                  onPressed: () {},
+                                  onPressed: () => widget.onEdit?.call(),
                                   color: theme.primaryColor,
                                 ),
                                 IconButton(
@@ -264,16 +266,5 @@ class _TaskCardState extends State<TaskCard> {
         ),
       ),
     );
-  }
-
-  Color _getPriorityColor(TaskPriority priority, ThemeData theme) {
-    switch (priority) {
-      case TaskPriority.low:
-        return AppPallete.successMain;
-      case TaskPriority.medium:
-        return AppPallete.warningMain;
-      case TaskPriority.high:
-        return AppPallete.errorMain;
-    }
   }
 }

@@ -24,6 +24,7 @@ class AnimatedToggleButton extends StatefulWidget {
 class _AnimatedToggleButtonState extends State<AnimatedToggleButton>
     with SingleTickerProviderStateMixin {
   late AnimationController _animationController;
+  // ignore: unused_field
   late Animation<double> _animation;
   late int _selectedIndex;
 
