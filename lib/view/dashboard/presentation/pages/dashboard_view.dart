@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:task_app/core/common/components/home_appbar.dart';
 import 'package:task_app/view/dashboard/domain/entities/task_model.dart';
-import 'package:task_app/view/dashboard/presentation/widgets/calendar_chart.dart';
+import 'package:task_app/view/dashboard/presentation/widgets/add_task_dialog.dart';
 import 'package:task_app/view/dashboard/presentation/widgets/db_add_button.dart';
 import 'package:task_app/view/dashboard/presentation/widgets/db_filters.dart';
 import 'package:task_app/view/dashboard/presentation/widgets/db_header.dart';
@@ -24,7 +25,6 @@ class _DashboardViewState extends State<DashboardView>
   late AnimationController _expandController;
   final tabs = ['Today', 'Tomorrow', 'This Week', 'This Month', 'Completed'];
   bool _showAllTasks = false;
-  DateTime _selectedDate = DateTime.now();
 
   // Sample tasks
   final List<Task> _tasks = [
@@ -90,8 +90,8 @@ class _DashboardViewState extends State<DashboardView>
       tags: ['planning'],
     ),
     Task(
-      id: '5',
-      title: 'Plan Execution',
+      id: '6',
+      title: 'Plan Execution 2',
       description: 'Execute the quarterly plan.',
       dueDate: DateTime.now().add(const Duration(days: 3)),
       dueTime: const TimeOfDay(hour: 12, minute: 0),
@@ -100,20 +100,10 @@ class _DashboardViewState extends State<DashboardView>
       tags: ['planning'],
     ),
     Task(
-      id: '5',
-      title: 'Plan Execution',
+      id: '7',
+      title: 'Plan Execution 3',
       description: 'Execute the quarterly plan.',
-      dueDate: DateTime.now().add(const Duration(days: 3)),
-      dueTime: const TimeOfDay(hour: 12, minute: 0),
-      priority: TaskPriority.high,
-      status: TaskStatus.completed,
-      tags: ['planning'],
-    ),
-    Task(
-      id: '5',
-      title: 'Plan Execution',
-      description: 'Execute the quarterly plan.',
-      dueDate: DateTime.now().add(const Duration(days: 3)),
+      dueDate: DateTime.now().add(const Duration(days: 7)),
       dueTime: const TimeOfDay(hour: 12, minute: 0),
       priority: TaskPriority.high,
       status: TaskStatus.inProgress,
@@ -143,20 +133,81 @@ class _DashboardViewState extends State<DashboardView>
     return _sortedTasks.first;
   }
 
-  List<Task> get _selectedDateTasks {
-    return _tasks
-        .where(
-          (task) =>
-              task.dueDate.year == _selectedDate.year &&
-              task.dueDate.month == _selectedDate.month &&
-              task.dueDate.day == _selectedDate.day,
-        )
-        .toList()
-      ..sort((a, b) {
-        return (a.dueTime.hour * 60 + a.dueTime.minute).compareTo(
-          b.dueTime.hour * 60 + b.dueTime.minute,
-        );
-      });
+  // Get filtered tasks based on selected tab
+  List<Task> _getFilteredTasks(int tabIndex) {
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final tomorrow = today.add(const Duration(days: 1));
+    final weekEnd = today.add(const Duration(days: 7));
+    final monthEnd = DateTime(now.year, now.month + 1, now.day);
+
+    switch (tabIndex) {
+      case 0: // Today
+        return _sortedTasks.where((task) {
+          final taskDate = DateTime(
+            task.dueDate.year,
+            task.dueDate.month,
+            task.dueDate.day,
+          );
+          return taskDate == today && task.status != TaskStatus.completed;
+        }).toList();
+      case 1: // Tomorrow
+        return _sortedTasks.where((task) {
+          final taskDate = DateTime(
+            task.dueDate.year,
+            task.dueDate.month,
+            task.dueDate.day,
+          );
+          return taskDate == tomorrow && task.status != TaskStatus.completed;
+        }).toList();
+      case 2: // This Week
+        return _sortedTasks.where((task) {
+          return task.dueDate.isBefore(weekEnd) &&
+              task.dueDate.isAfter(today.subtract(const Duration(days: 1))) &&
+              task.status != TaskStatus.completed;
+        }).toList();
+      case 3: // This Month
+        return _sortedTasks.where((task) {
+          return task.dueDate.isBefore(monthEnd) &&
+              task.dueDate.isAfter(today.subtract(const Duration(days: 1))) &&
+              task.status != TaskStatus.completed;
+        }).toList();
+      case 4: // Completed
+        return _sortedTasks
+            .where((task) => task.status == TaskStatus.completed)
+            .toList();
+      default:
+        return _sortedTasks;
+    }
+  }
+
+  void _showAddTaskDialog() {
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+
+      builder:
+          (context) => AddTaskDialog(
+            theme: Theme.of(context),
+            onTaskCreated: (task) {
+              setState(() {
+                _tasks.add(task);
+              });
+
+              // Optional: Show success message
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text('Task "${task.title}" created successfully!'),
+                  backgroundColor: Colors.green,
+                  behavior: SnackBarBehavior.floating,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+              );
+            },
+          ),
+    );
   }
 
   @override
@@ -199,162 +250,143 @@ class _DashboardViewState extends State<DashboardView>
     super.dispose();
   }
 
+  Widget _buildTasksList(List<Task> filteredTasks) {
+    if (filteredTasks.isEmpty) {
+      return const EmptyTasks();
+    }
+
+    final priorityTask = _priorityTask;
+
+    return Column(
+      children: [
+        if (priorityTask != null)
+          TaskCard(task: priorityTask, onEdit: () {}, onDelete: () {}),
+        AnimatedSlide(
+          offset: Offset(0, _showAllTasks ? 0 : 0.1),
+          duration: const Duration(milliseconds: 300),
+          curve: Curves.easeOutCubic,
+          child: AnimatedOpacity(
+            opacity: _showAllTasks ? 1.0 : 0.0,
+            duration: const Duration(milliseconds: 200),
+            curve: Curves.easeOut,
+            child: SizeTransition(
+              sizeFactor: _expandController,
+              child: Column(
+                children:
+                    filteredTasks
+                        .map(
+                          (task) => TaskCard(
+                            task: task,
+                            onEdit: () {},
+                            onDelete: () {},
+                          ),
+                        )
+                        .toList(),
+              ),
+            ),
+          ),
+        ),
+        Container(
+          margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          decoration: BoxDecoration(
+            color: Theme.of(context).dividerColor.withAlpha(50),
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: InkWell(
+            onTap: _toggleTaskList,
+            borderRadius: BorderRadius.circular(12),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(
+                    _showAllTasks ? 'Collapse' : 'View All Tasks',
+                    style: Theme.of(context).textTheme.labelLarge,
+                  ),
+                  const SizedBox(width: 8),
+                  AnimatedRotation(
+                    turns: _showAllTasks ? 0.5 : 0,
+                    duration: const Duration(milliseconds: 300),
+                    child: Icon(
+                      Icons.expand_more,
+                      color: Theme.of(context).colorScheme.tertiary,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(height: 16),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return NestedScrollView(
-      headerSliverBuilder:
-          (context, innerBoxIsScrolled) => [
-            SliverToBoxAdapter(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 20.0,
-                ).copyWith(top: 130),
-                child: Column(
-                  children: [
-                    const SizedBox(height: 10),
-                    DbHeader(theme: theme, controller: _controller),
-                    const SizedBox(height: 20),
-                    DbFilters(theme: theme),
-                    const SizedBox(height: 20),
-                    DbAddButton(theme: theme),
-                  ],
-                ),
+    return Scaffold(
+      extendBodyBehindAppBar: true,
+      appBar: HomeAppBar(theme: theme, dashboardPage: true),
+      body: CustomScrollView(
+        slivers: [
+          // Header Section (Stationary)
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: 20.0,
+              ).copyWith(top: 130),
+              child: Column(
+                children: [
+                  const SizedBox(height: 10),
+                  DbHeader(theme: theme, controller: _controller),
+                  const SizedBox(height: 20),
+                  DbFilters(theme: theme),
+                  const SizedBox(height: 20),
+                  DbAddButton(theme: theme, onPressed: _showAddTaskDialog),
+                ],
               ),
             ),
-            SliverOverlapAbsorber(
-              handle: NestedScrollView.sliverOverlapAbsorberHandleFor(context),
-              sliver: SliverPersistentHeader(
-                pinned: true,
-                delegate: _SliverAppBarDelegate(
-                  DbTabBar(
-                    theme: theme,
-                    tabController: _tabController,
-                    tabs: tabs,
-                  ),
-                ),
-              ),
+          ),
+
+          // Persistent Tab Bar
+          SliverPersistentHeader(
+            pinned: true,
+            delegate: _SliverAppBarDelegate(
+              DbTabBar(theme: theme, tabController: _tabController, tabs: tabs),
             ),
-          ],
-      body: TabBarView(
-        controller: _tabController,
-        children: [
-          // ignore: unused_local_variable
-          for (final tab in tabs)
-            Builder(
-              builder: (BuildContext context) {
-                return CustomScrollView(
-                  slivers: [
-                    SliverOverlapInjector(
-                      handle: NestedScrollView.sliverOverlapAbsorberHandleFor(
-                        context,
-                      ),
-                    ),
-                    SliverToBoxAdapter(
-                      child:
-                          _tasks.isEmpty
-                              ? const EmptyTasks()
-                              : Column(
-                                children: [
-                                  if (_priorityTask != null)
-                                    TaskCard(
-                                      task: _priorityTask!,
-                                      onEdit: () {},
-                                      onDelete: () {},
-                                    ),
-                                  AnimatedSlide(
-                                    offset: Offset(0, _showAllTasks ? 0 : 0.1),
-                                    duration: const Duration(milliseconds: 300),
-                                    curve: Curves.easeOutCubic,
-                                    child: AnimatedOpacity(
-                                      opacity: _showAllTasks ? 1.0 : 0.0,
-                                      duration: const Duration(
-                                        milliseconds: 200,
-                                      ),
-                                      curve: Curves.easeOut,
-                                      child: SizeTransition(
-                                        sizeFactor: _expandController,
-                                        child: Column(
-                                          children:
-                                              _sortedTasks
-                                                  .map(
-                                                    (task) => TaskCard(
-                                                      task: task,
-                                                      onEdit: () {},
-                                                      onDelete: () {},
-                                                    ),
-                                                  )
-                                                  .toList(),
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                  Container(
-                                    margin: const EdgeInsets.symmetric(
-                                      horizontal: 16,
-                                      vertical: 8,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      color: theme.dividerColor.withAlpha(50),
-                                      borderRadius: BorderRadius.circular(12),
-                                    ),
-                                    child: InkWell(
-                                      onTap: _toggleTaskList,
-                                      borderRadius: BorderRadius.circular(12),
-                                      child: Padding(
-                                        padding: const EdgeInsets.symmetric(
-                                          horizontal: 20,
-                                          vertical: 12,
-                                        ),
-                                        child: Row(
-                                          mainAxisAlignment:
-                                              MainAxisAlignment.center,
-                                          children: [
-                                            Text(
-                                              _showAllTasks
-                                                  ? 'Collapse'
-                                                  : 'View All Tasks',
-                                              style: theme.textTheme.labelLarge,
-                                            ),
-                                            const SizedBox(width: 8),
-                                            AnimatedRotation(
-                                              turns: _showAllTasks ? 0.5 : 0,
-                                              duration: const Duration(
-                                                milliseconds: 300,
-                                              ),
-                                              child: Icon(
-                                                Icons.expand_more,
-                                                color:
-                                                    theme.colorScheme.tertiary,
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                  const SizedBox(height: 16),
-                                ],
-                              ),
-                    ),
-                    SliverToBoxAdapter(
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 20.0,
-                        ).copyWith(bottom: 20),
-                        child: Column(
-                          children: [
-                            TasksChart(theme: theme),
-                            const SizedBox(height: 20),
-                            TaskDistributionChart(tasks: _tasks),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ],
+          ),
+
+          // Tasks Section (Affected by tabs)
+          SliverToBoxAdapter(
+            child: AnimatedBuilder(
+              animation: _tabController,
+              builder: (context, child) {
+                final filteredTasks = _getFilteredTasks(_tabController.index);
+                return Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 4.0),
+                  child: _buildTasksList(filteredTasks),
                 );
               },
             ),
+          ),
+
+          // Charts Section (Stationary)
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: 20.0,
+              ).copyWith(bottom: 20),
+              child: Column(
+                children: [
+                  TasksChart(theme: theme),
+                  const SizedBox(height: 20),
+                  TaskDistributionChart(tasks: _tasks),
+                ],
+              ),
+            ),
+          ),
         ],
       ),
     );

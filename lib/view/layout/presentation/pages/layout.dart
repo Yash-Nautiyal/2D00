@@ -16,8 +16,7 @@ class _LayoutState extends State<Layout> {
     return Scaffold(
       extendBodyBehindAppBar: true,
       appBar: HomeAppBar(theme: theme, dashboardPage: true),
-      //
-      body: DashboardView(),
+      body: const DashboardView(),
     );
   }
 }

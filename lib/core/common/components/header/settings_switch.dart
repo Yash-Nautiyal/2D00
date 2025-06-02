@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:task_app/core/theme/app_pallete.dart';
 import 'package:task_app/core/theme/bloc/theme_bloc.dart';
 
 class SettingsSwitch extends StatelessWidget {
@@ -47,19 +46,7 @@ class SettingsSwitch extends StatelessWidget {
                       scale: 0.65,
                       child: Switch(
                         value: state.isDarkMode,
-                        thumbColor: WidgetStatePropertyAll(
-                          theme.brightness == Brightness.dark
-                              ? AppPallete.black
-                              : AppPallete.white,
-                        ),
-                        trackOutlineColor: WidgetStatePropertyAll(
-                          Colors.transparent,
-                        ),
-                        trackColor: WidgetStatePropertyAll(
-                          theme.brightness == Brightness.dark
-                              ? AppPallete.white
-                              : AppPallete.grey400,
-                        ),
+
                         onChanged: (_) => onSwitch(),
                       ),
                     ),

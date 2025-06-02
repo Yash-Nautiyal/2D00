@@ -86,6 +86,53 @@ class AppTheme {
         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
       ),
     ),
+    timePickerTheme: TimePickerThemeData(
+      confirmButtonStyle: ButtonStyle(
+        shape: WidgetStatePropertyAll(
+          RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+        ),
+        backgroundColor: WidgetStatePropertyAll(AppPallete.grey800),
+        foregroundColor: WidgetStatePropertyAll(AppPallete.white),
+      ),
+      cancelButtonStyle: ButtonStyle(
+        shape: WidgetStatePropertyAll(
+          RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+        ),
+        foregroundColor: WidgetStatePropertyAll(AppPallete.grey500),
+      ),
+      dayPeriodTextColor: WidgetStateColor.resolveWith(
+        (states) =>
+            states.contains(WidgetState.selected)
+                ? AppPallete.white
+                : AppPallete.grey800,
+      ),
+      dayPeriodColor: WidgetStateColor.resolveWith(
+        (states) =>
+            states.contains(WidgetState.selected)
+                ? AppPallete.grey800
+                : AppPallete.white,
+      ),
+    ),
+    datePickerTheme: DatePickerThemeData(
+      confirmButtonStyle: ButtonStyle(
+        shape: WidgetStatePropertyAll(
+          RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+        ),
+        backgroundColor: WidgetStatePropertyAll(AppPallete.grey800),
+        foregroundColor: WidgetStatePropertyAll(AppPallete.white),
+      ),
+      cancelButtonStyle: ButtonStyle(
+        shape: WidgetStatePropertyAll(
+          RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+        ),
+        foregroundColor: WidgetStatePropertyAll(AppPallete.grey500),
+      ),
+    ),
+    switchTheme: SwitchThemeData(
+      thumbColor: WidgetStatePropertyAll(AppPallete.white),
+      trackOutlineColor: WidgetStatePropertyAll(Colors.transparent),
+      trackColor: WidgetStatePropertyAll(AppPallete.grey400),
+    ),
   );
 
   // Theme Data for Dark Mode
@@ -167,6 +214,41 @@ class AppTheme {
         padding: WidgetStatePropertyAll(EdgeInsets.all(5)),
         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
       ),
+    ),
+    timePickerTheme: TimePickerThemeData(
+      confirmButtonStyle: ButtonStyle(
+        shape: WidgetStatePropertyAll(
+          RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+        ),
+        backgroundColor: WidgetStatePropertyAll(AppPallete.white),
+        foregroundColor: WidgetStatePropertyAll(AppPallete.grey800),
+      ),
+      cancelButtonStyle: ButtonStyle(
+        shape: WidgetStatePropertyAll(
+          RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+        ),
+        foregroundColor: WidgetStatePropertyAll(AppPallete.grey500),
+      ),
+    ),
+    datePickerTheme: DatePickerThemeData(
+      confirmButtonStyle: ButtonStyle(
+        shape: WidgetStatePropertyAll(
+          RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+        ),
+        backgroundColor: WidgetStatePropertyAll(AppPallete.white),
+        foregroundColor: WidgetStatePropertyAll(AppPallete.grey800),
+      ),
+      cancelButtonStyle: ButtonStyle(
+        shape: WidgetStatePropertyAll(
+          RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+        ),
+        foregroundColor: WidgetStatePropertyAll(AppPallete.grey500),
+      ),
+    ),
+    switchTheme: SwitchThemeData(
+      thumbColor: WidgetStatePropertyAll(AppPallete.black),
+      trackOutlineColor: WidgetStatePropertyAll(Colors.transparent),
+      trackColor: WidgetStatePropertyAll(AppPallete.white),
     ),
   );
 }

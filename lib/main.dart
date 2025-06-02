@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:task_app/core/theme/app_theme.dart';
 import 'package:task_app/core/theme/bloc/theme_bloc.dart';
+import 'package:task_app/view/dashboard/presentation/pages/dashboard_view.dart';
 import 'package:task_app/view/layout/presentation/pages/layout.dart';
 
 void main() async {
@@ -32,7 +33,7 @@ class MyApp extends StatelessWidget {
                 theme: AppTheme.lightTheme,
                 darkTheme: AppTheme.darkTheme,
                 themeMode: state.isDarkMode ? ThemeMode.dark : ThemeMode.light,
-                home: const Layout(), // your root screen
+                home: const DashboardView(), // your root screen
               ),
             ),
       ),

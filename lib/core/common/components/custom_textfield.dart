@@ -10,6 +10,9 @@ class CustomTextfield extends StatelessWidget {
   final bool? isPasswordVisible;
   final Function? onClickPasswordVisisble;
   final int? maxLines;
+  final int? minLines;
+  final bool? close;
+  final Function? onClose;
 
   const CustomTextfield({
     super.key,
@@ -22,6 +25,9 @@ class CustomTextfield extends StatelessWidget {
     this.labelText,
     this.isPasswordVisible,
     this.maxLines = 1,
+    this.minLines = 1,
+    this.close = false,
+    this.onClose,
   });
 
   @override
@@ -33,26 +39,33 @@ class CustomTextfield extends StatelessWidget {
       onTapOutside: (event) => FocusManager.instance.primaryFocus?.unfocus(),
       onChanged: (value) => onchange(value),
       maxLines: maxLines,
-      minLines: 1,
+      minLines: minLines,
       decoration: InputDecoration(
         labelText: labelText?.isNotEmpty == true ? labelText : null,
         hintText: hintText,
         hintStyle: theme.textTheme.bodyMedium?.copyWith(fontSize: 15),
         labelStyle: theme.textTheme.bodyMedium?.copyWith(fontSize: 15),
-        suffixIcon: isPasswordVisible != null
-            ? IconButton(
-                icon: Icon(
-                  (isPasswordVisible ?? false)
-                      ? Icons.visibility
-                      : Icons.visibility_off,
-                ),
-                onPressed: () {
-                  if (onClickPasswordVisisble != null) {
-                    onClickPasswordVisisble!(); // Invoke the function
-                  }
-                },
-              )
-            : null,
+
+        suffixIcon:
+            isPasswordVisible != null
+                ? IconButton(
+                  icon: Icon(
+                    (isPasswordVisible ?? false)
+                        ? Icons.visibility
+                        : Icons.visibility_off,
+                  ),
+                  onPressed: () {
+                    if (onClickPasswordVisisble != null) {
+                      onClickPasswordVisisble!(); // Invoke the function
+                    }
+                  },
+                )
+                : close!
+                ? IconButton(
+                  icon: Icon(Icons.close, color: theme.disabledColor, size: 18),
+                  onPressed: () => onClose!(),
+                )
+                : null,
       ),
     );
   }

@@ -1,11 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:table_calendar/table_calendar.dart';
+import 'package:task_app/core/theme/app_pallete.dart';
 import 'package:task_app/view/dashboard/domain/entities/task_model.dart';
 
 class CalenderDistribution extends StatefulWidget {
   final List<Task> tasks;
-
-  const CalenderDistribution({super.key, required this.tasks});
+  final ThemeData theme;
+  const CalenderDistribution({
+    super.key,
+    required this.tasks,
+    required this.theme,
+  });
 
   @override
   State<CalenderDistribution> createState() => _CalenderDistributionState();
@@ -79,8 +84,8 @@ class _CalenderDistributionState extends State<CalenderDistribution>
             padding: const EdgeInsets.only(top: 2),
             child: Wrap(
               alignment: WrapAlignment.center,
-              spacing: 2,
-              runSpacing: 2,
+              spacing: 10,
+              runSpacing: 25,
               children: [
                 if (counts[TaskStatus.todo]! > 0)
                   _buildModernIndicator(
@@ -102,7 +107,7 @@ class _CalenderDistributionState extends State<CalenderDistribution>
                   ),
                 if (counts[TaskStatus.overdue]! > 0)
                   _buildModernIndicator(
-                    Colors.red,
+                    AppPallete.errorMain,
                     counts[TaskStatus.overdue]!,
                     TaskStatus.overdue,
                   ),
@@ -136,11 +141,10 @@ class _CalenderDistributionState extends State<CalenderDistribution>
       child: Text(
         count.toString(),
         textAlign: TextAlign.center,
-        style: const TextStyle(
+        style: widget.theme.textTheme.bodySmall!.copyWith(
           color: Colors.white,
-          fontSize: 8,
-          fontWeight: FontWeight.w600,
-          height: 1.2,
+          fontSize: 8.5,
+          fontWeight: FontWeight.w900,
         ),
       ),
     );
@@ -179,10 +183,10 @@ class _CalenderDistributionState extends State<CalenderDistribution>
           const SizedBox(width: 6),
           Text(
             label,
-            style: TextStyle(
+            style: widget.theme.textTheme.bodySmall!.copyWith(
+              fontWeight: FontWeight.w600,
+              color: color,
               fontSize: 11,
-              fontWeight: FontWeight.w500,
-              color: color.withOpacity(0.9),
             ),
           ),
         ],
@@ -190,10 +194,19 @@ class _CalenderDistributionState extends State<CalenderDistribution>
     );
   }
 
+  bool _hasIncompleteTasks(DateTime month) {
+    final previousMonthTasks = widget.tasks.where(
+      (task) =>
+          (task.dueDate.year < month.year ||
+              (task.dueDate.year == month.year &&
+                  task.dueDate.month < month.month)) &&
+          task.status != TaskStatus.completed,
+    );
+    return previousMonthTasks.isNotEmpty;
+  }
+
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
     return Column(
       children: [
         // Legend at the top
@@ -207,7 +220,7 @@ class _CalenderDistributionState extends State<CalenderDistribution>
               _buildModernLegendItem('To Do', Colors.blue),
               _buildModernLegendItem('In Progress', Colors.orange),
               _buildModernLegendItem('Completed', Colors.green),
-              _buildModernLegendItem('Overdue', Colors.red),
+              _buildModernLegendItem('Overdue', AppPallete.errorMain),
             ],
           ),
         ),
@@ -220,7 +233,7 @@ class _CalenderDistributionState extends State<CalenderDistribution>
             gradient: LinearGradient(
               colors: [
                 Colors.transparent,
-                theme.colorScheme.outline.withOpacity(0.3),
+                widget.theme.colorScheme.outline.withOpacity(0.3),
                 Colors.transparent,
               ],
             ),
@@ -229,7 +242,7 @@ class _CalenderDistributionState extends State<CalenderDistribution>
 
         const SizedBox(height: 8),
 
-        // Calendar - Removed AnimatedBuilder wrapper
+        // Calendar
         Flexible(
           child: TableCalendar<Task>(
             firstDay: DateTime.utc(2010, 10, 16),
@@ -245,87 +258,88 @@ class _CalenderDistributionState extends State<CalenderDistribution>
             },
             startingDayOfWeek: StartingDayOfWeek.monday,
 
-            // Enhanced header style
             headerStyle: HeaderStyle(
               formatButtonVisible: false,
               titleCentered: true,
-              leftChevronIcon: Icon(
-                Icons.chevron_left_rounded,
-                color: theme.colorScheme.primary,
-                size: 28,
+              leftChevronIcon: Stack(
+                children: [
+                  Icon(
+                    Icons.chevron_left_rounded,
+                    color: widget.theme.colorScheme.primary,
+                    size: 28,
+                  ),
+                  if (_hasIncompleteTasks(_focusedDay))
+                    Positioned(
+                      right: 0,
+                      top: 0,
+                      child: Container(
+                        width: 8,
+                        height: 8,
+                        decoration: BoxDecoration(
+                          color: AppPallete.errorMain,
+                          shape: BoxShape.circle,
+                        ),
+                      ),
+                    ),
+                ],
               ),
               rightChevronIcon: Icon(
                 Icons.chevron_right_rounded,
-                color: theme.colorScheme.primary,
+                color: widget.theme.colorScheme.primary,
                 size: 28,
               ),
-              titleTextStyle: theme.textTheme.titleLarge!.copyWith(
+              titleTextStyle: widget.theme.textTheme.titleLarge!.copyWith(
                 fontWeight: FontWeight.w600,
-                color: theme.colorScheme.onSurface,
+                color: widget.theme.colorScheme.onSurface,
               ),
               headerPadding: const EdgeInsets.symmetric(vertical: 8),
             ),
 
-            // Enhanced day of week style
             daysOfWeekStyle: DaysOfWeekStyle(
-              weekdayStyle: theme.textTheme.bodySmall!.copyWith(
+              weekdayStyle: widget.theme.textTheme.bodySmall!.copyWith(
                 fontWeight: FontWeight.w600,
-                color: theme.colorScheme.onSurface.withOpacity(0.7),
+                color: widget.theme.colorScheme.onSurface.withOpacity(0.7),
               ),
-              weekendStyle: theme.textTheme.bodySmall!.copyWith(
+              weekendStyle: widget.theme.textTheme.bodySmall!.copyWith(
                 fontWeight: FontWeight.w600,
-                color: theme.colorScheme.error.withOpacity(0.7),
+                color: widget.theme.colorScheme.error.withOpacity(0.7),
               ),
             ),
 
-            // Enhanced calendar style
             calendarStyle: CalendarStyle(
               outsideDaysVisible: false,
               cellMargin: const EdgeInsets.all(4),
               cellPadding: const EdgeInsets.all(0),
-
-              // Default day style
-              defaultTextStyle: theme.textTheme.bodyMedium!.copyWith(
+              defaultTextStyle: widget.theme.textTheme.bodyMedium!.copyWith(
                 fontWeight: FontWeight.w500,
               ),
-
-              // Weekend style
-              weekendTextStyle: theme.textTheme.bodyMedium!.copyWith(
-                color: theme.colorScheme.error.withOpacity(0.8),
+              weekendTextStyle: widget.theme.textTheme.bodyMedium!.copyWith(
+                color: widget.theme.colorScheme.error.withOpacity(0.8),
                 fontWeight: FontWeight.w500,
               ),
-
-              // Today style - Simple, no animations
               todayDecoration: BoxDecoration(
-                color: theme.colorScheme.primary.withOpacity(0.2),
+                color: widget.theme.colorScheme.primary.withOpacity(0.2),
                 shape: BoxShape.circle,
                 border: Border.all(
-                  color: theme.colorScheme.primary.withOpacity(0.5),
+                  color: widget.theme.colorScheme.primary.withOpacity(0.5),
                   width: 1,
                 ),
               ),
-              todayTextStyle: theme.textTheme.bodyMedium!.copyWith(
-                color: theme.colorScheme.primary,
+              todayTextStyle: widget.theme.textTheme.bodyMedium!.copyWith(
+                color: widget.theme.primaryColor,
                 fontWeight: FontWeight.w600,
               ),
-
-              // Selected day style - Simple, no animations
               selectedDecoration: BoxDecoration(
-                color: theme.colorScheme.primary,
+                color: widget.theme.colorScheme.primary,
                 shape: BoxShape.circle,
               ),
               selectedTextStyle: const TextStyle(
                 color: Colors.white,
                 fontWeight: FontWeight.w600,
               ),
-
-              // Marker style
-              markersMaxCount: 1,
-              markerDecoration: const BoxDecoration(color: Colors.transparent),
             ),
 
             onDaySelected: (selectedDay, focusedDay) {
-              // Simple state update without animations
               setState(() {
                 _selectedDay = selectedDay;
                 _focusedDay = focusedDay;
@@ -334,7 +348,6 @@ class _CalenderDistributionState extends State<CalenderDistribution>
             },
 
             onPageChanged: (focusedDay) {
-              // Animate only indicators on page change
               _indicatorAnimationController.reset();
               _indicatorAnimationController.forward();
 
@@ -343,10 +356,56 @@ class _CalenderDistributionState extends State<CalenderDistribution>
               });
             },
 
-            // Only use markerBuilder - remove custom builders to avoid duplicate indicators
+            eventLoader: (day) => _getTasksForDay(day),
+
             calendarBuilders: CalendarBuilders(
               markerBuilder: (context, day, tasks) {
                 return _buildTaskIndicators(day);
+              },
+              defaultBuilder: (context, day, focusedDay) {
+                final dayTasks =
+                    widget.tasks
+                        .where(
+                          (t) =>
+                              t.dueDate.year == day.year &&
+                              t.dueDate.month == day.month &&
+                              t.dueDate.day == day.day,
+                        )
+                        .toList();
+
+                if (dayTasks.isEmpty) {
+                  return Center(child: Text('${day.day}'));
+                }
+
+                Color borderColor;
+
+                if (dayTasks.any((t) => t.status == TaskStatus.overdue)) {
+                  borderColor = AppPallete.errorMain;
+                } else if (dayTasks.any(
+                  (t) => t.status == TaskStatus.inProgress,
+                )) {
+                  borderColor = AppPallete.warningMain;
+                } else if (dayTasks.any((t) => t.status == TaskStatus.todo)) {
+                  borderColor = AppPallete.infoMain;
+                } else {
+                  borderColor = AppPallete.successMain;
+                }
+
+                return Container(
+                  margin: const EdgeInsets.all(4),
+                  decoration: BoxDecoration(
+                    border: Border.all(
+                      color: borderColor.withAlpha(200),
+                      width: 1,
+                    ),
+                    shape: BoxShape.circle,
+                  ),
+                  alignment: Alignment.center,
+                  child: Text(
+                    '${day.day}',
+                    style: TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                );
               },
             ),
           ),

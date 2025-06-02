@@ -3,14 +3,16 @@ import 'package:task_app/core/theme/app_pallete.dart';
 
 class DbAddButton extends StatelessWidget {
   final ThemeData theme;
-  const DbAddButton({super.key, required this.theme});
+  final VoidCallback? onPressed;
+
+  const DbAddButton({super.key, required this.theme, this.onPressed});
 
   @override
   Widget build(BuildContext context) {
     return SizedBox(
       width: double.infinity,
       child: TextButton(
-        onPressed: () {},
+        onPressed: () => onPressed?.call(),
         style: ButtonStyle(
           shape: MaterialStateProperty.all(
             RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
