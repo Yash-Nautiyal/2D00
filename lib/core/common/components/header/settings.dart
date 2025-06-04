@@ -31,17 +31,6 @@ class SettingsDialog extends StatelessWidget {
               ),
             ],
           ),
-
-          Column(
-            children: [
-              SettingsSwitch(
-                theme: theme,
-                icon: 'assets/icons/common/ic-moon.svg',
-                title: 'Dark Mode',
-                onSwitch: () => {},
-              ),
-            ],
-          ),
         ],
       ),
     );

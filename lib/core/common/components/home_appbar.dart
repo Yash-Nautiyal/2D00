@@ -12,6 +12,8 @@ class HomeAppBar extends StatefulWidget implements PreferredSizeWidget {
   final bool dashboardPage;
   final bool landingPage;
   final Function? onPressed;
+  final int currentIndex;
+  final Function(int, String?)? onPageChanged;
   const HomeAppBar({
     super.key,
     required this.theme,
@@ -19,6 +21,8 @@ class HomeAppBar extends StatefulWidget implements PreferredSizeWidget {
     this.dashboardPage = false,
     this.landingPage = false,
     this.onPressed,
+    this.currentIndex = 0,
+    this.onPageChanged,
   });
 
   @override
@@ -91,19 +95,25 @@ class _HomeAppBarState extends State<HomeAppBar> with TickerProviderStateMixin {
       actions: [
         if (widget.dashboardPage) ...[
           IconButton(
-            onPressed: () {},
+            onPressed: () => widget.onPageChanged?.call(0, null),
             icon: SvgPicture.asset(
               'assets/icons/nav/ic-home.svg',
-              color: widget.theme.disabledColor,
+              color:
+                  widget.currentIndex == 0
+                      ? widget.theme.colorScheme.primaryContainer
+                      : widget.theme.disabledColor,
               width: 24,
               height: 24,
             ),
           ),
           IconButton(
-            onPressed: () {},
+            onPressed: () => widget.onPageChanged?.call(1, null),
             icon: SvgPicture.asset(
               'assets/icons/nav/ic-list-bold-duotone.svg',
-              color: widget.theme.disabledColor,
+              color:
+                  widget.currentIndex == 1
+                      ? widget.theme.colorScheme.primaryContainer
+                      : widget.theme.disabledColor,
               width: 24,
               height: 24,
             ),

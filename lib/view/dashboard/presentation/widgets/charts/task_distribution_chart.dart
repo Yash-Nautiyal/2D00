@@ -29,10 +29,12 @@ class TaskDistributionChart extends StatefulWidget {
   final List<Task> tasks;
   final ChartViewType initialView;
   final bool showToggle;
+  final Function(int, String?) navigationToTaskList;
 
   const TaskDistributionChart({
     super.key,
     required this.tasks,
+    required this.navigationToTaskList,
     this.initialView = ChartViewType.week,
     this.showToggle = true,
   });
@@ -434,7 +436,11 @@ class _TaskDistributionChartState extends State<TaskDistributionChart>
               height: currentView == ChartViewType.week ? 400 : 500,
               child:
                   currentView == ChartViewType.month
-                      ? CalenderDistribution(tasks: widget.tasks, theme: theme)
+                      ? CalenderDistribution(
+                        tasks: widget.tasks,
+                        theme: theme,
+                        navigationToTaskList: widget.navigationToTaskList,
+                      )
                       : SfCartesianChart(
                         legend: const Legend(isVisible: false),
                         plotAreaBorderWidth: 0,

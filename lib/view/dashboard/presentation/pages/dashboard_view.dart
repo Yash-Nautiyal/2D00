@@ -1,19 +1,20 @@
 import 'package:flutter/material.dart';
 import 'package:task_app/core/common/actions/task_actions.dart';
-import 'package:task_app/core/common/components/home_appbar.dart';
+import 'package:task_app/core/common/test_tasks.dart';
 import 'package:task_app/view/dashboard/domain/entities/task_model.dart';
-import 'package:task_app/view/dashboard/presentation/widgets/dialogs/add_task_dialog.dart';
+
 import 'package:task_app/view/dashboard/presentation/widgets/db_add_button.dart';
 import 'package:task_app/view/dashboard/presentation/widgets/db_filters.dart';
 import 'package:task_app/view/dashboard/presentation/widgets/db_header.dart';
 import 'package:task_app/view/dashboard/presentation/widgets/db_tab_bar.dart';
-import 'package:task_app/view/dashboard/presentation/widgets/charts/distribution_chart.dart';
+import 'package:task_app/view/dashboard/presentation/widgets/charts/task_distribution_chart.dart';
 import 'package:task_app/view/dashboard/presentation/widgets/empty_tasks.dart';
 import 'package:task_app/view/dashboard/presentation/widgets/task_card.dart';
 import 'package:task_app/view/dashboard/presentation/widgets/charts/tasks_chart.dart';
 
 class DashboardView extends StatefulWidget {
-  const DashboardView({super.key});
+  final Function(int, String?) onPageChanged;
+  const DashboardView({super.key, required this.onPageChanged});
 
   @override
   State<DashboardView> createState() => _DashboardViewState();
@@ -28,92 +29,9 @@ class _DashboardViewState extends State<DashboardView>
   bool _showAllTasks = false;
 
   // Sample tasks
-  final List<Task> _tasks = [
-    Task(
-      id: '1',
-      title: 'Complete Project Documentation',
-      description:
-          'Write comprehensive documentation for the Flutter project including setup instructions and architecture overview.',
-      dueDate: DateTime.now().add(const Duration(days: 2)),
-      dueTime: const TimeOfDay(hour: 17, minute: 0),
-      priority: TaskPriority.high,
-      status: TaskStatus.inProgress,
-      subtasks: [
-        SubTask(id: '1.1', title: 'Write Setup Guide', isCompleted: true),
-        SubTask(id: '1.2', title: 'Document Architecture'),
-        SubTask(id: '1.3', title: 'Add API Documentation'),
-      ],
-      tags: ['documentation', 'project'],
-    ),
-    Task(
-      id: '2',
-      title: 'Design Review Meeting',
-      description:
-          'Review new UI designs with the design team and gather feedback.',
-      dueDate: DateTime.now(),
-      dueTime: const TimeOfDay(hour: 14, minute: 30),
-      priority: TaskPriority.medium,
-      status: TaskStatus.todo,
-      tags: ['meeting', 'design'],
-    ),
-    Task(
-      id: '3',
-      title: 'Bug Fixes',
-      description: 'Address reported bugs in the latest release.',
-      dueDate: DateTime.now().add(const Duration(days: 1)),
-      dueTime: const TimeOfDay(hour: 16, minute: 0),
-      priority: TaskPriority.high,
-      status: TaskStatus.overdue,
-      subtasks: [
-        SubTask(id: '3.1', title: 'Fix Navigation Issue'),
-        SubTask(id: '3.2', title: 'Resolve State Management Bug'),
-      ],
-      tags: ['bug', 'urgent'],
-    ),
-    Task(
-      id: '4',
-      title: 'General Meeting',
-      description: 'Weekly team sync meeting.',
-      dueDate: DateTime.now().add(const Duration(days: 1)),
-      dueTime: const TimeOfDay(hour: 9, minute: 0),
-      priority: TaskPriority.medium,
-      status: TaskStatus.completed,
-      tags: ['meeting'],
-    ),
-    Task(
-      id: '5',
-      title: 'Plan Execution',
-      description: 'Execute the quarterly plan.',
-      dueDate: DateTime.now().add(const Duration(days: 3)),
-      dueTime: const TimeOfDay(hour: 12, minute: 0),
-      priority: TaskPriority.high,
-      status: TaskStatus.todo,
-      tags: ['planning'],
-    ),
-    Task(
-      id: '6',
-      title: 'Plan Execution 2',
-      description: 'Execute the quarterly plan.',
-      dueDate: DateTime.now().add(const Duration(days: 3)),
-      dueTime: const TimeOfDay(hour: 12, minute: 0),
-      priority: TaskPriority.high,
-      status: TaskStatus.overdue,
-      tags: ['planning'],
-    ),
-    Task(
-      id: '7',
-      title: 'Plan Execution 3',
-      description: 'Execute the quarterly plan.',
-      dueDate: DateTime.now().add(const Duration(days: 7)),
-      dueTime: const TimeOfDay(hour: 12, minute: 0),
-      priority: TaskPriority.high,
-      status: TaskStatus.inProgress,
-      tags: ['planning'],
-    ),
-  ];
 
   List<Task> get _sortedTasks {
-    return List<Task>.from(_tasks)..sort((a, b) {
+    return List<Task>.from(tasks)..sort((a, b) {
       // First sort by priority
       int priorityCompare = b.priority.index.compareTo(a.priority.index);
       if (priorityCompare != 0) return priorityCompare;
@@ -130,40 +48,30 @@ class _DashboardViewState extends State<DashboardView>
   }
 
   Task? get _priorityTask {
-    if (_tasks.isEmpty) return null;
-    return _sortedTasks.first;
+    if (tasks.isEmpty) return null;
+    final filteredTasks = getFilteredTasks(_tabController.index, _sortedTasks);
+    if (filteredTasks.isEmpty) return null;
+    return filteredTasks.first;
   }
 
   // Get filtered tasks based on selected tab
-
   void _showAddTaskDialog({Task? task, bool isEdit = false}) {
-    showDialog(
+    showAddTaskDialog(
       context: context,
-      barrierDismissible: false,
-
-      builder:
-          (context) => AddTaskDialog(
-            isEdit: isEdit,
-            task: task,
-            theme: Theme.of(context),
-            onTaskCreated: (task) {
-              setState(() {
-                _tasks.add(task);
-              });
-
-              // Optional: Show success message
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text('Task "${task.title}" created successfully!'),
-                  backgroundColor: Colors.green,
-                  behavior: SnackBarBehavior.floating,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                ),
-              );
-            },
-          ),
+      task: task,
+      isEdit: isEdit,
+      onTaskCreated: (task) {
+        setState(() {
+          if (isEdit) {
+            final index = tasks.indexWhere((t) => t.id == task.id);
+            if (index != -1) {
+              tasks[index] = task;
+            }
+          } else {
+            tasks.add(task);
+          }
+        });
+      },
     );
   }
 
@@ -262,7 +170,9 @@ class _DashboardViewState extends State<DashboardView>
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Text(
-                    _showAllTasks ? 'Collapse' : 'View All Tasks',
+                    _showAllTasks
+                        ? 'Collapse'
+                        : 'View All Tasks (${filteredTasks.length})',
                     style: Theme.of(context).textTheme.labelLarge,
                   ),
                   const SizedBox(width: 8),
@@ -289,7 +199,6 @@ class _DashboardViewState extends State<DashboardView>
     final theme = Theme.of(context);
     return Scaffold(
       extendBodyBehindAppBar: true,
-      appBar: HomeAppBar(theme: theme, dashboardPage: true),
       body: CustomScrollView(
         slivers: [
           // Header Section (Stationary)
@@ -346,7 +255,10 @@ class _DashboardViewState extends State<DashboardView>
                 children: [
                   TasksChart(theme: theme),
                   const SizedBox(height: 20),
-                  TaskDistributionChart(tasks: _tasks),
+                  TaskDistributionChart(
+                    tasks: tasks,
+                    navigationToTaskList: widget.onPageChanged,
+                  ),
                 ],
               ),
             ),

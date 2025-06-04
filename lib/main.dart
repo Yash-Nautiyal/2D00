@@ -33,7 +33,7 @@ class MyApp extends StatelessWidget {
                 theme: AppTheme.lightTheme,
                 darkTheme: AppTheme.darkTheme,
                 themeMode: state.isDarkMode ? ThemeMode.dark : ThemeMode.light,
-                home: const DashboardView(), // your root screen
+                home: const Layout(), // your root screen
               ),
             ),
       ),
