@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:task_app/core/theme/app_pallete.dart';
 import 'package:task_app/view/dashboard/domain/entities/task_model.dart';
-import 'package:task_app/view/taskList/presentation/pages/task_list.dart';
 
 class ChartTaskItem extends StatelessWidget {
   final Task task;

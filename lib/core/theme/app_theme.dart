@@ -114,6 +114,11 @@ class AppTheme {
       ),
     ),
     datePickerTheme: DatePickerThemeData(
+      dividerColor: AppPallete.grey500,
+      dayStyle: AppTypography.bodyMedium,
+      headerHeadlineStyle: AppTypography.headingMedium,
+      yearStyle: AppTypography.bodyMedium,
+      weekdayStyle: AppTypography.bodyMedium,
       confirmButtonStyle: ButtonStyle(
         shape: WidgetStatePropertyAll(
           RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
@@ -231,6 +236,11 @@ class AppTheme {
       ),
     ),
     datePickerTheme: DatePickerThemeData(
+      dividerColor: AppPallete.grey500,
+      dayStyle: AppTypography.bodyMedium,
+      headerHeadlineStyle: AppTypography.headingMedium,
+      yearStyle: AppTypography.bodyMedium,
+      weekdayStyle: AppTypography.bodyMedium,
       confirmButtonStyle: ButtonStyle(
         shape: WidgetStatePropertyAll(
           RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),

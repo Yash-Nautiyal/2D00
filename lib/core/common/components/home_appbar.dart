@@ -127,7 +127,6 @@ class _HomeAppBarState extends State<HomeAppBar> with TickerProviderStateMixin {
               icon: SvgPicture.asset(
                 'assets/icons/ic-bell.svg',
                 color: widget.theme.disabledColor,
-
                 width: 24,
                 height: 24,
               ),

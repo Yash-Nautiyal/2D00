@@ -89,17 +89,31 @@ class _SlideDialogState extends State<SlideDialog>
                       child: Container(
                         decoration: BoxDecoration(
                           gradient: LinearGradient(
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
                             colors: [
-                              widget.theme.brightness == Brightness.dark
-                                  ? AppPallete.grey900.withOpacity(0.95)
-                                  : AppPallete.grey100.withOpacity(0.95),
-
-                              widget.theme.brightness == Brightness.dark
-                                  ? AppPallete.grey900.withOpacity(0.8)
-                                  : AppPallete.grey100.withOpacity(0.8),
+                              Theme.of(context).brightness == Brightness.dark
+                                  ? const Color.fromARGB(255, 84, 47, 45)
+                                  : AppPallete.errorLighter,
+                              Theme.of(context).brightness == Brightness.dark
+                                  ? Color.fromARGB(
+                                    255,
+                                    18,
+                                    21,
+                                    25,
+                                  ).withOpacity(.9)
+                                  : const Color.fromARGB(255, 251, 251, 251),
+                              Theme.of(context).brightness == Brightness.dark
+                                  ? Color.fromARGB(255, 18, 21, 25)
+                                  : const Color.fromARGB(255, 251, 251, 251),
+                              Theme.of(context).brightness == Brightness.dark
+                                  ? const Color.fromARGB(255, 46, 76, 88)
+                                  : const Color.fromARGB(255, 212, 251, 251),
                             ],
+                            stops:
+                                widget.theme.brightness == Brightness.dark
+                                    ? [0.0, .17, .86, 1]
+                                    : [0.05, 0.3, .7, 0.99],
+                            begin: Alignment(-1.7, 1),
+                            end: Alignment(1.2, -1),
                           ),
                         ),
                         child: SafeArea(

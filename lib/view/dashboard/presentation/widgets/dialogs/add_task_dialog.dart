@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:task_app/core/common/actions/task_actions.dart'
     show getPriorityColor, getPriorityText, getStatusText;
+import 'package:task_app/core/common/components/custom_dropdown.dart';
 import 'package:task_app/core/common/components/custom_textfield.dart';
 import 'package:task_app/view/dashboard/domain/entities/task_model.dart';
 import 'package:task_app/view/dashboard/presentation/widgets/dialogs/footer_buttons.dart';
@@ -175,12 +176,17 @@ class _AddTaskDialogState extends State<AddTaskDialog> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final screenHeight = MediaQuery.of(context).size.height;
+    final screenWidth = MediaQuery.of(context).size.width;
 
     return Dialog(
       backgroundColor: theme.scaffoldBackgroundColor,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
       child: Container(
-        constraints: const BoxConstraints(maxHeight: 700),
+        constraints: BoxConstraints(
+          maxHeight: screenHeight * .9,
+          minWidth: screenWidth * .9,
+        ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -246,14 +252,14 @@ class _AddTaskDialogState extends State<AddTaskDialog> {
                     // Due Date & Time
                     InkWell(
                       onTap: _selectDateTime,
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(10),
                       child: Container(
                         padding: const EdgeInsets.all(16),
                         decoration: BoxDecoration(
                           border: Border.all(
                             color: theme.colorScheme.outline.withOpacity(0.5),
                           ),
-                          borderRadius: BorderRadius.circular(12),
+                          borderRadius: BorderRadius.circular(10),
                         ),
                         child: Row(
                           children: [
@@ -282,16 +288,13 @@ class _AddTaskDialogState extends State<AddTaskDialog> {
                     const SizedBox(height: 16),
 
                     // Priority
-                    DropdownButtonFormField<TaskPriority>(
-                      alignment: AlignmentDirectional.bottomStart,
+                    CustomDropdown(
+                      theme: theme,
                       value: _selectedPriority,
-                      decoration: InputDecoration(
-                        labelText: 'Priority *',
-                        labelStyle: theme.textTheme.bodyMedium,
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                      ),
+                      onChange:
+                          (value) => setState(() {
+                            _selectedPriority = value;
+                          }),
                       items:
                           TaskPriority.values.map((priority) {
                             return DropdownMenuItem(
@@ -309,34 +312,25 @@ class _AddTaskDialogState extends State<AddTaskDialog> {
                                   const SizedBox(width: 8),
                                   Text(
                                     getPriorityText(priority),
-                                    style: theme.textTheme.bodyMedium?.copyWith(
-                                      fontWeight: FontWeight.w600,
-                                    ),
+                                    style: widget.theme.textTheme.bodyMedium
+                                        ?.copyWith(fontWeight: FontWeight.w600),
                                   ),
                                 ],
                               ),
                             );
                           }).toList(),
-                      onChanged: (value) {
-                        if (value != null) {
-                          setState(() {
-                            _selectedPriority = value;
-                          });
-                        }
-                      },
+                      label: 'Priority*',
                     ),
                     const SizedBox(height: 16),
 
                     // Status
-                    DropdownButtonFormField<TaskStatus>(
+                    CustomDropdown(
+                      theme: theme,
                       value: _selectedStatus,
-                      decoration: InputDecoration(
-                        labelText: 'Status *',
-                        labelStyle: theme.textTheme.bodyMedium,
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                      ),
+                      onChange:
+                          (value) => setState(() {
+                            _selectedStatus = value;
+                          }),
                       items:
                           TaskStatus.values.map((status) {
                             return DropdownMenuItem(
@@ -349,13 +343,7 @@ class _AddTaskDialogState extends State<AddTaskDialog> {
                               ),
                             );
                           }).toList(),
-                      onChanged: (value) {
-                        if (value != null) {
-                          setState(() {
-                            _selectedStatus = value;
-                          });
-                        }
-                      },
+                      label: 'Status *',
                     ),
                     const SizedBox(height: 16),
 
