@@ -3,12 +3,12 @@ import 'package:flutter_svg/svg.dart';
 import 'package:task_app/core/theme/app_pallete.dart';
 import 'package:task_app/view/dashboard/domain/entities/task_model.dart';
 
-class ChartTaskItem extends StatelessWidget {
+class CalendarOverlayTaskItem extends StatelessWidget {
   final Task task;
   final ThemeData theme;
   final Function(int, String?) onTaskSelected;
 
-  const ChartTaskItem({
+  const CalendarOverlayTaskItem({
     super.key,
     required this.task,
     required this.theme,

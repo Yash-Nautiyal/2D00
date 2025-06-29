@@ -1,6 +1,5 @@
 import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:flutter/material.dart';
-import 'package:task_app/core/theme/app_pallete.dart';
 
 class CustomDropdown extends StatefulWidget {
   final dynamic value;
@@ -44,16 +43,16 @@ class _CustomDropdownState extends State<CustomDropdown> {
             colors: [
               Theme.of(context).brightness == Brightness.dark
                   ? const Color.fromARGB(255, 84, 47, 45)
-                  : AppPallete.errorLighter,
+                  : const Color.fromARGB(255, 254, 237, 221),
               Theme.of(context).brightness == Brightness.dark
-                  ? Color.fromARGB(255, 18, 21, 25).withAlpha(245)
+                  ? Color.fromARGB(255, 18, 21, 25).withAlpha(250)
                   : const Color.fromARGB(255, 251, 251, 251),
               Theme.of(context).brightness == Brightness.dark
-                  ? Color.fromARGB(255, 17, 20, 26).withAlpha(245)
+                  ? Color.fromARGB(255, 17, 20, 26).withAlpha(250)
                   : const Color.fromARGB(255, 251, 251, 251),
               Theme.of(context).brightness == Brightness.dark
-                  ? const Color.fromARGB(255, 37, 59, 67)
-                  : const Color.fromARGB(255, 212, 251, 251),
+                  ? const Color.fromARGB(255, 28, 44, 49)
+                  : const Color.fromARGB(255, 225, 255, 255),
             ],
             stops:
                 widget.theme.brightness == Brightness.dark

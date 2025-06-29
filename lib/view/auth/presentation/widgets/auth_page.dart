@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/svg.dart';
 import 'package:task_app/core/common/components/custom_textbutton.dart';
 import 'package:task_app/core/common/components/custom_textfield.dart';
 import 'package:task_app/core/common/components/custom_toast.dart';
@@ -113,44 +112,6 @@ class _AuthPageState extends State<AuthPage> {
                     color: theme.scaffoldBackgroundColor,
                     fontSize: 16,
                   ),
-                ),
-              ),
-            ),
-          ],
-        ),
-        Padding(
-          padding: const EdgeInsets.symmetric(vertical: 10.0),
-          child: Row(
-            children: [
-              Expanded(child: Divider(color: theme.dividerColor)),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 8.0),
-                child: Text('OR', style: TextStyle(color: theme.disabledColor)),
-              ),
-              Expanded(child: Divider(color: theme.dividerColor)),
-            ],
-          ),
-        ),
-        Row(
-          mainAxisSize: MainAxisSize.max,
-          children: [
-            Expanded(
-              child: CustomTextButton(
-                onClick: () {},
-                child: Row(
-                  mainAxisSize: MainAxisSize.max,
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    SvgPicture.asset('assets/logo/ic-google.svg', width: 30),
-                    const SizedBox(width: 6),
-                    Text(
-                      "Continue with Google",
-                      style: theme.textTheme.labelLarge?.copyWith(
-                        color: theme.colorScheme.tertiary,
-                        fontSize: 16,
-                      ),
-                    ),
-                  ],
                 ),
               ),
             ),

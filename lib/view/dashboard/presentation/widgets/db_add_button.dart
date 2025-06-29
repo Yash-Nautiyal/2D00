@@ -14,10 +14,10 @@ class DbAddButton extends StatelessWidget {
       child: TextButton(
         onPressed: () => onPressed?.call(),
         style: ButtonStyle(
-          shape: MaterialStateProperty.all(
+          shape: WidgetStateProperty.all(
             RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
           ),
-          backgroundColor: MaterialStateProperty.all(AppPallete.infoMain),
+          backgroundColor: WidgetStateProperty.all(theme.primaryColor),
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,

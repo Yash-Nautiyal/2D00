@@ -17,7 +17,6 @@ class _LayoutState extends State<Layout> {
   String? _highlightedTaskId;
 
   void _onPageChanged(int index, String? taskId) {
-    print('$taskId taskId laypout.dart');
     setState(() {
       if (taskId != null) {
         _highlightedTaskId = taskId;

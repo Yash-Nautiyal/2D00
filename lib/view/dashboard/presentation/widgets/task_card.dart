@@ -9,6 +9,7 @@ import 'package:task_app/view/dashboard/domain/entities/task_model.dart';
 
 class TaskCard extends StatefulWidget {
   final Task task;
+  final VoidCallback? onCompleted;
   final VoidCallback? onEdit;
   final VoidCallback? onDelete;
   final bool isHighlighted;
@@ -16,6 +17,7 @@ class TaskCard extends StatefulWidget {
   const TaskCard({
     super.key,
     required this.task,
+    this.onCompleted,
     this.onEdit,
     this.onDelete,
     this.isHighlighted = false,
@@ -46,6 +48,12 @@ class _TaskCardState extends State<TaskCard>
     _highlightAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
       CurvedAnimation(parent: _highlightController, curve: Curves.easeInOut),
     );
+
+    _highlightController.addStatusListener((status) {
+      if (status == AnimationStatus.completed) {
+        _highlightController.reverse();
+      }
+    });
   }
 
   @override
@@ -65,10 +73,11 @@ class _TaskCardState extends State<TaskCard>
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return TweenAnimationBuilder<double>(
-      duration: const Duration(milliseconds: 600),
-      tween: Tween<double>(begin: 0, end: widget.isHighlighted ? 1.0 : 0.0),
-      builder: (context, value, child) {
+    return AnimatedBuilder(
+      key: ValueKey(widget.task.id),
+      animation: _highlightController,
+      builder: (context, child) {
+        final value = _highlightAnimation.value;
         return Container(
           margin: const EdgeInsets.symmetric(vertical: 8, horizontal: 16),
           decoration: BoxDecoration(
@@ -79,7 +88,7 @@ class _TaskCardState extends State<TaskCard>
             border: Border.all(
               color:
                   taskCompleted
-                      ? theme.primaryColor
+                      ? AppPallete.successMain
                       : theme.dividerColor.withAlpha(100),
               width: 1.5,
             ),
@@ -95,18 +104,48 @@ class _TaskCardState extends State<TaskCard>
                     : null,
             borderRadius: BorderRadius.circular(16),
           ),
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (widget.task.status != TaskStatus.completed)
+                Padding(
+                  padding: const EdgeInsets.all(8.0).copyWith(bottom: 10),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 2,
+                    ),
+                    decoration: BoxDecoration(
+                      color: getStatusColor(
+                        widget.task.status,
+                        // ignore: deprecated_member_use
+                      ).withOpacity(.15),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Text(
+                      widget.task.status.name[0].toUpperCase() +
+                          widget.task.status.name.substring(1),
+                      style: theme.textTheme.labelLarge?.copyWith(
+                        color: getStatusColor(widget.task.status),
+                        fontSize: 12,
+                      ),
+                    ),
+                  ),
+                ),
+
+              //CheckBox
+              Padding(
+                padding:
+                    widget.task.status != TaskStatus.completed
+                        ? const EdgeInsets.only(right: 16.0)
+                        : const EdgeInsets.only(right: 16.0, top: 10),
+                child: Row(
                   mainAxisAlignment: MainAxisAlignment.start,
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
                     Checkbox(
                       value: widget.task.status == TaskStatus.completed,
-                      activeColor: theme.primaryColor,
+                      activeColor: AppPallete.successMain,
                       checkColor: AppPallete.white,
                       onChanged: (value) {
                         setState(() {
@@ -120,54 +159,27 @@ class _TaskCardState extends State<TaskCard>
                           }
                           taskCompleted =
                               value && widget.task.subtasks.isNotEmpty;
+                          widget.onCompleted?.call();
                         });
                       },
                     ),
-                    const SizedBox(width: 8),
                     Expanded(
-                      child: Row(
-                        children: [
-                          Flexible(
-                            child: Text(
-                              widget.task.title,
-                              style: theme.textTheme.titleMedium?.copyWith(
-                                decoration:
-                                    widget.task.status == TaskStatus.completed
-                                        ? TextDecoration.lineThrough
-                                        : null,
-                                color:
-                                    widget.task.status == TaskStatus.completed
-                                        ? theme.colorScheme.primary
-                                        : null,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          if (widget.task.status != TaskStatus.completed)
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 6,
-                                vertical: 2,
-                              ),
-                              decoration: BoxDecoration(
-                                color: getStatusColor(
-                                  widget.task.status,
-                                ).withOpacity(.2),
-                                borderRadius: BorderRadius.circular(8),
-                              ),
-                              child: Text(
-                                widget.task.status.name[0].toUpperCase() +
-                                    widget.task.status.name.substring(1),
-                                style: theme.textTheme.labelLarge?.copyWith(
-                                  color: getStatusColor(widget.task.status),
-                                  fontSize: 12,
-                                ),
-                              ),
-                            ),
-                          const SizedBox(width: 10),
-                        ],
+                      child: Text(
+                        widget.task.title,
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w700,
+                          decoration:
+                              widget.task.status == TaskStatus.completed
+                                  ? TextDecoration.lineThrough
+                                  : null,
+                          color:
+                              widget.task.status == TaskStatus.completed
+                                  ? AppPallete.successMain
+                                  : null,
+                        ),
                       ),
                     ),
+                    const SizedBox(width: 5),
                     Container(
                       padding: const EdgeInsets.symmetric(
                         horizontal: 8,
@@ -188,103 +200,112 @@ class _TaskCardState extends State<TaskCard>
                     ),
                   ],
                 ),
-                if (widget.task.description.isNotEmpty) ...[
-                  const SizedBox(height: 8),
-                  Text(
+              ),
+
+              //Description
+              if (widget.task.description.isNotEmpty) ...[
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16.0,
+                  ).copyWith(bottom: 10, top: 5),
+                  child: Text(
                     widget.task.description,
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: theme.colorScheme.tertiary,
-                    ),
+                    style: theme.textTheme.bodyMedium,
                   ),
-                ],
-                if (widget.task.subtasks.isNotEmpty) ...[
-                  const SizedBox(height: 16),
-                  Text(
+                ),
+              ],
+
+              //Subtasks
+              if (widget.task.subtasks.isNotEmpty) ...[
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                  child: Text(
                     'Subtasks',
                     style: theme.textTheme.titleSmall?.copyWith(
                       fontWeight: FontWeight.w600,
                       color: theme.disabledColor,
                     ),
                   ),
-                  const SizedBox(height: 8),
-                  ...widget.task.subtasks.map(
-                    (subtask) => Padding(
-                      padding: const EdgeInsets.only(bottom: 8),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: SingleChildScrollView(
-                              child: CheckboxListTile(
-                                dense: true,
-                                contentPadding: EdgeInsets.zero,
-                                value: subtask.isCompleted,
-                                onChanged: (value) {
-                                  setState(() {
-                                    subtask.isCompleted = value!;
-                                    // Check if all subtasks are completed
-                                    bool allSubtasksCompleted = widget
-                                        .task
-                                        .subtasks
-                                        .every((s) => s.isCompleted);
-                                    if (allSubtasksCompleted) {
-                                      widget.task.status = TaskStatus.completed;
-                                      taskCompleted = true;
-                                    } else {
-                                      widget.task.status =
-                                          TaskStatus.inProgress;
-                                      taskCompleted = false;
-                                    }
-                                  });
-                                },
-                                title: Text(
-                                  subtask.title,
-                                  style: theme.textTheme.bodyMedium?.copyWith(
-                                    fontWeight: FontWeight.w500,
-                                    decoration:
-                                        subtask.isCompleted
-                                            ? TextDecoration.lineThrough
-                                            : null,
-                                    color:
-                                        subtask.isCompleted
-                                            ? theme.colorScheme.primary
-                                            : null,
+                ),
+                ...widget.task.subtasks.map(
+                  (subtask) => Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: SingleChildScrollView(
+                            child: CheckboxListTile(
+                              dense: true,
+                              checkboxShape: CircleBorder(),
+                              contentPadding: EdgeInsets.zero,
+                              value: subtask.isCompleted,
+                              onChanged: (value) {
+                                setState(() {
+                                  subtask.isCompleted = value!;
+                                  // Check if all subtasks are completed
+                                  bool allSubtasksCompleted = widget
+                                      .task
+                                      .subtasks
+                                      .every((s) => s.isCompleted);
+                                  if (allSubtasksCompleted) {
+                                    widget.task.status = TaskStatus.completed;
+                                    taskCompleted = true;
+                                    widget.onCompleted?.call();
+                                  } else {
+                                    widget.task.status = TaskStatus.inProgress;
+                                    taskCompleted = false;
+                                  }
+                                });
+                              },
+                              title: Text(
+                                subtask.title,
+                                style: theme.textTheme.bodyMedium?.copyWith(
+                                  fontWeight: FontWeight.w500,
+                                  decoration:
+                                      subtask.isCompleted
+                                          ? TextDecoration.lineThrough
+                                          : null,
+                                  color:
+                                      subtask.isCompleted
+                                          ? AppPallete.successMain
+                                          : null,
+                                ),
+                              ),
+                              activeColor: AppPallete.successMain,
+                              checkColor: AppPallete.white,
+                              controlAffinity: ListTileControlAffinity.leading,
+                              secondary: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  IconButton(
+                                    icon: SvgPicture.asset(
+                                      'assets/icons/common/solid/ic-solar_pen-bold.svg',
+                                      color: theme.colorScheme.primaryContainer,
+                                      width: 20,
+                                    ),
+                                    onPressed: () => widget.onEdit?.call(),
                                   ),
-                                ),
-                                activeColor: theme.primaryColor,
-                                checkColor: AppPallete.white,
-                                controlAffinity:
-                                    ListTileControlAffinity.leading,
-                                secondary: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    IconButton(
-                                      icon: SvgPicture.asset(
-                                        'assets/icons/common/solid/ic-solar_pen-bold.svg',
-                                        color: theme.primaryColor,
-                                        width: 20,
-                                      ),
-                                      onPressed: () => widget.onEdit?.call(),
+                                  IconButton(
+                                    icon: SvgPicture.asset(
+                                      'assets/icons/common/solid/ic-solar_trash-bin-trash-bold.svg',
+                                      color: theme.colorScheme.error,
+                                      width: 20,
                                     ),
-                                    IconButton(
-                                      icon: SvgPicture.asset(
-                                        'assets/icons/common/solid/ic-solar_trash-bin-trash-bold.svg',
-                                        color: theme.colorScheme.error,
-                                        width: 20,
-                                      ),
-                                      onPressed: () {},
-                                    ),
-                                  ],
-                                ),
+                                    onPressed: () {},
+                                  ),
+                                ],
                               ),
                             ),
                           ),
-                        ],
-                      ),
+                        ),
+                      ],
                     ),
                   ),
-                ],
-                const SizedBox(height: 10),
-                Row(
+                ),
+              ],
+              Padding(
+                padding: const EdgeInsets.all(16.0),
+                child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Column(
@@ -293,7 +314,9 @@ class _TaskCardState extends State<TaskCard>
                         if (widget.task.status == TaskStatus.completed)
                           Container(
                             decoration: BoxDecoration(
-                              color: theme.primaryColor.withAlpha(70),
+                              color: AppPallete.successLight.withOpacity(
+                                theme.brightness == Brightness.dark ? 0.2 : .3,
+                              ),
                               borderRadius: BorderRadius.circular(13),
                             ),
                             padding: EdgeInsets.symmetric(
@@ -305,15 +328,15 @@ class _TaskCardState extends State<TaskCard>
                               children: [
                                 SvgPicture.asset(
                                   'assets/icons/arrow/ic-solid-check-one.svg',
-                                  color: theme.primaryColor,
+                                  color: AppPallete.successMain,
                                   width: 20,
                                 ),
                                 const SizedBox(width: 6),
                                 Text(
                                   'Completed: ${widget.task.status == TaskStatus.completed ? formatDateTime(widget.task.dueDate) : 'Not completed'}',
-                                  style: theme.textTheme.bodySmall?.copyWith(
-                                    color: AppPallete.primaryMain,
-                                    fontWeight: FontWeight.w600,
+                                  style: theme.textTheme.labelLarge?.copyWith(
+                                    color: AppPallete.successMain,
+                                    fontSize: 12,
                                   ),
                                 ),
                               ],
@@ -361,15 +384,15 @@ class _TaskCardState extends State<TaskCard>
                       IconButton(
                         icon: SvgPicture.asset(
                           'assets/icons/common/solid/ic-solar_pen-bold.svg',
-                          color: theme.primaryColor,
+                          color: theme.colorScheme.primaryContainer,
                           width: 20,
                         ),
                         onPressed: () => widget.onEdit?.call(),
                       ),
                   ],
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         );
       },

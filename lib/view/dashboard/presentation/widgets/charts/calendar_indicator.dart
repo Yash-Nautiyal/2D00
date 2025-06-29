@@ -2,13 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:task_app/core/theme/app_pallete.dart';
 import 'package:task_app/view/dashboard/domain/entities/task_model.dart';
 
-class ChartIndicator extends StatelessWidget {
+class CalendarIndicator extends StatelessWidget {
   final DateTime day;
   final List<Task> tasks;
   final ThemeData theme;
   final Animation<double> animation;
 
-  const ChartIndicator({
+  const CalendarIndicator({
     super.key,
     required this.day,
     required this.tasks,

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:task_app/view/dashboard/domain/entities/task_model.dart';
-import 'package:task_app/view/dashboard/presentation/widgets/charts/chart_task_item.dart';
+import 'package:task_app/view/dashboard/presentation/widgets/charts/calendar_overlay_task_item.dart';
 
 class TaskOverlay extends StatelessWidget {
   final ThemeData theme;
@@ -76,10 +77,9 @@ class TaskOverlay extends StatelessWidget {
               children: [
                 Row(
                   children: [
-                    Icon(
-                      Icons.calendar_today,
-                      color: theme.colorScheme.primary,
-                      size: 18,
+                    SvgPicture.asset(
+                      'assets/icons/common/solid/ic-solar-calendar-mark-bold-duotone.svg',
+                      color: theme.disabledColor,
                     ),
                     const SizedBox(width: 8),
                     Expanded(
@@ -87,7 +87,7 @@ class TaskOverlay extends StatelessWidget {
                         'Tasks for ${selectedDay.day}/${selectedDay.month}/${selectedDay.year}',
                         style: theme.textTheme.titleSmall!.copyWith(
                           fontWeight: FontWeight.w600,
-                          color: theme.colorScheme.primary,
+                          color: theme.disabledColor,
                         ),
                       ),
                     ),
@@ -97,14 +97,16 @@ class TaskOverlay extends StatelessWidget {
                         vertical: 4,
                       ),
                       decoration: BoxDecoration(
-                        color: theme.colorScheme.primary.withOpacity(0.1),
+                        color: theme.colorScheme.primaryFixedDim.withOpacity(
+                          theme.brightness == Brightness.dark ? 0.1 : 0.2,
+                        ),
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: Text(
                         '${tasks.length} task${tasks.length != 1 ? 's' : ''}',
                         style: theme.textTheme.bodySmall!.copyWith(
-                          color: theme.colorScheme.primary,
-                          fontWeight: FontWeight.w600,
+                          color: theme.primaryColor,
+                          fontWeight: FontWeight.w700,
                         ),
                       ),
                     ),
@@ -147,7 +149,7 @@ class TaskOverlay extends StatelessWidget {
                             padding: EdgeInsets.zero,
                             itemCount: tasks.length,
                             itemBuilder: (context, index) {
-                              return ChartTaskItem(
+                              return CalendarOverlayTaskItem(
                                 task: tasks[index],
                                 theme: theme,
                                 onTaskSelected: navigateToTaskList,

@@ -1,3 +1,4 @@
+import 'package:confetti/confetti.dart';
 import 'package:flutter/material.dart';
 import 'package:task_app/core/common/actions/task_actions.dart';
 import 'package:task_app/core/common/test_tasks.dart';
@@ -25,6 +26,8 @@ class _DashboardViewState extends State<DashboardView>
   late AnimationController _controller;
   late TabController _tabController;
   late AnimationController _expandController;
+  late ConfettiController _confettiController;
+  bool allTasksCompleted = false;
   final tabs = ['Today', 'Tomorrow', 'This Week', 'This Month', 'Completed'];
   bool _showAllTasks = false;
 
@@ -90,6 +93,9 @@ class _DashboardViewState extends State<DashboardView>
     );
 
     _tabController = TabController(length: tabs.length, vsync: this);
+    _confettiController = ConfettiController(
+      duration: const Duration(seconds: 1),
+    );
   }
 
   void _toggleTaskList() {
@@ -112,8 +118,12 @@ class _DashboardViewState extends State<DashboardView>
     _controller.dispose();
     _expandController.dispose();
     _tabController.dispose();
+    _confettiController.dispose();
+
     super.dispose();
   }
+
+  void checkAndTriggerConfetti() => _confettiController.play();
 
   Widget _buildTasksList(List<Task> filteredTasks) {
     if (filteredTasks.isEmpty) {
@@ -121,12 +131,13 @@ class _DashboardViewState extends State<DashboardView>
     }
 
     final priorityTask = _priorityTask;
-
+    filteredTasks.removeWhere((item) => item.id == priorityTask?.id);
     return Column(
       children: [
         if (priorityTask != null)
           TaskCard(
             task: priorityTask,
+            onCompleted: () => checkAndTriggerConfetti(),
             onEdit: () => _showAddTaskDialog(task: priorityTask, isEdit: true),
             onDelete: () {},
           ),
@@ -145,8 +156,13 @@ class _DashboardViewState extends State<DashboardView>
                     filteredTasks
                         .map(
                           (task) => TaskCard(
+                            onCompleted: () => checkAndTriggerConfetti(),
                             task: task,
-                            onEdit: () {},
+                            onEdit:
+                                () => _showAddTaskDialog(
+                                  task: priorityTask,
+                                  isEdit: true,
+                                ),
                             onDelete: () {},
                           ),
                         )
@@ -155,40 +171,45 @@ class _DashboardViewState extends State<DashboardView>
             ),
           ),
         ),
-        Container(
-          margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-          decoration: BoxDecoration(
-            color: Theme.of(context).dividerColor.withAlpha(50),
-            borderRadius: BorderRadius.circular(12),
-          ),
-          child: InkWell(
-            onTap: _toggleTaskList,
-            borderRadius: BorderRadius.circular(12),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text(
-                    _showAllTasks
-                        ? 'Collapse'
-                        : 'View All Tasks (${filteredTasks.length})',
-                    style: Theme.of(context).textTheme.labelLarge,
-                  ),
-                  const SizedBox(width: 8),
-                  AnimatedRotation(
-                    turns: _showAllTasks ? 0.5 : 0,
-                    duration: const Duration(milliseconds: 300),
-                    child: Icon(
-                      Icons.expand_more,
-                      color: Theme.of(context).colorScheme.tertiary,
-                    ),
-                  ),
-                ],
+        filteredTasks.isNotEmpty
+            ? Container(
+              margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              decoration: BoxDecoration(
+                color: Theme.of(context).dividerColor.withAlpha(50),
+                borderRadius: BorderRadius.circular(12),
               ),
-            ),
-          ),
-        ),
+              child: InkWell(
+                onTap: _toggleTaskList,
+                borderRadius: BorderRadius.circular(12),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 20,
+                    vertical: 12,
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(
+                        _showAllTasks
+                            ? 'Collapse'
+                            : 'View All Tasks (${filteredTasks.length})',
+                        style: Theme.of(context).textTheme.labelLarge,
+                      ),
+                      const SizedBox(width: 8),
+                      AnimatedRotation(
+                        turns: _showAllTasks ? 0.5 : 0,
+                        duration: const Duration(milliseconds: 300),
+                        child: Icon(
+                          Icons.expand_more,
+                          color: Theme.of(context).colorScheme.tertiary,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            )
+            : const SizedBox.shrink(),
         const SizedBox(height: 16),
       ],
     );
@@ -199,68 +220,89 @@ class _DashboardViewState extends State<DashboardView>
     final theme = Theme.of(context);
     return Scaffold(
       extendBodyBehindAppBar: true,
-      body: CustomScrollView(
-        slivers: [
-          // Header Section (Stationary)
-          SliverToBoxAdapter(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: 20.0,
-              ).copyWith(top: 130),
-              child: Column(
-                children: [
-                  const SizedBox(height: 10),
-                  DbHeader(theme: theme, controller: _controller),
-                  const SizedBox(height: 20),
-                  DbFilters(theme: theme),
-                  const SizedBox(height: 20),
-                  DbAddButton(theme: theme, onPressed: _showAddTaskDialog),
-                ],
-              ),
-            ),
-          ),
-
-          // Persistent Tab Bar
-          SliverPersistentHeader(
-            pinned: true,
-            delegate: _SliverAppBarDelegate(
-              DbTabBar(theme: theme, tabController: _tabController, tabs: tabs),
-            ),
-          ),
-
-          // Tasks Section (Affected by tabs)
-          SliverToBoxAdapter(
-            child: AnimatedBuilder(
-              animation: _tabController,
-              builder: (context, child) {
-                final filteredTasks = getFilteredTasks(
-                  _tabController.index,
-                  _sortedTasks,
-                );
-                return Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 4.0),
-                  child: _buildTasksList(filteredTasks),
-                );
-              },
-            ),
-          ),
-
-          // Charts Section (Stationary)
-          SliverToBoxAdapter(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: 20.0,
-              ).copyWith(bottom: 20),
-              child: Column(
-                children: [
-                  TasksChart(theme: theme),
-                  const SizedBox(height: 20),
-                  TaskDistributionChart(
-                    tasks: tasks,
-                    navigationToTaskList: widget.onPageChanged,
+      body: Stack(
+        children: [
+          CustomScrollView(
+            slivers: [
+              // Header Section (Stationary)
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 20.0,
+                  ).copyWith(top: 130),
+                  child: Column(
+                    children: [
+                      const SizedBox(height: 10),
+                      DbHeader(theme: theme, controller: _controller),
+                      const SizedBox(height: 20),
+                      DbFilters(theme: theme),
+                      const SizedBox(height: 20),
+                      DbAddButton(theme: theme, onPressed: _showAddTaskDialog),
+                    ],
                   ),
-                ],
+                ),
               ),
+
+              // Persistent Tab Bar
+              SliverPersistentHeader(
+                pinned: true,
+                delegate: _SliverAppBarDelegate(
+                  DbTabBar(
+                    theme: theme,
+                    tabController: _tabController,
+                    tabs: tabs,
+                  ),
+                ),
+              ),
+
+              // Tasks Section (Affected by tabs)
+              SliverToBoxAdapter(
+                child: AnimatedBuilder(
+                  animation: _tabController,
+                  builder: (context, child) {
+                    final filteredTasks = getFilteredTasks(
+                      _tabController.index,
+                      _sortedTasks,
+                    );
+                    return Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 4.0),
+                      child: _buildTasksList(filteredTasks),
+                    );
+                  },
+                ),
+              ),
+
+              // Charts Section (Stationary)
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 20.0,
+                  ).copyWith(bottom: 20),
+                  child: Column(
+                    children: [
+                      TasksChart(theme: theme),
+                      const SizedBox(height: 20),
+                      TaskDistributionChart(
+                        tasks: tasks,
+                        navigationToTaskList: widget.onPageChanged,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+          Align(
+            alignment: Alignment.topCenter,
+            child: ConfettiWidget(
+              confettiController: _confettiController,
+              blastDirectionality:
+                  BlastDirectionality.explosive, // random direction
+              shouldLoop: false,
+              emissionFrequency: 0.03,
+              numberOfParticles: 50,
+              maxBlastForce: 20,
+              minBlastForce: 10,
             ),
           ),
         ],

@@ -27,7 +27,7 @@ final List<Task> tasks = [
   ),
   Task(
     id: _randomId(),
-    title: 'Complete Project Documentation',
+    title: 'Complete Project Documentatio 2',
     description:
         'Write comprehensive documentation for the Flutter project including setup instructions and architecture overview.',
     dueDate: DateTime.now().add(const Duration(days: 2)),
@@ -43,7 +43,7 @@ final List<Task> tasks = [
   ),
   Task(
     id: _randomId(),
-    title: 'Complete Project Documentation',
+    title: 'Complete Project Documentation 3',
     description:
         'Write comprehensive documentation for the Flutter project including setup instructions and architecture overview.',
     dueDate: DateTime.now().add(const Duration(days: 2)),
@@ -59,7 +59,7 @@ final List<Task> tasks = [
   ),
   Task(
     id: _randomId(),
-    title: 'Complete Project Documentation',
+    title: 'Complete Project Documentation 4',
     description:
         'Write comprehensive documentation for the Flutter project including setup instructions and architecture overview.',
     dueDate: DateTime.now().add(const Duration(days: 2)),
@@ -75,7 +75,7 @@ final List<Task> tasks = [
   ),
   Task(
     id: _randomId(),
-    title: 'Complete Project Documentation',
+    title: 'Complete Project Documentation 5',
     description:
         'Write comprehensive documentation for the Flutter project including setup instructions and architecture overview.',
     dueDate: DateTime.now().add(const Duration(days: 2)),
@@ -91,7 +91,7 @@ final List<Task> tasks = [
   ),
   Task(
     id: _randomId(),
-    title: 'Complete Project Documentation',
+    title: 'Complete Project Documentation 6',
     description:
         'Write comprehensive documentation for the Flutter project including setup instructions and architecture overview.',
     dueDate: DateTime.now().add(const Duration(days: 2)),
@@ -107,7 +107,7 @@ final List<Task> tasks = [
   ),
   Task(
     id: _randomId(),
-    title: 'Complete Project Documentation',
+    title: 'Complete Project Documentation 7',
     description:
         'Write comprehensive documentation for the Flutter project including setup instructions and architecture overview.',
     dueDate: DateTime.now().add(const Duration(days: 2)),
@@ -140,6 +140,48 @@ final List<Task> tasks = [
     dueTime: const TimeOfDay(hour: 16, minute: 0),
     priority: TaskPriority.high,
     status: TaskStatus.overdue,
+    subtasks: [
+      SubTask(id: _randomId(), title: 'Fix Navigation Issue'),
+      SubTask(id: _randomId(), title: 'Resolve State Management Bug'),
+    ],
+    tags: ['bug', 'urgent'],
+  ),
+  Task(
+    id: _randomId(),
+    title: 'Bug Fixes',
+    description: 'Address reported bugs in the latest release.',
+    dueDate: DateTime.now().add(const Duration(days: 1)),
+    dueTime: const TimeOfDay(hour: 16, minute: 0),
+    priority: TaskPriority.high,
+    status: TaskStatus.overdue,
+    subtasks: [
+      SubTask(id: _randomId(), title: 'Fix Navigation Issue'),
+      SubTask(id: _randomId(), title: 'Resolve State Management Bug'),
+    ],
+    tags: ['bug', 'urgent'],
+  ),
+  Task(
+    id: _randomId(),
+    title: 'Bug Fixes',
+    description: 'Address reported bugs in the latest release.',
+    dueDate: DateTime.now().add(const Duration(days: 1)),
+    dueTime: const TimeOfDay(hour: 16, minute: 0),
+    priority: TaskPriority.high,
+    status: TaskStatus.inProgress,
+    subtasks: [
+      SubTask(id: _randomId(), title: 'Fix Navigation Issue'),
+      SubTask(id: _randomId(), title: 'Resolve State Management Bug'),
+    ],
+    tags: ['bug', 'urgent'],
+  ),
+  Task(
+    id: _randomId(),
+    title: 'Bug Fixes',
+    description: 'Address reported bugs in the latest release.',
+    dueDate: DateTime.now().add(const Duration(days: 1)),
+    dueTime: const TimeOfDay(hour: 16, minute: 0),
+    priority: TaskPriority.high,
+    status: TaskStatus.inProgress,
     subtasks: [
       SubTask(id: _randomId(), title: 'Fix Navigation Issue'),
       SubTask(id: _randomId(), title: 'Resolve State Management Bug'),

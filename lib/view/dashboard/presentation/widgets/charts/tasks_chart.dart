@@ -35,8 +35,8 @@ class _TasksChartState extends State<TasksChart>
                 decoration: BoxDecoration(
                   color: widget.theme.primaryColor,
                   borderRadius: BorderRadius.only(
-                    topRight: Radius.circular(2),
-                    bottomRight: Radius.circular(2),
+                    topRight: Radius.circular(5),
+                    bottomRight: Radius.circular(5),
                   ),
                 ),
               ),

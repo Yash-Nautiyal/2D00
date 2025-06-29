@@ -80,7 +80,7 @@ class _AnimatedToggleButtonState extends State<AnimatedToggleButton>
             height: 30,
             margin: EdgeInsets.only(left: _selectedIndex == 0 ? 0 : 60),
             decoration: BoxDecoration(
-              color: widget.theme.primaryColor.withAlpha(30),
+              color: widget.theme.disabledColor.withAlpha(30),
               borderRadius: BorderRadius.circular(6),
             ),
           ),
@@ -99,7 +99,7 @@ class _AnimatedToggleButtonState extends State<AnimatedToggleButton>
                     style: widget.theme.textTheme.bodySmall?.copyWith(
                       color:
                           _selectedIndex == index
-                              ? widget.theme.primaryColor
+                              ? widget.theme.colorScheme.tertiary
                               : widget.theme.disabledColor,
                       fontWeight:
                           _selectedIndex == index

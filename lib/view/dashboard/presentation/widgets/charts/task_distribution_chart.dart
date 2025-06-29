@@ -3,7 +3,7 @@ import 'package:intl/intl.dart' as intl;
 import 'package:syncfusion_flutter_charts/charts.dart';
 import 'package:task_app/core/common/components/animated_toggle_button.dart';
 import 'package:task_app/view/dashboard/domain/entities/task_model.dart';
-import 'package:task_app/view/dashboard/presentation/widgets/charts/calender_distribution.dart';
+import 'package:task_app/view/dashboard/presentation/widgets/charts/calendar_distribution.dart';
 
 class ChartData {
   ChartData(
@@ -279,7 +279,10 @@ class _TaskDistributionChartState extends State<TaskDistributionChart>
                   _weekOffset--;
                 });
               },
-              icon: Icon(Icons.chevron_left, color: theme.colorScheme.primary),
+              icon: Icon(
+                Icons.chevron_left,
+                color: theme.colorScheme.primaryContainer,
+              ),
               tooltip: 'Previous Week',
             ),
             if (hasPreviousIncompleteTasks)
@@ -321,7 +324,10 @@ class _TaskDistributionChartState extends State<TaskDistributionChart>
                   _weekOffset++;
                 });
               },
-              icon: Icon(Icons.chevron_right, color: theme.colorScheme.primary),
+              icon: Icon(
+                Icons.chevron_right,
+                color: theme.colorScheme.primaryContainer,
+              ),
               tooltip: 'Next Week',
             ),
             if (hasNextIncompleteTasks)
@@ -365,12 +371,12 @@ class _TaskDistributionChartState extends State<TaskDistributionChart>
             children: [
               Container(
                 width: 5,
-                height: currentView == ChartViewType.week ? 35 : 45,
+                height: currentView == ChartViewType.week ? 35 : 55,
                 decoration: BoxDecoration(
                   color: theme.primaryColor,
                   borderRadius: const BorderRadius.only(
-                    topRight: Radius.circular(2),
-                    bottomRight: Radius.circular(2),
+                    topRight: Radius.circular(5),
+                    bottomRight: Radius.circular(5),
                   ),
                 ),
               ),
@@ -433,10 +439,10 @@ class _TaskDistributionChartState extends State<TaskDistributionChart>
           FadeTransition(
             opacity: _fadeAnimation,
             child: SizedBox(
-              height: currentView == ChartViewType.week ? 400 : 500,
+              height: currentView == ChartViewType.week ? 400 : 530,
               child:
                   currentView == ChartViewType.month
-                      ? CalenderDistribution(
+                      ? CalendarDistribution(
                         tasks: widget.tasks,
                         theme: theme,
                         navigationToTaskList: widget.navigationToTaskList,
