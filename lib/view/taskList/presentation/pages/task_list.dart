@@ -79,6 +79,14 @@ class _TaskListState extends State<TaskList> {
     super.dispose();
   }
 
+  FilterState _currentFilters = const FilterState();
+
+  void _onFiltersChanged(FilterState newFilters) {
+    setState(() {
+      _currentFilters = newFilters;
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -114,7 +122,11 @@ class _TaskListState extends State<TaskList> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text('All Tasks', style: theme.textTheme.displaySmall),
-                DbFilters(theme: theme),
+                DbFilters(
+                  theme: theme,
+                  allTasks: tasks,
+                  onFiltersChanged: _onFiltersChanged,
+                ),
                 SizedBox(height: 20),
                 DbAddButton(
                   theme: theme,

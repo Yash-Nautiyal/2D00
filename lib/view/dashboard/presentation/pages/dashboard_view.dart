@@ -30,6 +30,7 @@ class _DashboardViewState extends State<DashboardView>
   bool allTasksCompleted = false;
   final tabs = ['Today', 'Tomorrow', 'This Week', 'This Month', 'Completed'];
   bool _showAllTasks = false;
+  FilterState _currentFilters = const FilterState();
 
   // Sample tasks
 
@@ -50,11 +51,51 @@ class _DashboardViewState extends State<DashboardView>
     });
   }
 
+  List<Task> get _filteredTasks {
+    List<Task> filtered = getFilteredTasks(_tabController.index, _sortedTasks);
+
+    // Apply search filter
+    if (_currentFilters.searchQuery.isNotEmpty) {
+      filtered =
+          filtered.where((task) {
+            return task.title.toLowerCase().contains(
+                  _currentFilters.searchQuery.toLowerCase(),
+                ) ||
+                task.description.toLowerCase().contains(
+                  _currentFilters.searchQuery.toLowerCase(),
+                );
+          }).toList();
+    }
+
+    // Apply date range filter
+    if (_currentFilters.startDate != null && _currentFilters.endDate != null) {
+      filtered =
+          filtered.where((task) {
+            return task.dueDate.isAfter(
+                  _currentFilters.startDate!.subtract(const Duration(days: 1)),
+                ) &&
+                task.dueDate.isBefore(
+                  _currentFilters.endDate!.add(const Duration(days: 1)),
+                );
+          }).toList();
+    }
+
+    // Apply tag filter
+    if (_currentFilters.selectedTags.isNotEmpty) {
+      filtered =
+          filtered.where((task) {
+            return _currentFilters.selectedTags.every(
+              (tag) => task.tags.contains(tag),
+            );
+          }).toList();
+    }
+
+    return filtered;
+  }
+
   Task? get _priorityTask {
-    if (tasks.isEmpty) return null;
-    final filteredTasks = getFilteredTasks(_tabController.index, _sortedTasks);
-    if (filteredTasks.isEmpty) return null;
-    return filteredTasks.first;
+    if (_filteredTasks.isEmpty) return null;
+    return _filteredTasks.first;
   }
 
   // Get filtered tasks based on selected tab
@@ -76,6 +117,12 @@ class _DashboardViewState extends State<DashboardView>
         });
       },
     );
+  }
+
+  void _onFiltersChanged(FilterState newFilters) {
+    setState(() {
+      _currentFilters = newFilters;
+    });
   }
 
   @override
@@ -131,7 +178,9 @@ class _DashboardViewState extends State<DashboardView>
     }
 
     final priorityTask = _priorityTask;
-    filteredTasks.removeWhere((item) => item.id == priorityTask?.id);
+    final remainingTasks =
+        filteredTasks.where((item) => item.id != priorityTask?.id).toList();
+
     return Column(
       children: [
         if (priorityTask != null)
@@ -139,7 +188,11 @@ class _DashboardViewState extends State<DashboardView>
             task: priorityTask,
             onCompleted: () => checkAndTriggerConfetti(),
             onEdit: () => _showAddTaskDialog(task: priorityTask, isEdit: true),
-            onDelete: () {},
+            onDelete: () {
+              setState(() {
+                tasks.removeWhere((t) => t.id == priorityTask.id);
+              });
+            },
           ),
         AnimatedSlide(
           offset: Offset(0, _showAllTasks ? 0 : 0.1),
@@ -153,17 +206,21 @@ class _DashboardViewState extends State<DashboardView>
               sizeFactor: _expandController,
               child: Column(
                 children:
-                    filteredTasks
+                    remainingTasks
                         .map(
                           (task) => TaskCard(
                             onCompleted: () => checkAndTriggerConfetti(),
                             task: task,
                             onEdit:
                                 () => _showAddTaskDialog(
-                                  task: priorityTask,
+                                  task: task,
                                   isEdit: true,
                                 ),
-                            onDelete: () {},
+                            onDelete: () {
+                              setState(() {
+                                tasks.removeWhere((t) => t.id == task.id);
+                              });
+                            },
                           ),
                         )
                         .toList(),
@@ -171,7 +228,7 @@ class _DashboardViewState extends State<DashboardView>
             ),
           ),
         ),
-        filteredTasks.isNotEmpty
+        remainingTasks.isNotEmpty
             ? Container(
               margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
               decoration: BoxDecoration(
@@ -192,7 +249,7 @@ class _DashboardViewState extends State<DashboardView>
                       Text(
                         _showAllTasks
                             ? 'Collapse'
-                            : 'View All Tasks (${filteredTasks.length})',
+                            : 'View All Tasks (${remainingTasks.length})',
                         style: Theme.of(context).textTheme.labelLarge,
                       ),
                       const SizedBox(width: 8),
@@ -220,6 +277,7 @@ class _DashboardViewState extends State<DashboardView>
     final theme = Theme.of(context);
     return Scaffold(
       extendBodyBehindAppBar: true,
+      resizeToAvoidBottomInset: false,
       body: Stack(
         children: [
           CustomScrollView(
@@ -235,8 +293,11 @@ class _DashboardViewState extends State<DashboardView>
                       const SizedBox(height: 10),
                       DbHeader(theme: theme, controller: _controller),
                       const SizedBox(height: 20),
-                      DbFilters(theme: theme),
-                      const SizedBox(height: 20),
+                      DbFilters(
+                        theme: theme,
+                        allTasks: tasks,
+                        onFiltersChanged: _onFiltersChanged,
+                      ),
                       DbAddButton(theme: theme, onPressed: _showAddTaskDialog),
                     ],
                   ),
@@ -255,18 +316,14 @@ class _DashboardViewState extends State<DashboardView>
                 ),
               ),
 
-              // Tasks Section (Affected by tabs)
+              // Tasks Section (Affected by tabs and filters)
               SliverToBoxAdapter(
                 child: AnimatedBuilder(
                   animation: _tabController,
                   builder: (context, child) {
-                    final filteredTasks = getFilteredTasks(
-                      _tabController.index,
-                      _sortedTasks,
-                    );
                     return Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 4.0),
-                      child: _buildTasksList(filteredTasks),
+                      child: _buildTasksList(_filteredTasks),
                     );
                   },
                 ),

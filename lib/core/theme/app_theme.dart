@@ -281,6 +281,12 @@ ThemeData buildTheme({
         ),
         foregroundColor: WidgetStatePropertyAll(AppPallete.grey500),
       ),
+      rangeSelectionBackgroundColor: (colorscheme["Main"] as Color).withOpacity(
+        .15,
+      ),
+      rangePickerShape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+      ),
     ),
     //-------------------------------------------------------------------------------------
 

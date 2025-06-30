@@ -119,19 +119,19 @@ class _HomeAppBarState extends State<HomeAppBar> with TickerProviderStateMixin {
             ),
           ),
 
-          CustomBagde(
-            theme: widget.theme,
-            label: "1",
-            child: IconButton(
-              onPressed: () {},
-              icon: SvgPicture.asset(
-                'assets/icons/ic-bell.svg',
-                color: widget.theme.disabledColor,
-                width: 24,
-                height: 24,
-              ),
-            ),
-          ),
+          // CustomBagde(
+          //   theme: widget.theme,
+          //   label: "1",
+          //   child: IconButton(
+          //     onPressed: () {},
+          //     icon: SvgPicture.asset(
+          //       'assets/icons/ic-bell.svg',
+          //       color: widget.theme.disabledColor,
+          //       width: 24,
+          //       height: 24,
+          //     ),
+          //   ),
+          // ),
         ],
 
         IconButton(
