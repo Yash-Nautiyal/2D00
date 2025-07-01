@@ -10,7 +10,13 @@ void main() async {
   FlutterNativeSplash.preserve(widgetsBinding: widgetsBinding);
   final themeBloc = await ThemeBloc.create();
   FlutterNativeSplash.remove();
-  runApp(BlocProvider.value(value: themeBloc, child: MyApp()));
+   runApp(MultiBlocProvider(
+      providers: [
+        BlocProvider<AuthCubit>(create: (_) => AuthCubit()),
+        BlocProvider.value(value: themeBloc),
+      ],
+      child: MyApp(),
+    ),);
 }
 
 class MyApp extends StatefulWidget {

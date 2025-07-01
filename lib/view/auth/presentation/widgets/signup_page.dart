@@ -4,6 +4,8 @@ import 'package:task_app/core/common/components/custom_textfield.dart';
 import 'package:task_app/core/common/components/custom_toast.dart';
 import 'package:task_app/view/layout/presentation/pages/layout.dart';
 import 'package:toastification/toastification.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:task_app/core/common/bloc/auth_cubit.dart';
 
 class SignupPage extends StatefulWidget {
   const SignupPage({super.key});
@@ -20,6 +22,8 @@ class _SignupPageState extends State<SignupPage> {
   final _formKey = GlobalKey<FormState>();
 
   bool isPasswordVisible = false;
+
+  
 
   @override
   Widget build(BuildContext context) {
@@ -63,7 +67,7 @@ class _SignupPageState extends State<SignupPage> {
               ),
               const SizedBox(height: 40),
               CustomTextfield(
-                controller: emailController,
+                controller: firstnameController,
                 theme: theme,
                 hintText: "",
                 labelText: "First Name",
@@ -82,9 +86,8 @@ class _SignupPageState extends State<SignupPage> {
                 },
               ),
               const SizedBox(height: 16),
-
               CustomTextfield(
-                controller: emailController,
+                controller: lastnameController,
                 theme: theme,
                 hintText: "",
                 labelText: "Last Name",
@@ -103,7 +106,6 @@ class _SignupPageState extends State<SignupPage> {
                 },
               ),
               const SizedBox(height: 16),
-
               CustomTextfield(
                 controller: emailController,
                 theme: theme,
@@ -160,8 +162,15 @@ class _SignupPageState extends State<SignupPage> {
                 children: [
                   Expanded(
                     child: CustomTextButton(
-                      onClick: () {
-                        if (_formKey.currentState!.validate()) {
+                      onClick: () async {
+                        if (!_formKey.currentState!.validate()) return;
+                        try {
+                          await context.read<AuthCubit>().signUp(
+                                emailController.text.trim(),
+                                passwordController.text.trim(),
+                                firstName: firstnameController.text.trim(),
+                                lastName: lastnameController.text.trim(),
+                              );
                           showCustomToast(
                             context: context,
                             type: ToastificationType.success,
@@ -172,6 +181,13 @@ class _SignupPageState extends State<SignupPage> {
                             context,
                             MaterialPageRoute(builder: (context) => Layout()),
                             (route) => false,
+                          );
+                        } catch (err) {
+                          showCustomToast(
+                            context: context,
+                            type: ToastificationType.error,
+                            title: "Sign-up failed",
+                            description: err.toString(),
                           );
                         }
                       },
@@ -217,4 +233,14 @@ class _SignupPageState extends State<SignupPage> {
       ),
     );
   }
+  
+  @override
+  void dispose() {
+    emailController.dispose();
+    passwordController.dispose();
+    firstnameController.dispose();
+    lastnameController.dispose();
+    super.dispose();
+  }
+  
 }
