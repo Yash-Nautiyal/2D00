@@ -4,16 +4,16 @@ import 'package:task_app/core/common/components/animated_toggle_button.dart';
 import 'package:task_app/core/theme/app_pallete.dart';
 import 'package:task_app/view/dashboard/domain/entities/task_model.dart';
 
-class TasksChart extends StatefulWidget {
+class TasksCircularChart extends StatefulWidget {
   final ThemeData theme;
 
-  const TasksChart({super.key, required this.theme});
+  const TasksCircularChart({super.key, required this.theme});
 
   @override
-  State<TasksChart> createState() => _TasksChartState();
+  State<TasksCircularChart> createState() => _TasksCircularChartState();
 }
 
-class _TasksChartState extends State<TasksChart>
+class _TasksCircularChartState extends State<TasksCircularChart>
     with SingleTickerProviderStateMixin {
   bool showWeekView = true;
 
@@ -138,14 +138,6 @@ class _TasksChartState extends State<TasksChart>
                 DoughnutSeries<TaskData, String>(
                   enableTooltip: true,
                   radius: "80%",
-                  selectionBehavior: SelectionBehavior(
-                    enable: true,
-                    selectedBorderWidth: 2,
-                    unselectedOpacity: 0.5,
-                  ),
-
-                  explode: true,
-                  explodeOffset: '5%',
                   dataSource: [
                     TaskData(
                       status: TaskStatus.todo,

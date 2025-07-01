@@ -6,6 +6,7 @@ import 'package:task_app/core/common/actions/task_actions.dart'
     show getPriorityColor, getStatusColor;
 import 'package:task_app/core/theme/app_pallete.dart';
 import 'package:task_app/view/dashboard/domain/entities/task_model.dart';
+import 'package:task_app/view/dashboard/presentation/pages/dashboard_view.dart';
 
 class TaskCard extends StatefulWidget {
   final Task task;
@@ -13,10 +14,12 @@ class TaskCard extends StatefulWidget {
   final VoidCallback? onEdit;
   final VoidCallback? onDelete;
   final bool isHighlighted;
+  final Function(String)? onDeleteSubtask;
 
   const TaskCard({
     super.key,
     required this.task,
+    this.onDeleteSubtask,
     this.onCompleted,
     this.onEdit,
     this.onDelete,
@@ -68,6 +71,23 @@ class _TaskCardState extends State<TaskCard>
   void dispose() {
     _highlightController.dispose();
     super.dispose();
+  }
+
+  void _deleteSubtask(String subtaskId) async {
+    bool confirm = await showDeleteDialog(context, 'subtask');
+    if (confirm) {
+      widget.onDeleteSubtask?.call(subtaskId);
+      setState(() {
+        widget.task.subtasks.removeWhere((subtask) => subtask.id == subtaskId);
+      });
+    }
+  }
+
+  void _deleteTask() async {
+    bool confirm = await showDeleteDialog(context, 'task');
+    if (confirm) {
+      widget.onDelete?.call();
+    }
   }
 
   @override
@@ -291,7 +311,7 @@ class _TaskCardState extends State<TaskCard>
                                       color: theme.colorScheme.error,
                                       width: 20,
                                     ),
-                                    onPressed: () {},
+                                    onPressed: () => _deleteSubtask(subtask.id),
                                   ),
                                 ],
                               ),
@@ -388,6 +408,15 @@ class _TaskCardState extends State<TaskCard>
                           width: 20,
                         ),
                         onPressed: () => widget.onEdit?.call(),
+                      ),
+                    if (widget.task.status != TaskStatus.completed)
+                      IconButton(
+                        icon: SvgPicture.asset(
+                          'assets/icons/common/solid/ic-solar_trash-bin-trash-bold.svg',
+                          color: theme.colorScheme.error,
+                          width: 20,
+                        ),
+                        onPressed: _deleteTask,
                       ),
                   ],
                 ),
