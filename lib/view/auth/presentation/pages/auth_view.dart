@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:task_app/core/common/components/home_appbar.dart';
-import 'package:task_app/view/auth/presentation/widgets/auth_page.dart';
+import 'package:task_app/view/auth/presentation/widgets/signin_page.dart';
 
 class AuthView extends StatelessWidget {
   const AuthView({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final _emailController = TextEditingController();
-    final _passwordController = TextEditingController();
+    final emailController = TextEditingController();
+    final passwordController = TextEditingController();
     final theme = Theme.of(context);
 
     return Scaffold(
@@ -20,8 +20,8 @@ class AuthView extends StatelessWidget {
           child: Column(
             children: [
               AuthPage(
-                emailController: _emailController,
-                passwordController: _passwordController,
+                emailController: emailController,
+                passwordController: passwordController,
               ),
             ],
           ),

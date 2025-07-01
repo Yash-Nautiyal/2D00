@@ -53,7 +53,7 @@ class ProfileDialog extends StatelessWidget {
           Text('Yash Nautiyal', style: theme.textTheme.titleLarge),
           const SizedBox(height: 8),
           Text(
-            'Software Engineer',
+            'yash.nautiyal@f13.tech',
             style: theme.textTheme.bodyMedium?.copyWith(
               fontWeight: FontWeight.w700,
             ),

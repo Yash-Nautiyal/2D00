@@ -5,6 +5,7 @@ import 'package:task_app/core/common/test_tasks.dart';
 import 'package:task_app/view/dashboard/domain/entities/task_model.dart';
 import 'package:task_app/view/dashboard/presentation/widgets/db_add_button.dart';
 import 'package:task_app/view/dashboard/presentation/widgets/db_filters.dart';
+import 'package:task_app/view/dashboard/presentation/widgets/empty_tasks.dart';
 import 'package:task_app/view/dashboard/presentation/widgets/task_card.dart';
 
 class TaskList extends StatefulWidget {
@@ -81,6 +82,45 @@ class _TaskListState extends State<TaskList> {
 
   FilterState _currentFilters = const FilterState();
 
+  List<Task> get _filteredTasks {
+    List<Task> filtered = tasks;
+
+    // Apply search filter
+    if (_currentFilters.searchQuery.isNotEmpty) {
+      filtered =
+          filtered.where((task) {
+            return task.title.toLowerCase().contains(
+              _currentFilters.searchQuery.toLowerCase(),
+            );
+          }).toList();
+    }
+
+    // Apply date range filter
+    if (_currentFilters.startDate != null && _currentFilters.endDate != null) {
+      filtered =
+          filtered.where((task) {
+            return task.dueDate.isAfter(
+                  _currentFilters.startDate!.subtract(const Duration(days: 1)),
+                ) &&
+                task.dueDate.isBefore(
+                  _currentFilters.endDate!.add(const Duration(days: 1)),
+                );
+          }).toList();
+    }
+
+    // Apply tag filter
+    if (_currentFilters.selectedTags.isNotEmpty) {
+      filtered =
+          filtered.where((task) {
+            return _currentFilters.selectedTags.every(
+              (tag) => task.tags.contains(tag),
+            );
+          }).toList();
+    }
+
+    return filtered;
+  }
+
   void _onFiltersChanged(FilterState newFilters) {
     setState(() {
       _currentFilters = newFilters;
@@ -90,6 +130,7 @@ class _TaskListState extends State<TaskList> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    // ignore: no_leading_underscores_for_local_identifiers
     void _showAddTaskDialog({Task? task, bool isEdit = false}) {
       showAddTaskDialog(
         context: context,
@@ -127,7 +168,6 @@ class _TaskListState extends State<TaskList> {
                   allTasks: tasks,
                   onFiltersChanged: _onFiltersChanged,
                 ),
-                SizedBox(height: 20),
                 DbAddButton(
                   theme: theme,
                   onPressed: () => _showAddTaskDialog(),
@@ -136,25 +176,27 @@ class _TaskListState extends State<TaskList> {
             ),
           ),
         ),
-        ListViewObserver(
-          controller: observerController,
-          child: SliverList(
-            delegate: SliverChildBuilderDelegate((context, index) {
-              final task = tasks[index];
-              return TaskCard(
-                key: ValueKey('task_${task.id}'),
-                task: task,
-                isHighlighted: task.id == _highlightedTaskId,
-                onEdit: () => _showAddTaskDialog(task: task, isEdit: true),
-                onDelete: () {
-                  setState(() {
-                    tasks.removeAt(index);
-                  });
-                },
-              );
-            }, childCount: tasks.length),
-          ),
-        ),
+        _filteredTasks.isEmpty
+            ? SliverToBoxAdapter(child: EmptyTasks())
+            : ListViewObserver(
+              controller: observerController,
+              child: SliverList(
+                delegate: SliverChildBuilderDelegate((context, index) {
+                  final task = _filteredTasks[index];
+                  return TaskCard(
+                    key: ValueKey('task_${task.id}'),
+                    task: task,
+                    isHighlighted: task.id == _highlightedTaskId,
+                    onEdit: () => _showAddTaskDialog(task: task, isEdit: true),
+                    onDelete: () {
+                      setState(() {
+                        tasks.removeAt(index);
+                      });
+                    },
+                  );
+                }, childCount: _filteredTasks.length),
+              ),
+            ),
       ],
     );
   }

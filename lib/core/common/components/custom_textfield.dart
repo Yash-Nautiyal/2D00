@@ -13,6 +13,7 @@ class CustomTextfield extends StatelessWidget {
   final int? minLines;
   final bool? close;
   final Function? onClose;
+  final String? Function(String?)? validator; // <-- ADD THIS
 
   const CustomTextfield({
     super.key,
@@ -28,13 +29,15 @@ class CustomTextfield extends StatelessWidget {
     this.minLines = 1,
     this.close = false,
     this.onClose,
+    this.validator,
   });
 
   @override
   Widget build(BuildContext context) {
-    return TextField(
+    return TextFormField(
       keyboardType: keyboardType,
       controller: controller,
+      validator: validator,
       obscureText: isPasswordVisible != null ? !(isPasswordVisible!) : false,
       onTapOutside: (event) => FocusManager.instance.primaryFocus?.unfocus(),
       onChanged: (value) => onchange(value),
@@ -46,7 +49,10 @@ class CustomTextfield extends StatelessWidget {
         hintText: hintText,
         hintStyle: theme.textTheme.bodyMedium?.copyWith(fontSize: 15),
         labelStyle: theme.textTheme.bodyMedium?.copyWith(fontSize: 15),
-
+        floatingLabelBehavior:
+            hintText == ""
+                ? FloatingLabelBehavior.always
+                : FloatingLabelBehavior.auto,
         suffixIcon:
             isPasswordVisible != null
                 ? IconButton(

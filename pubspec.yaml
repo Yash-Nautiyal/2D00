@@ -48,6 +48,7 @@ dependencies:
   scrollview_observer: ^1.26.1
   dropdown_button2: ^2.3.9
   google_fonts: ^6.2.1
+  flutter_native_splash: ^2.4.6
 
 dev_dependencies:
   flutter_test:
@@ -75,6 +76,7 @@ flutter:
     - assets/images/
     - assets/logo/
     - assets/icons/
+    - assets/icons/illustrations/
     - assets/icons/nav/
     - assets/icons/common/
     - assets/icons/arrow/
@@ -100,3 +102,11 @@ flutter:
   #
   # For details regarding fonts from package dependencies,
   # see https://flutter.dev/to/font-from-package
+
+flutter_native_splash:
+  android: true
+  ios: true
+  web: false
+
+  color: "#222834"
+  image: assets/logo/logo2.png

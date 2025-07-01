@@ -2,7 +2,6 @@ import 'dart:ui';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
-import 'package:task_app/core/common/components/custom_badge.dart';
 import 'package:task_app/core/common/components/header/profile.dart';
 import 'package:task_app/core/common/components/header/settings/settings.dart';
 

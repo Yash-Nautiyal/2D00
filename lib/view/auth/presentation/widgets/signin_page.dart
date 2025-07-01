@@ -2,7 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:task_app/core/common/components/custom_textbutton.dart';
 import 'package:task_app/core/common/components/custom_textfield.dart';
 import 'package:task_app/core/common/components/custom_toast.dart';
-import 'package:task_app/core/theme/app_pallete.dart';
+import 'package:task_app/view/auth/presentation/widgets/forgot_password.dart';
+import 'package:task_app/view/auth/presentation/widgets/signup_page.dart';
 import 'package:task_app/view/layout/presentation/pages/layout.dart';
 import 'package:toastification/toastification.dart';
 
@@ -30,22 +31,30 @@ class _AuthPageState extends State<AuthPage> {
       children: [
         Text('Sign in to your account', style: theme.textTheme.displaySmall),
         const SizedBox(height: 12),
-        RichText(
-          text: TextSpan(
-            text: 'Don\'t have an account? ',
-            style: theme.textTheme.titleMedium?.copyWith(
-              color: theme.disabledColor,
+        Row(
+          children: [
+            Text(
+              'Don\'t have an account? ',
+              style: theme.textTheme.titleMedium?.copyWith(
+                color: theme.disabledColor,
+              ),
             ),
-            children: [
-              TextSpan(
-                text: 'Contact the Admin for your Credentials',
+            GestureDetector(
+              onTap:
+                  () => Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (context) => SignupPage()),
+                  ),
+              child: Text(
+                'Sign up to Get started!',
                 style: theme.textTheme.titleMedium?.copyWith(
-                  color: AppPallete.primaryMain,
+                  color: theme.primaryColor,
                 ),
               ),
-            ],
-          ),
+            ),
+          ],
         ),
+
         const SizedBox(height: 24),
         CustomTextfield(
           controller: widget.emailController,
@@ -81,9 +90,18 @@ class _AuthPageState extends State<AuthPage> {
         const SizedBox(height: 10),
         Align(
           alignment: Alignment.centerRight,
-          child: Text(
-            'Forgot password?',
-            style: theme.textTheme.bodyMedium?.copyWith(),
+          child: GestureDetector(
+            onTap:
+                () => Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => ForgotPassword(theme: theme),
+                  ),
+                ),
+            child: Text(
+              'Forgot password?',
+              style: theme.textTheme.bodyMedium?.copyWith(),
+            ),
           ),
         ),
         const SizedBox(height: 30),
@@ -97,7 +115,7 @@ class _AuthPageState extends State<AuthPage> {
                     context: context,
                     type: ToastificationType.success,
                     title: "Success",
-                    description: "Operation completed successfully.",
+                    description: "Sign in successfully.",
                   );
                   Navigator.pushAndRemoveUntil(
                     context,
