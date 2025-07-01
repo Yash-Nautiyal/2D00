@@ -12,6 +12,7 @@ import 'package:task_app/view/dashboard/presentation/widgets/charts/task_distrib
 import 'package:task_app/view/dashboard/presentation/widgets/empty_tasks.dart';
 import 'package:task_app/view/dashboard/presentation/widgets/task_card.dart';
 import 'package:task_app/view/dashboard/presentation/widgets/charts/tasks_chart.dart';
+import 'package:task_app/view/dashboard/presentation/widgets/task_list.dart';
 
 class DashboardView extends StatefulWidget {
   final Function(int, String?) onPageChanged;
@@ -31,7 +32,7 @@ class _DashboardViewState extends State<DashboardView>
   final tabs = ['Today', 'Tomorrow', 'This Week', 'This Month', 'Completed'];
   bool _showAllTasks = false;
   FilterState _currentFilters = const FilterState();
-
+  final _scrollController = ScrollController();
   // Sample tasks
 
   List<Task> get _sortedTasks {
@@ -172,106 +173,6 @@ class _DashboardViewState extends State<DashboardView>
 
   void checkAndTriggerConfetti() => _confettiController.play();
 
-  Widget _buildTasksList(List<Task> filteredTasks) {
-    if (filteredTasks.isEmpty) {
-      return const EmptyTasks();
-    }
-
-    final priorityTask = _priorityTask;
-    final remainingTasks =
-        filteredTasks.where((item) => item.id != priorityTask?.id).toList();
-
-    return Column(
-      children: [
-        if (priorityTask != null)
-          TaskCard(
-            task: priorityTask,
-            onCompleted: () => checkAndTriggerConfetti(),
-            onEdit: () => _showAddTaskDialog(task: priorityTask, isEdit: true),
-            onDelete: () {
-              setState(() {
-                tasks.removeWhere((t) => t.id == priorityTask.id);
-              });
-            },
-          ),
-        AnimatedSlide(
-          offset: Offset(0, _showAllTasks ? 0 : 0.1),
-          duration: const Duration(milliseconds: 300),
-          curve: Curves.easeOutCubic,
-          child: AnimatedOpacity(
-            opacity: _showAllTasks ? 1.0 : 0.0,
-            duration: const Duration(milliseconds: 200),
-            curve: Curves.easeOut,
-            child: SizeTransition(
-              sizeFactor: _expandController,
-              child: Column(
-                children:
-                    remainingTasks
-                        .map(
-                          (task) => TaskCard(
-                            onCompleted: () => checkAndTriggerConfetti(),
-                            task: task,
-                            onEdit:
-                                () => _showAddTaskDialog(
-                                  task: task,
-                                  isEdit: true,
-                                ),
-                            onDelete: () {
-                              setState(() {
-                                tasks.removeWhere((t) => t.id == task.id);
-                              });
-                            },
-                          ),
-                        )
-                        .toList(),
-              ),
-            ),
-          ),
-        ),
-        remainingTasks.isNotEmpty
-            ? Container(
-              margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-              decoration: BoxDecoration(
-                color: Theme.of(context).dividerColor.withAlpha(50),
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: InkWell(
-                onTap: _toggleTaskList,
-                borderRadius: BorderRadius.circular(12),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 20,
-                    vertical: 12,
-                  ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Text(
-                        _showAllTasks
-                            ? 'Collapse'
-                            : 'View All Tasks (${remainingTasks.length})',
-                        style: Theme.of(context).textTheme.labelLarge,
-                      ),
-                      const SizedBox(width: 8),
-                      AnimatedRotation(
-                        turns: _showAllTasks ? 0.5 : 0,
-                        duration: const Duration(milliseconds: 300),
-                        child: Icon(
-                          Icons.expand_more,
-                          color: Theme.of(context).colorScheme.tertiary,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            )
-            : const SizedBox.shrink(),
-        const SizedBox(height: 16),
-      ],
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -281,6 +182,7 @@ class _DashboardViewState extends State<DashboardView>
       body: Stack(
         children: [
           CustomScrollView(
+            controller: _scrollController,
             slivers: [
               // Header Section (Stationary)
               SliverToBoxAdapter(
@@ -323,7 +225,24 @@ class _DashboardViewState extends State<DashboardView>
                   builder: (context, child) {
                     return Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 4.0),
-                      child: _buildTasksList(_filteredTasks),
+                      child: TaskList(
+                        scrollController: _scrollController,
+                        theme: theme,
+                        filteredTasks: _filteredTasks,
+                        prioritytask: _priorityTask,
+                        showAllTasks: _showAllTasks,
+                        toggleTaskList: _toggleTaskList,
+                        expandController: _expandController,
+                        checkAndTriggerConfetti:
+                            () => checkAndTriggerConfetti(),
+                        showAddTaskDialog:
+                            (task) =>
+                                _showAddTaskDialog(task: task, isEdit: true),
+                        onDeleteTask:
+                            (task) => setState(
+                              () => tasks.removeWhere((t) => t.id == task.id),
+                            ),
+                      ),
                     );
                   },
                 ),
@@ -392,3 +311,103 @@ class _SliverAppBarDelegate extends SliverPersistentHeaderDelegate {
     return false;
   }
 }
+
+// Widget _buildTasksList(List<Task> filteredTasks) {
+//     if (filteredTasks.isEmpty) {
+//       return const EmptyTasks();
+//     }
+
+//     final priorityTask = _priorityTask;
+//     final remainingTasks =
+//         filteredTasks.where((item) => item.id != priorityTask?.id).toList();
+
+//     return Column(
+//       children: [
+//         if (priorityTask != null)
+//           TaskCard(
+//             task: priorityTask,
+//             onCompleted: () => checkAndTriggerConfetti(),
+//             onEdit: () => _showAddTaskDialog(task: priorityTask, isEdit: true),
+//             onDelete: () {
+//               setState(() {
+//                 tasks.removeWhere((t) => t.id == priorityTask.id);
+//               });
+//             },
+//           ),
+//         AnimatedSlide(
+//           offset: Offset(0, _showAllTasks ? 0 : 0.1),
+//           duration: const Duration(milliseconds: 300),
+//           curve: Curves.easeOutCubic,
+//           child: AnimatedOpacity(
+//             opacity: _showAllTasks ? 1.0 : 0.0,
+//             duration: const Duration(milliseconds: 200),
+//             curve: Curves.easeOut,
+//             child: SizeTransition(
+//               sizeFactor: _expandController,
+//               child: Column(
+//                 children:
+//                     remainingTasks
+//                         .map(
+//                           (task) => TaskCard(
+//                             onCompleted: () => checkAndTriggerConfetti(),
+//                             task: task,
+//                             onEdit:
+//                                 () => _showAddTaskDialog(
+//                                   task: task,
+//                                   isEdit: true,
+//                                 ),
+//                             onDelete: () {
+//                               setState(() {
+//                                 tasks.removeWhere((t) => t.id == task.id);
+//                               });
+//                             },
+//                           ),
+//                         )
+//                         .toList(),
+//               ),
+//             ),
+//           ),
+//         ),
+//         remainingTasks.isNotEmpty
+//             ? Container(
+//               margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+//               decoration: BoxDecoration(
+//                 color: Theme.of(context).dividerColor.withAlpha(50),
+//                 borderRadius: BorderRadius.circular(12),
+//               ),
+//               child: InkWell(
+//                 onTap: _toggleTaskList,
+//                 borderRadius: BorderRadius.circular(12),
+//                 child: Padding(
+//                   padding: const EdgeInsets.symmetric(
+//                     horizontal: 20,
+//                     vertical: 12,
+//                   ),
+//                   child: Row(
+//                     mainAxisAlignment: MainAxisAlignment.center,
+//                     children: [
+//                       Text(
+//                         _showAllTasks
+//                             ? 'Collapse'
+//                             : 'View All Tasks (${remainingTasks.length})',
+//                         style: Theme.of(context).textTheme.labelLarge,
+//                       ),
+//                       const SizedBox(width: 8),
+//                       AnimatedRotation(
+//                         turns: _showAllTasks ? 0.5 : 0,
+//                         duration: const Duration(milliseconds: 300),
+//                         child: Icon(
+//                           Icons.expand_more,
+//                           color: Theme.of(context).colorScheme.tertiary,
+//                         ),
+//                       ),
+//                     ],
+//                   ),
+//                 ),
+//               ),
+//             )
+//             : const SizedBox.shrink(),
+//         const SizedBox(height: 16),
+//       ],
+//     );
+//   }

@@ -181,20 +181,25 @@ class _TaskListState extends State<TaskList> {
             : ListViewObserver(
               controller: observerController,
               child: SliverList(
-                delegate: SliverChildBuilderDelegate((context, index) {
-                  final task = _filteredTasks[index];
-                  return TaskCard(
-                    key: ValueKey('task_${task.id}'),
-                    task: task,
-                    isHighlighted: task.id == _highlightedTaskId,
-                    onEdit: () => _showAddTaskDialog(task: task, isEdit: true),
-                    onDelete: () {
-                      setState(() {
-                        tasks.removeAt(index);
-                      });
-                    },
-                  );
-                }, childCount: _filteredTasks.length),
+                delegate: SliverChildBuilderDelegate(
+                  addAutomaticKeepAlives: false,
+                  (context, index) {
+                    final task = _filteredTasks[index];
+                    return TaskCard(
+                      key: ValueKey('task_${task.id}'),
+                      task: task,
+                      isHighlighted: task.id == _highlightedTaskId,
+                      onEdit:
+                          () => _showAddTaskDialog(task: task, isEdit: true),
+                      onDelete: () {
+                        setState(() {
+                          tasks.removeAt(index);
+                        });
+                      },
+                    );
+                  },
+                  childCount: _filteredTasks.length,
+                ),
               ),
             ),
       ],
