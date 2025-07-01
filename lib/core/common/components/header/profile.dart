@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:task_app/core/common/components/dialog/slide_dialog.dart';
 import 'package:task_app/core/theme/app_pallete.dart';
 import 'package:task_app/view/home/presentation/pages/home_view.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:task_app/core/common/bloc/auth_cubit.dart';
 
 class ProfileDialog extends StatelessWidget {
   final ThemeData theme;
@@ -12,6 +14,12 @@ class ProfileDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final user = context.watch<AuthCubit>().state;
+
+    final firstName = user?.userMetadata['first_name'] ?? '';
+    final lastName = user?.userMetadata['last_name'] ?? '';
+    final email = user?.email ?? '';
+
     return SlideDialog(
       theme: theme,
       title: "Profile",
@@ -50,10 +58,10 @@ class ProfileDialog extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 20),
-          Text('Yash Nautiyal', style: theme.textTheme.titleLarge),
+          Text('$firstName $lastName', style: theme.textTheme.titleLarge),
           const SizedBox(height: 8),
           Text(
-            'yash.nautiyal@f13.tech',
+            email,
             style: theme.textTheme.bodyMedium?.copyWith(
               fontWeight: FontWeight.w700,
             ),
@@ -62,11 +70,10 @@ class ProfileDialog extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.all(20.0),
             child: ElevatedButton(
-              onPressed:
-                  () => Navigator.pushReplacement(
-                    context,
-                    MaterialPageRoute(builder: (context) => HomeView()),
-                  ),
+              onPressed: () => Navigator.pushReplacement(
+                context,
+                MaterialPageRoute(builder: (context) => HomeView()),
+              ),
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppPallete.errorLight.withOpacity(0.8),
                 foregroundColor: AppPallete.errorLight,

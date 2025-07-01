@@ -6,6 +6,8 @@ import 'package:task_app/view/auth/presentation/widgets/forgot_password.dart';
 import 'package:task_app/view/auth/presentation/widgets/signup_page.dart';
 import 'package:task_app/view/layout/presentation/pages/layout.dart';
 import 'package:toastification/toastification.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:task_app/core/common/bloc/auth_cubit.dart';
 
 class AuthPage extends StatefulWidget {
   final TextEditingController emailController;
@@ -40,11 +42,10 @@ class _AuthPageState extends State<AuthPage> {
               ),
             ),
             GestureDetector(
-              onTap:
-                  () => Navigator.push(
-                    context,
-                    MaterialPageRoute(builder: (context) => SignupPage()),
-                  ),
+              onTap: () => Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => SignupPage()),
+              ),
               child: Text(
                 'Sign up to Get started!',
                 style: theme.textTheme.titleMedium?.copyWith(
@@ -54,7 +55,6 @@ class _AuthPageState extends State<AuthPage> {
             ),
           ],
         ),
-
         const SizedBox(height: 24),
         CustomTextfield(
           controller: widget.emailController,
@@ -91,13 +91,12 @@ class _AuthPageState extends State<AuthPage> {
         Align(
           alignment: Alignment.centerRight,
           child: GestureDetector(
-            onTap:
-                () => Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => ForgotPassword(theme: theme),
-                  ),
-                ),
+            onTap: () => Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => ForgotPassword(theme: theme),
+              ),
+            ),
             child: Text(
               'Forgot password?',
               style: theme.textTheme.bodyMedium?.copyWith(),
@@ -110,18 +109,32 @@ class _AuthPageState extends State<AuthPage> {
           children: [
             Expanded(
               child: CustomTextButton(
-                onClick: () {
-                  showCustomToast(
-                    context: context,
-                    type: ToastificationType.success,
-                    title: "Success",
-                    description: "Sign in successfully.",
-                  );
-                  Navigator.pushAndRemoveUntil(
-                    context,
-                    MaterialPageRoute(builder: (context) => Layout()),
-                    (route) => false,
-                  );
+                onClick: () async {
+                  if (!_formKey.currentState!.validate()) return;
+                  try {
+                    await context.read<AuthCubit>().signIn(
+                          emailController.text.trim(),
+                          passwordController.text.trim(),
+                        );
+                    showCustomToast(
+                      context: context,
+                      type: ToastificationType.success,
+                      title: "Signed in",
+                      description: "Welcome back!",
+                    );
+                    Navigator.pushAndRemoveUntil(
+                      context,
+                      MaterialPageRoute(builder: (context) => Layout()),
+                      (route) => false,
+                    );
+                  } catch (err) {
+                    showCustomToast(
+                      context: context,
+                      type: ToastificationType.error,
+                      title: "Login failed",
+                      description: err.toString(),
+                    );
+                  }
                 },
                 backgroundColor: theme.colorScheme.tertiary,
                 child: Text(
