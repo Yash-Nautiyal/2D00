@@ -7,8 +7,6 @@ class AuthView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final emailController = TextEditingController();
-    final passwordController = TextEditingController();
     final theme = Theme.of(context);
 
     return Scaffold(
@@ -17,14 +15,7 @@ class AuthView extends StatelessWidget {
       body: SingleChildScrollView(
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 15).copyWith(top: 25),
-          child: Column(
-            children: [
-              AuthPage(
-                emailController: emailController,
-                passwordController: passwordController,
-              ),
-            ],
-          ),
+          child: Column(children: [AuthPage()]),
         ),
       ),
     );

@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:task_app/core/common/components/custom_textbutton.dart';
 import 'package:task_app/core/common/components/custom_textfield.dart';
 import 'package:task_app/core/common/components/custom_toast.dart';
-import 'package:task_app/view/layout/presentation/pages/layout.dart';
+import 'package:task_app/view/auth/presentation/bloc/auth_bloc.dart';
+import 'package:task_app/view/auth/presentation/widgets/confirm_page.dart';
 import 'package:toastification/toastification.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:task_app/core/common/bloc/auth_cubit.dart';
 
 class SignupPage extends StatefulWidget {
   const SignupPage({super.key});
@@ -23,217 +23,239 @@ class _SignupPageState extends State<SignupPage> {
 
   bool isPasswordVisible = false;
 
-  
-
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Scaffold(
+      resizeToAvoidBottomInset: false,
       backgroundColor: theme.scaffoldBackgroundColor,
       appBar: AppBar(),
-      body: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Form(
-          key: _formKey,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              Align(
-                alignment: Alignment.center,
-                child: Text(
-                  "Get started absolutely free",
-                  style: theme.textTheme.displaySmall,
+      body: BlocListener<AuthBloc, AuthState>(
+        listener: (context, state) {
+          if (state is AuthError) {
+            return showCustomToast(
+              context: context,
+              type: ToastificationType.error,
+              title: "Sign-up failed",
+              description: state.message.toString(),
+            );
+          }
+        },
+        child: Padding(
+          padding: const EdgeInsets.all(16.0),
+          child: Form(
+            key: _formKey,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Align(
+                  alignment: Alignment.center,
+                  child: Text(
+                    "Get started absolutely free",
+                    style: theme.textTheme.displaySmall,
+                  ),
                 ),
-              ),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text(
-                    'Already have an account? ',
-                    style: theme.textTheme.titleMedium?.copyWith(
-                      color: theme.disabledColor,
-                    ),
-                  ),
-                  GestureDetector(
-                    onTap: () => Navigator.pop(context),
-                    child: Text(
-                      'Sign In',
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        color: theme.primaryColor,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 40),
-              CustomTextfield(
-                controller: firstnameController,
-                theme: theme,
-                hintText: "",
-                labelText: "First Name",
-                onchange: (text) {
-                  setState(() {
-                    firstnameController.text = text;
-                  });
-                },
-                keyboardType: TextInputType.text,
-                validator: (value) {
-                  if (value == null || value.trim().isEmpty) {
-                    return "Enter your first name";
-                  }
-                  if (value.length < 2) return "Name too short";
-                  return null;
-                },
-              ),
-              const SizedBox(height: 16),
-              CustomTextfield(
-                controller: lastnameController,
-                theme: theme,
-                hintText: "",
-                labelText: "Last Name",
-                onchange: (text) {
-                  setState(() {
-                    lastnameController.text = text;
-                  });
-                },
-                keyboardType: TextInputType.text,
-                validator: (value) {
-                  if (value == null || value.trim().isEmpty) {
-                    return "Enter your last name";
-                  }
-                  if (value.length < 2) return "Name too short";
-                  return null;
-                },
-              ),
-              const SizedBox(height: 16),
-              CustomTextfield(
-                controller: emailController,
-                theme: theme,
-                hintText: "",
-                labelText: "Email Address",
-                onchange: (text) {
-                  setState(() {
-                    emailController.text = text;
-                  });
-                },
-                keyboardType: TextInputType.emailAddress,
-                validator: (value) {
-                  if (value == null || value.trim().isEmpty) {
-                    return "Enter your email";
-                  }
-                  final emailRegex = RegExp(
-                    r"^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$",
-                  );
-                  if (!emailRegex.hasMatch(value)) return "Enter a valid email";
-                  return null;
-                },
-              ),
-              const SizedBox(height: 16),
-              CustomTextfield(
-                keyboardType: TextInputType.visiblePassword,
-                controller: passwordController,
-                isPasswordVisible: isPasswordVisible,
-                onchange: (text) {
-                  setState(() {
-                    passwordController.text = text;
-                  });
-                },
-                theme: theme,
-                hintText: "Password",
-                labelText: "6+ characters",
-                onClickPasswordVisisble: () {
-                  setState(() {
-                    isPasswordVisible = !isPasswordVisible;
-                  });
-                },
-                validator: (value) {
-                  if (value == null || value.isEmpty) {
-                    return "Enter your password";
-                  }
-                  if (value.length < 6) {
-                    return "Password must be at least 6 characters";
-                  }
-                  return null;
-                },
-              ),
-              const SizedBox(height: 30),
-              Row(
-                mainAxisSize: MainAxisSize.max,
-                children: [
-                  Expanded(
-                    child: CustomTextButton(
-                      onClick: () async {
-                        if (!_formKey.currentState!.validate()) return;
-                        try {
-                          await context.read<AuthCubit>().signUp(
-                                emailController.text.trim(),
-                                passwordController.text.trim(),
-                                firstName: firstnameController.text.trim(),
-                                lastName: lastnameController.text.trim(),
-                              );
-                          showCustomToast(
-                            context: context,
-                            type: ToastificationType.success,
-                            title: "Success",
-                            description: "Sign Up successfully.",
-                          );
-                          Navigator.pushAndRemoveUntil(
-                            context,
-                            MaterialPageRoute(builder: (context) => Layout()),
-                            (route) => false,
-                          );
-                        } catch (err) {
-                          showCustomToast(
-                            context: context,
-                            type: ToastificationType.error,
-                            title: "Sign-up failed",
-                            description: err.toString(),
-                          );
-                        }
-                      },
-                      backgroundColor: theme.colorScheme.tertiary,
-                      child: Text(
-                        "Sign Up",
-                        style: theme.textTheme.labelLarge?.copyWith(
-                          color: theme.scaffoldBackgroundColor,
-                          fontSize: 16,
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 10),
-              RichText(
-                text: TextSpan(
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    TextSpan(
-                      text: "By signing up, I agree to ",
-                      style: theme.textTheme.bodySmall,
-                    ),
-                    TextSpan(
-                      text: "Terms of service ",
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        decoration: TextDecoration.underline,
+                    Text(
+                      'Already have an account? ',
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        color: theme.disabledColor,
                       ),
                     ),
-                    TextSpan(text: "and ", style: theme.textTheme.bodySmall),
-                    TextSpan(
-                      text: "Privacy policy.",
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        decoration: TextDecoration.underline,
+                    GestureDetector(
+                      onTap: () => Navigator.pop(context),
+                      child: Text(
+                        'Sign In',
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          color: theme.primaryColor,
+                        ),
                       ),
                     ),
                   ],
                 ),
-              ),
-            ],
+                const SizedBox(height: 40),
+                CustomTextfield(
+                  controller: firstnameController,
+                  theme: theme,
+                  hintText: "",
+                  labelText: "First Name",
+                  onchange: (text) {
+                    setState(() {
+                      firstnameController.text = text;
+                    });
+                  },
+                  keyboardType: TextInputType.text,
+                  validator: (value) {
+                    if (value == null || value.trim().isEmpty) {
+                      return "Enter your first name";
+                    }
+                    if (value.length < 2) return "Name too short";
+                    return null;
+                  },
+                ),
+                const SizedBox(height: 16),
+                CustomTextfield(
+                  controller: lastnameController,
+                  theme: theme,
+                  hintText: "",
+                  labelText: "Last Name",
+                  onchange: (text) {
+                    setState(() {
+                      lastnameController.text = text;
+                    });
+                  },
+                  keyboardType: TextInputType.text,
+                  validator: (value) {
+                    if (value == null || value.trim().isEmpty) {
+                      return "Enter your last name";
+                    }
+                    if (value.length < 2) return "Name too short";
+                    return null;
+                  },
+                ),
+                const SizedBox(height: 16),
+                CustomTextfield(
+                  controller: emailController,
+                  theme: theme,
+                  hintText: "",
+                  labelText: "Email Address",
+                  onchange: (text) {
+                    setState(() {
+                      emailController.text = text;
+                    });
+                  },
+                  keyboardType: TextInputType.emailAddress,
+                  validator: (value) {
+                    if (value == null || value.trim().isEmpty) {
+                      return "Enter your email";
+                    }
+                    final emailRegex = RegExp(
+                      r"^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$",
+                    );
+                    if (!emailRegex.hasMatch(value))
+                      return "Enter a valid email";
+                    return null;
+                  },
+                ),
+                const SizedBox(height: 16),
+                CustomTextfield(
+                  keyboardType: TextInputType.visiblePassword,
+                  controller: passwordController,
+                  isPasswordVisible: isPasswordVisible,
+                  onchange: (text) {
+                    setState(() {
+                      passwordController.text = text;
+                    });
+                  },
+                  theme: theme,
+                  hintText: "Password",
+                  labelText: "6+ characters",
+                  onClickPasswordVisisble: () {
+                    setState(() {
+                      isPasswordVisible = !isPasswordVisible;
+                    });
+                  },
+                  validator: (value) {
+                    if (value == null || value.isEmpty) {
+                      return "Enter your password";
+                    }
+                    if (value.length < 6) {
+                      return "Password must be at least 6 characters";
+                    }
+                    return null;
+                  },
+                ),
+                const SizedBox(height: 30),
+                Row(
+                  mainAxisSize: MainAxisSize.max,
+                  children: [
+                    Expanded(
+                      child: BlocBuilder<AuthBloc, AuthState>(
+                        builder: (context, state) {
+                          final isLoading = state is AuthLoading;
+
+                          return CustomTextButton(
+                            onClick: () async {
+                              if (!_formKey.currentState!.validate()) return;
+                              context.read<AuthBloc>().add(
+                                AuthSignUpRequested(
+                                  email: emailController.text.trim(),
+                                  password: passwordController.text.trim(),
+                                  firstname: firstnameController.text.trim(),
+                                  lastname: lastnameController.text.trim(),
+                                ),
+                              );
+                              Navigator.pushReplacement(
+                                context,
+                                MaterialPageRoute(
+                                  builder:
+                                      (context) => ConfirmPage(theme: theme),
+                                ),
+                              );
+                            },
+                            backgroundColor:
+                                isLoading
+                                    ? theme.disabledColor.withAlpha(150)
+                                    : theme.colorScheme.tertiary,
+                            child:
+                                isLoading
+                                    ? Text(
+                                      "Sign in ...",
+                                      style: theme.textTheme.labelLarge
+                                          ?.copyWith(
+                                            color: theme.dividerColor,
+                                            fontSize: 16,
+                                          ),
+                                    )
+                                    : Text(
+                                      "Sign Up",
+                                      style: theme.textTheme.labelLarge
+                                          ?.copyWith(
+                                            color:
+                                                theme.scaffoldBackgroundColor,
+                                            fontSize: 16,
+                                          ),
+                                    ),
+                          );
+                        },
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                RichText(
+                  text: TextSpan(
+                    children: [
+                      TextSpan(
+                        text: "By signing up, I agree to ",
+                        style: theme.textTheme.bodySmall,
+                      ),
+                      TextSpan(
+                        text: "Terms of service ",
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          decoration: TextDecoration.underline,
+                        ),
+                      ),
+                      TextSpan(text: "and ", style: theme.textTheme.bodySmall),
+                      TextSpan(
+                        text: "Privacy policy.",
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          decoration: TextDecoration.underline,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
     );
   }
-  
+
   @override
   void dispose() {
     emailController.dispose();
@@ -242,5 +264,4 @@ class _SignupPageState extends State<SignupPage> {
     lastnameController.dispose();
     super.dispose();
   }
-  
 }

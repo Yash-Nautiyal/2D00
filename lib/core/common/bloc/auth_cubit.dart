@@ -6,10 +6,12 @@ class AuthCubit extends Cubit<User?> {
 
   Future<void> signIn(String email, String password) async {
     final res = await Supabase.instance.client.auth.signInWithPassword(
-      email:    email,
+      email: email,
       password: password,
     );
-    if (res.error != null) throw res.error!;
+    if (res.user == null || res.session == null) {
+      throw AuthException('Sign in failed. Please check your credentials.');
+    }
     emit(res.user);
   }
 
@@ -20,15 +22,17 @@ class AuthCubit extends Cubit<User?> {
     String? lastName,
   }) async {
     final res = await Supabase.instance.client.auth.signUp(
-      email:    email,
+      email: email,
       password: password,
       data: {
         if (firstName != null) 'first_name': firstName,
-        if (lastName  != null) 'last_name' : lastName,
+        if (lastName != null) 'last_name': lastName,
       },
     ); // :contentReference[oaicite:1]{index=1}
 
-    if (res.error != null) throw res.error!;
+    if (res.user == null || res.session == null) {
+      throw AuthException('Sign Up failed. Please check your credentials.');
+    }
     emit(res.user);
   }
 
