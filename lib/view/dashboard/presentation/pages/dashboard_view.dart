@@ -11,6 +11,9 @@ import 'package:task_app/view/dashboard/presentation/widgets/db_tab_bar.dart';
 import 'package:task_app/view/dashboard/presentation/widgets/charts/task_distribution_chart.dart';
 import 'package:task_app/view/dashboard/presentation/widgets/charts/tasks_circular_chart.dart';
 import 'package:task_app/view/dashboard/presentation/widgets/task_list.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';     
+import 'package:flutter_bloc/flutter_bloc.dart';             
+import 'package:task_app/core/common/bloc/auth_cubit.dart';  
 
 class DashboardView extends StatefulWidget {
   final Function(int, String?) onPageChanged;
@@ -31,7 +34,56 @@ class _DashboardViewState extends State<DashboardView>
   bool _showAllTasks = false;
   FilterState _currentFilters = const FilterState();
   final _scrollController = ScrollController();
+  List<Task> tasks = [];          
+  bool _loading = true;
   // Sample tasks
+
+    Future<List<Task>> _fetchUserTasks() async {
+    final user = context.read<AuthCubit>().state;
+    final userId = user?.id;
+    if (userId == null) return [];
+
+    final response = await Supabase.instance.client
+        .rpc('get_user_tasks', params: {'uid': userId});
+
+    if (response.error != null || response.data == null) return [];
+
+    return (response.data as List)
+        .map((t) => Task.fromJson(t as Map<String, dynamic>))
+        .toList();
+  }
+
+  Future<void> _createTaskOnServer(Task task) async {
+  final uid = context.read<AuthCubit>().state?.id;
+  if (uid != null) {
+    await Supabase.instance.client.rpc(
+      'add_task',
+      params: {'uid': uid, 't': task.toJson()},
+    );
+  }
+}
+
+Future<void> _updateTaskOnServer(Task task) async {
+  final uid = context.read<AuthCubit>().state?.id;
+  if (uid != null) {
+    await Supabase.instance.client.rpc(
+      'update_task',
+      params: {'uid': uid, 't': task.toJson()},
+    );
+  }
+}
+
+Future<void> _deleteTaskOnServer(String taskId) async {
+  final uid = context.read<AuthCubit>().state?.id;
+  if (uid != null) {
+    await Supabase.instance.client.rpc(
+      'delete_task',
+      params: {'uid': uid, 'tid': taskId},
+    );
+  }
+}
+
+
 
   List<Task> get _sortedTasks {
     return List<Task>.from(tasks)..sort((a, b) {
@@ -108,9 +160,11 @@ class _DashboardViewState extends State<DashboardView>
           if (isEdit) {
             final index = tasks.indexWhere((t) => t.id == task.id);
             if (index != -1) {
+              await _updateTaskOnServer(task);
               tasks[index] = task;
             }
           } else {
+            await _createTaskOnServer(task);
             tasks.add(task);
           }
         });
@@ -142,6 +196,13 @@ class _DashboardViewState extends State<DashboardView>
     _confettiController = ConfettiController(
       duration: const Duration(seconds: 1),
     );
+
+    _fetchUserTasks().then((list) {
+      setState(() {
+        tasks = list;
+        _loading = false;
+      });
+    });
   }
 
   void _toggleTaskList() {
@@ -173,6 +234,15 @@ class _DashboardViewState extends State<DashboardView>
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    if (_loading) {
+      return Scaffold(
+        body: Center(
+          child: CircularProgressIndicator(
+            color: theme.colorScheme.primary,
+          ),
+        ),
+      );
+    }
     return Scaffold(
       extendBodyBehindAppBar: true,
       resizeToAvoidBottomInset: false,
@@ -235,10 +305,10 @@ class _DashboardViewState extends State<DashboardView>
                         showAddTaskDialog:
                             (task) =>
                                 _showAddTaskDialog(task: task, isEdit: true),
-                        onDeleteTask:
-                            (task) => setState(
-                              () => tasks.removeWhere((t) => t.id == task.id),
-                            ),
+                        onDeleteTask: (task) async {
+                          await _deleteTaskOnServer(task.id);
+                          setState(() => tasks.removeWhere((t) => t.id == task.id));
+                        },
                       ),
                     );
                   },
