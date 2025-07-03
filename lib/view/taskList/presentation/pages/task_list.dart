@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:scrollview_observer/scrollview_observer.dart';
-import 'package:task_app/core/common/actions/task_actions.dart';
-import 'package:task_app/core/common/test_tasks.dart';
+import 'package:task_app/core/common/actions/task_actions.dart'
+    show fetchUserTasks, showAddTaskDialogWrapper;
+import 'package:task_app/view/auth/presentation/bloc/auth_bloc.dart'
+    show AuthBloc, Authenticated;
 import 'package:task_app/view/dashboard/domain/entities/task_model.dart';
 import 'package:task_app/view/dashboard/presentation/widgets/db_add_button.dart';
 import 'package:task_app/view/dashboard/presentation/widgets/db_filters.dart';
@@ -20,17 +23,35 @@ class TaskList extends StatefulWidget {
 class _TaskListState extends State<TaskList> {
   final ScrollController _scrollController = ScrollController();
   late final ListObserverController observerController;
+  late String userId = '';
+  List<Task> tasks = [];
+
+  bool _loading = true;
 
   String? _highlightedTaskId;
+
+  Future<void> _fetchTasks() async {
+    final fetchedTasks = await fetchUserTasks(userId);
+    setState(() {
+      tasks = fetchedTasks;
+      _loading = false;
+    });
+  }
+
   @override
   void initState() {
     super.initState();
+    final state = context.read<AuthBloc>().state;
+    if (state is Authenticated) {
+      userId = state.user.id;
+    }
     observerController = ListObserverController(controller: _scrollController);
     if (widget.highlightTaskId != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         _highlightAndScrollToTask(widget.highlightTaskId!);
       });
     }
+    _fetchTasks();
   }
 
   void _highlightAndScrollToTask(String? taskId) {
@@ -132,8 +153,9 @@ class _TaskListState extends State<TaskList> {
     final theme = Theme.of(context);
     // ignore: no_leading_underscores_for_local_identifiers
     void _showAddTaskDialog({Task? task, bool isEdit = false}) {
-      showAddTaskDialog(
+      showAddTaskDialogWrapper(
         context: context,
+        userId: userId,
         task: task,
         isEdit: isEdit,
         onTaskCreated: (task) {

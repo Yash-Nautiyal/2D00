@@ -1,9 +1,16 @@
 import 'package:confetti/confetti.dart';
 import 'package:flutter/material.dart';
-import 'package:task_app/core/common/actions/task_actions.dart';
-import 'package:task_app/core/common/test_tasks.dart';
-import 'package:task_app/view/dashboard/domain/entities/task_model.dart';
+import 'package:task_app/core/common/actions/task_actions.dart'
+    show
+        deleteTaskOnServer,
+        fetchUserTasks,
+        getFilteredTasks,
+        getPriorityTask,
+        getSortedTasks,
+        showAddTaskDialogWrapper;
 
+import 'package:task_app/view/auth/presentation/bloc/auth_bloc.dart';
+import 'package:task_app/view/dashboard/domain/entities/task_model.dart';
 import 'package:task_app/view/dashboard/presentation/widgets/db_add_button.dart';
 import 'package:task_app/view/dashboard/presentation/widgets/db_filters.dart';
 import 'package:task_app/view/dashboard/presentation/widgets/db_header.dart';
@@ -11,9 +18,7 @@ import 'package:task_app/view/dashboard/presentation/widgets/db_tab_bar.dart';
 import 'package:task_app/view/dashboard/presentation/widgets/charts/task_distribution_chart.dart';
 import 'package:task_app/view/dashboard/presentation/widgets/charts/tasks_circular_chart.dart';
 import 'package:task_app/view/dashboard/presentation/widgets/task_list.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';     
-import 'package:flutter_bloc/flutter_bloc.dart';             
-import 'package:task_app/core/common/bloc/auth_cubit.dart';  
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 class DashboardView extends StatefulWidget {
   final Function(int, String?) onPageChanged;
@@ -34,73 +39,20 @@ class _DashboardViewState extends State<DashboardView>
   bool _showAllTasks = false;
   FilterState _currentFilters = const FilterState();
   final _scrollController = ScrollController();
-  List<Task> tasks = [];          
+  List<Task> tasks = [];
   bool _loading = true;
-  // Sample tasks
+  late String userId = '';
 
-    Future<List<Task>> _fetchUserTasks() async {
-    final user = context.read<AuthCubit>().state;
-    final userId = user?.id;
-    if (userId == null) return [];
-
-    final response = await Supabase.instance.client
-        .rpc('get_user_tasks', params: {'uid': userId});
-
-    if (response.error != null || response.data == null) return [];
-
-    return (response.data as List)
-        .map((t) => Task.fromJson(t as Map<String, dynamic>))
-        .toList();
-  }
-
-  Future<void> _createTaskOnServer(Task task) async {
-  final uid = context.read<AuthCubit>().state?.id;
-  if (uid != null) {
-    await Supabase.instance.client.rpc(
-      'add_task',
-      params: {'uid': uid, 't': task.toJson()},
-    );
-  }
-}
-
-Future<void> _updateTaskOnServer(Task task) async {
-  final uid = context.read<AuthCubit>().state?.id;
-  if (uid != null) {
-    await Supabase.instance.client.rpc(
-      'update_task',
-      params: {'uid': uid, 't': task.toJson()},
-    );
-  }
-}
-
-Future<void> _deleteTaskOnServer(String taskId) async {
-  final uid = context.read<AuthCubit>().state?.id;
-  if (uid != null) {
-    await Supabase.instance.client.rpc(
-      'delete_task',
-      params: {'uid': uid, 'tid': taskId},
-    );
-  }
-}
-
-
-
-  List<Task> get _sortedTasks {
-    return List<Task>.from(tasks)..sort((a, b) {
-      // First sort by priority
-      int priorityCompare = b.priority.index.compareTo(a.priority.index);
-      if (priorityCompare != 0) return priorityCompare;
-
-      // Then sort by due date
-      int dateCompare = a.dueDate.compareTo(b.dueDate);
-      if (dateCompare != 0) return dateCompare;
-
-      // Finally sort by due time
-      return (a.dueTime.hour * 60 + a.dueTime.minute).compareTo(
-        b.dueTime.hour * 60 + b.dueTime.minute,
-      );
+  Future<void> _fetchTasks() async {
+    final fetchedTasks = await fetchUserTasks(userId);
+    setState(() {
+      tasks = fetchedTasks;
+      _loading = false;
     });
   }
+
+  List<Task> get _sortedTasks => getSortedTasks(tasks);
+  Task? get _priorityTask => getPriorityTask(_filteredTasks);
 
   List<Task> get _filteredTasks {
     List<Task> filtered = getFilteredTasks(_tabController.index, _sortedTasks);
@@ -144,15 +96,10 @@ Future<void> _deleteTaskOnServer(String taskId) async {
     return filtered;
   }
 
-  Task? get _priorityTask {
-    if (_filteredTasks.isEmpty) return null;
-    return _filteredTasks.first;
-  }
-
-  // Get filtered tasks based on selected tab
   void _showAddTaskDialog({Task? task, bool isEdit = false}) {
-    showAddTaskDialog(
+    showAddTaskDialogWrapper(
       context: context,
+      userId: userId,
       task: task,
       isEdit: isEdit,
       onTaskCreated: (task) {
@@ -160,11 +107,9 @@ Future<void> _deleteTaskOnServer(String taskId) async {
           if (isEdit) {
             final index = tasks.indexWhere((t) => t.id == task.id);
             if (index != -1) {
-              await _updateTaskOnServer(task);
               tasks[index] = task;
             }
           } else {
-            await _createTaskOnServer(task);
             tasks.add(task);
           }
         });
@@ -181,6 +126,10 @@ Future<void> _deleteTaskOnServer(String taskId) async {
   @override
   void initState() {
     super.initState();
+    final state = context.read<AuthBloc>().state;
+    if (state is Authenticated) {
+      userId = state.user.id;
+    }
     _controller = AnimationController(
       vsync: this,
       duration: const Duration(seconds: 10),
@@ -197,12 +146,7 @@ Future<void> _deleteTaskOnServer(String taskId) async {
       duration: const Duration(seconds: 1),
     );
 
-    _fetchUserTasks().then((list) {
-      setState(() {
-        tasks = list;
-        _loading = false;
-      });
-    });
+    _fetchTasks();
   }
 
   void _toggleTaskList() {
@@ -237,9 +181,7 @@ Future<void> _deleteTaskOnServer(String taskId) async {
     if (_loading) {
       return Scaffold(
         body: Center(
-          child: CircularProgressIndicator(
-            color: theme.colorScheme.primary,
-          ),
+          child: CircularProgressIndicator(color: theme.colorScheme.primary),
         ),
       );
     }
@@ -305,9 +247,11 @@ Future<void> _deleteTaskOnServer(String taskId) async {
                         showAddTaskDialog:
                             (task) =>
                                 _showAddTaskDialog(task: task, isEdit: true),
-                        onDeleteTask: (task) async {
-                          await _deleteTaskOnServer(task.id);
-                          setState(() => tasks.removeWhere((t) => t.id == task.id));
+                        onDeleteTask: (taskId) async {
+                          await deleteTaskOnServer(userId, taskId);
+                          setState(
+                            () => tasks.removeWhere((t) => t.id == taskId),
+                          );
                         },
                       ),
                     );
@@ -323,7 +267,7 @@ Future<void> _deleteTaskOnServer(String taskId) async {
                   ).copyWith(bottom: 20),
                   child: Column(
                     children: [
-                      TasksCircularChart(theme: theme),
+                      TasksCircularChart(theme: theme, tasks: tasks),
                       const SizedBox(height: 20),
                       TaskDistributionChart(
                         tasks: tasks,
@@ -377,103 +321,6 @@ class _SliverAppBarDelegate extends SliverPersistentHeaderDelegate {
   bool shouldRebuild(_SliverAppBarDelegate oldDelegate) {
     return false;
   }
-}
-
-Future<bool> showDeleteDialog(BuildContext context, String itemType) async {
-  return await showDialog<bool>(
-        context: context,
-        barrierDismissible: true,
-        builder: (BuildContext context) {
-          final theme = Theme.of(context);
-
-          return AlertDialog(
-            backgroundColor: theme.dialogBackgroundColor,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(20),
-            ),
-            elevation: 10,
-            title: Row(
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(8),
-                  decoration: BoxDecoration(
-                    color: Colors.red.shade100,
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: Icon(
-                    Icons.warning_amber_rounded,
-                    color: Colors.red.shade600,
-                    size: 24,
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Text(
-                    'Delete $itemType',
-                    style: theme.textTheme.titleLarge?.copyWith(
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            content: Text(
-              'Are you sure you want to delete this $itemType? This action cannot be undone.',
-              style: theme.textTheme.bodyLarge?.copyWith(
-                color: theme.colorScheme.onSurface.withOpacity(0.8),
-              ),
-            ),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.of(context).pop(false),
-                style: TextButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 20,
-                    vertical: 12,
-                  ),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                ),
-                child: Text(
-                  'Cancel',
-                  style: TextStyle(
-                    color: theme.colorScheme.onSurface.withOpacity(0.7),
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
-              ElevatedButton(
-                onPressed: () => Navigator.of(context).pop(true),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.red.shade500,
-                  foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 20,
-                    vertical: 12,
-                  ),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  elevation: 2,
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(Icons.delete_outline, size: 18),
-                    const SizedBox(width: 6),
-                    Text(
-                      'Delete',
-                      style: TextStyle(fontWeight: FontWeight.w600),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          );
-        },
-      ) ??
-      false;
 }
 
 // Widget _buildTasksList(List<Task> filteredTasks) {

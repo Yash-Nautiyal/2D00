@@ -6,7 +6,7 @@ enum TaskStatus { todo, inProgress, completed, overdue }
 
 class TaskData {
   final TaskStatus status;
-  final double value;
+  final int value;
   final Color color;
 
   TaskData({
@@ -54,6 +54,7 @@ class Task {
   TaskStatus status;
   final List<SubTask> subtasks;
   final List<String> tags;
+  final bool isCompleted;
 
   Task({
     required this.id,
@@ -65,6 +66,7 @@ class Task {
     this.status = TaskStatus.todo,
     this.subtasks = const [],
     this.tags = const [],
+    this.isCompleted = false,
   });
 
   Task copyWith({
@@ -77,6 +79,7 @@ class Task {
     TaskStatus? status,
     List<SubTask>? subtasks,
     List<String>? tags,
+    bool? isCompleted,
   }) {
     return Task(
       id: id ?? this.id,
@@ -88,6 +91,7 @@ class Task {
       status: status ?? this.status,
       subtasks: subtasks ?? this.subtasks,
       tags: tags ?? this.tags,
+      isCompleted: isCompleted ?? this.isCompleted,
     );
   }
 
@@ -102,30 +106,35 @@ class Task {
       'status': status.toString(),
       'subtasks': subtasks.map((st) => st.toJson()).toList(),
       'tags': tags,
+      'isCompleted': isCompleted,
     };
   }
 
   factory Task.fromJson(Map<String, dynamic> json) {
+    final dateTime = DateTime.parse(json['dueDate'] as String);
     return Task(
       id: json['id'] as String,
       title: json['title'] as String,
       description: json['description'] as String,
-      dueDate: DateTime.parse(json['dueDate'] as String),
-      dueTime: TimeOfDay(
-        hour: (json['dueTime'] as Map<String, dynamic>)['hour'] as int,
-        minute: (json['dueTime'] as Map<String, dynamic>)['minute'] as int,
-      ),
+      dueDate: DateTime(dateTime.year, dateTime.month, dateTime.day),
+      dueTime: TimeOfDay(hour: dateTime.hour, minute: dateTime.minute),
       priority: TaskPriority.values.firstWhere(
-        (e) => e.toString() == json['priority'],
+        (e) => e.toString().split('.').last == json['priority'],
+        orElse: () => TaskPriority.medium,
       ),
       status: TaskStatus.values.firstWhere(
-        (e) => e.toString() == json['status'],
+        (e) => e.toString().split('.').last == json['status'],
+        orElse: () => TaskStatus.todo,
       ),
       subtasks:
-          (json['subtasks'] as List<dynamic>)
+          (json['subtasks'] != null ? json['subtasks'] as List<dynamic> : [])
               .map((st) => SubTask.fromJson(st as Map<String, dynamic>))
               .toList(),
-      tags: (json['tags'] as List<dynamic>).map((e) => e as String).toList(),
+      tags:
+          (json['tags'] != null ? json['tags'] as List<dynamic> : [])
+              .map((e) => e as String)
+              .toList(),
+      isCompleted: json['isCompleted'] ?? false,
     );
   }
 }

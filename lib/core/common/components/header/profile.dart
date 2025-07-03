@@ -20,6 +20,7 @@ class ProfileDialog extends StatelessWidget {
     String email = '';
 
     if (authState is Authenticated) {
+      // print(authState.user);
       name = authState.user.userMetadata?['display_name'] ?? '';
       email = authState.user.email ?? '';
     }

@@ -6,8 +6,12 @@ import 'package:task_app/view/dashboard/domain/entities/task_model.dart';
 
 class TasksCircularChart extends StatefulWidget {
   final ThemeData theme;
-
-  const TasksCircularChart({super.key, required this.theme});
+  final List<Task> tasks;
+  const TasksCircularChart({
+    super.key,
+    required this.theme,
+    required this.tasks,
+  });
 
   @override
   State<TasksCircularChart> createState() => _TasksCircularChartState();
@@ -17,8 +21,59 @@ class _TasksCircularChartState extends State<TasksCircularChart>
     with SingleTickerProviderStateMixin {
   bool showWeekView = true;
 
+  List<TaskData> _getChartData() {
+    final now = DateTime.now();
+    final startDate =
+        showWeekView
+            ? now.subtract(Duration(days: now.weekday - 1))
+            : DateTime(now.year, now.month, 1);
+    final endDate =
+        showWeekView
+            ? startDate.add(Duration(days: 7))
+            : DateTime(now.year, now.month + 1, 0);
+
+    final filteredTasks = widget.tasks.where(
+      (task) =>
+          task.dueDate.isAfter(startDate) && task.dueDate.isBefore(endDate),
+    );
+
+    final Map<TaskStatus, int> statusCount = {
+      for (var status in TaskStatus.values) status: 0,
+    };
+
+    for (var task in filteredTasks) {
+      statusCount[task.status] = (statusCount[task.status] ?? 0) + 1;
+    }
+
+    return [
+      TaskData(
+        status: TaskStatus.todo,
+        value: statusCount[TaskStatus.todo]!,
+        color: AppPallete.infoMain,
+      ),
+      TaskData(
+        status: TaskStatus.inProgress,
+        value: statusCount[TaskStatus.inProgress]!,
+        color: AppPallete.warningMain,
+      ),
+      TaskData(
+        status: TaskStatus.completed,
+        value: statusCount[TaskStatus.completed]!,
+        color: AppPallete.successMain,
+      ),
+      TaskData(
+        status: TaskStatus.overdue,
+        value: statusCount[TaskStatus.overdue]!,
+        color: AppPallete.errorMain,
+      ),
+    ];
+  }
+
   @override
   Widget build(BuildContext context) {
+    final chartData = _getChartData();
+    final total = chartData.fold(0, (sum, item) => sum + item.value);
+
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 15),
       decoration: BoxDecoration(
@@ -42,7 +97,7 @@ class _TasksCircularChartState extends State<TasksCircularChart>
               ),
               const SizedBox(width: 10),
               Text(
-                'Tasks This Month',
+                'Tasks This ${showWeekView ? 'Week' : 'Month'}',
                 style: widget.theme.textTheme.titleMedium?.copyWith(
                   fontWeight: FontWeight.w700,
                 ),
@@ -52,14 +107,18 @@ class _TasksCircularChartState extends State<TasksCircularChart>
                 values: const ["Week", "Month"],
                 theme: widget.theme,
                 initialIndex: showWeekView ? 0 : 1,
-                onToggle: (value) {},
+                onToggle: (value) {
+                  setState(() {
+                    showWeekView = value == 0;
+                  });
+                },
               ),
               const SizedBox(width: 10),
             ],
           ),
           const SizedBox(height: 8),
           Text(
-            'Breakdown by status (${showWeekView ? 'week' : 'month'})',
+            'Breakdown by status',
             style: widget.theme.textTheme.bodySmall?.copyWith(
               color: widget.theme.colorScheme.onSurface.withOpacity(0.6),
             ),
@@ -69,6 +128,7 @@ class _TasksCircularChartState extends State<TasksCircularChart>
             width: double.maxFinite,
             child: SfCircularChart(
               margin: EdgeInsets.zero,
+              tooltipBehavior: TooltipBehavior(enable: true, duration: 500),
               legend: Legend(
                 isVisible: true,
                 overflowMode: LegendItemOverflowMode.wrap,
@@ -79,6 +139,7 @@ class _TasksCircularChartState extends State<TasksCircularChart>
                 textStyle: widget.theme.textTheme.bodySmall?.copyWith(
                   color: widget.theme.disabledColor,
                 ),
+
                 legendItemBuilder: (legendText, series, point, seriesIndex) {
                   return Row(
                     mainAxisSize: MainAxisSize.min,
@@ -87,14 +148,13 @@ class _TasksCircularChartState extends State<TasksCircularChart>
                         width: 10,
                         height: 10,
                         decoration: BoxDecoration(
-                          color: series?.dataSource?[seriesIndex].color,
+                          color: chartData[seriesIndex].color,
                           shape: BoxShape.circle,
                         ),
                       ),
                       const SizedBox(width: 4),
                       Text(
-                        legendText.split(".")[1].substring(0, 1).toUpperCase() +
-                            legendText.split(".")[1].substring(1).toLowerCase(),
+                        legendText,
                         style: widget.theme.textTheme.bodySmall?.copyWith(
                           color: widget.theme.disabledColor,
                         ),
@@ -118,12 +178,12 @@ class _TasksCircularChartState extends State<TasksCircularChart>
                       children: [
                         Text(
                           "Total",
-                          style: widget.theme.textTheme.bodyLarge?.copyWith(
+                          style: widget.theme.textTheme.titleMedium?.copyWith(
                             color: widget.theme.disabledColor,
                           ),
                         ),
                         Text(
-                          "4",
+                          total.toString(),
                           style: widget.theme.textTheme.titleLarge?.copyWith(
                             color: widget.theme.disabledColor,
                             fontWeight: FontWeight.w700,
@@ -137,30 +197,12 @@ class _TasksCircularChartState extends State<TasksCircularChart>
               series: <CircularSeries>[
                 DoughnutSeries<TaskData, String>(
                   enableTooltip: true,
+
                   radius: "80%",
-                  dataSource: [
-                    TaskData(
-                      status: TaskStatus.todo,
-                      value: 10,
-                      color: AppPallete.infoMain,
-                    ),
-                    TaskData(
-                      status: TaskStatus.inProgress,
-                      value: 20,
-                      color: AppPallete.warningMain,
-                    ),
-                    TaskData(
-                      status: TaskStatus.completed,
-                      value: 40,
-                      color: AppPallete.successMain,
-                    ),
-                    TaskData(
-                      status: TaskStatus.overdue,
-                      value: 10,
-                      color: AppPallete.errorMain,
-                    ),
-                  ],
-                  xValueMapper: (TaskData data, _) => data.status.toString(),
+                  dataSource: chartData,
+                  xValueMapper:
+                      (TaskData data, _) =>
+                          data.status.toString().split('.').last,
                   yValueMapper: (TaskData data, _) => data.value,
                   pointColorMapper: (TaskData data, _) => data.color,
                   innerRadius: '70%',
@@ -168,6 +210,13 @@ class _TasksCircularChartState extends State<TasksCircularChart>
                   cornerStyle: CornerStyle.bothFlat,
                   strokeColor: widget.theme.colorScheme.surface,
                   strokeWidth: 2,
+                  dataLabelSettings: DataLabelSettings(
+                    isVisible: true,
+                    showZeroValue: false,
+
+                    labelPosition: ChartDataLabelPosition.outside,
+                    textStyle: widget.theme.textTheme.bodySmall,
+                  ),
                 ),
               ],
             ),

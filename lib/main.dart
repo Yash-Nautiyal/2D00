@@ -44,16 +44,6 @@ class MyApp extends StatefulWidget {
 class _MyAppState extends State<MyApp> {
   @override
   Widget build(BuildContext context) {
-    final session = Supabase.instance.client.auth.currentSession;
-    if (session != null) {
-      final user = Supabase.instance.client.auth.currentUser;
-
-      // ignore: avoid_print
-      print('user is logged in: $user.email');
-    } else {
-      // ignore: avoid_print
-      print('user is notlogged in');
-    }
     return BlocBuilder<ThemeBloc, ThemeState>(
       builder:
           (context, state) => AnimatedTheme(

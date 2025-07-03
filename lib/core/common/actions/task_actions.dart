@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' show Supabase;
 import 'package:task_app/core/theme/app_pallete.dart';
 import 'package:task_app/view/dashboard/domain/entities/task_model.dart';
 import 'package:task_app/view/dashboard/presentation/widgets/dialogs/add_task_dialog.dart';
@@ -55,8 +56,10 @@ List<Task> getFilteredTasks(int tabIndex, List<Task> sortedTasks) {
   final now = DateTime.now();
   final today = DateTime(now.year, now.month, now.day);
   final tomorrow = today.add(const Duration(days: 1));
-  final weekEnd = today.add(const Duration(days: 7));
-  final monthEnd = DateTime(now.year, now.month + 1, now.day);
+  final weekStart = today.subtract(Duration(days: today.weekday - 1));
+  final weekEnd = weekStart.add(const Duration(days: 7));
+  final monthStart = DateTime(now.year, now.month, 1);
+  final monthEnd = DateTime(now.year, now.month + 1, 1);
 
   switch (tabIndex) {
     case 0: // Today
@@ -79,14 +82,24 @@ List<Task> getFilteredTasks(int tabIndex, List<Task> sortedTasks) {
       }).toList();
     case 2: // This Week
       return sortedTasks.where((task) {
-        return task.dueDate.isBefore(weekEnd) &&
-            task.dueDate.isAfter(today.subtract(const Duration(days: 1))) &&
+        final taskDate = DateTime(
+          task.dueDate.year,
+          task.dueDate.month,
+          task.dueDate.day,
+        );
+        return taskDate.isAfter(weekStart.subtract(const Duration(days: 1))) &&
+            taskDate.isBefore(weekEnd) &&
             task.status != TaskStatus.completed;
       }).toList();
     case 3: // This Month
       return sortedTasks.where((task) {
-        return task.dueDate.isBefore(monthEnd) &&
-            task.dueDate.isAfter(today.subtract(const Duration(days: 1))) &&
+        final taskDate = DateTime(
+          task.dueDate.year,
+          task.dueDate.month,
+          task.dueDate.day,
+        );
+        return taskDate.isAfter(monthStart.subtract(const Duration(days: 1))) &&
+            taskDate.isBefore(monthEnd) &&
             task.status != TaskStatus.completed;
       }).toList();
     case 4: // Completed
@@ -137,3 +150,132 @@ void showAddTaskDialog({
   );
 }
 
+// Add these functions after the existing functions in task_actions.dart
+
+Future<List<Task>> fetchUserTasks(String userId) async {
+  try {
+    final response = await Supabase.instance.client.rpc(
+      'get_user_tasks',
+      params: {'uid': userId},
+    );
+
+    if (response == null || (response is List && response.isEmpty)) return [];
+    return (response as List)
+        .map((t) => Task.fromJson(t as Map<String, dynamic>))
+        .toList();
+  } catch (e) {
+    print('Error fetching tasks: $e');
+    return []; // Return an empty list in case of error
+  }
+}
+
+Future<void> createTaskOnServer(String userId, Task task) async {
+  try {
+    await Supabase.instance.client.rpc(
+      'add_task',
+      params: {'uid': userId, 't': task.toJson()},
+    );
+  } catch (e) {
+    print('Error creating task: $e');
+    throw Exception('Failed to create task');
+  }
+}
+
+Future<void> updateTaskOnServer(String userId, Task task) async {
+  try {
+    await Supabase.instance.client.rpc(
+      'update_task',
+      params: {'uid': userId, 't': task.toJson()},
+    );
+  } catch (e) {
+    print('Error updating task: $e');
+    throw Exception('Failed to update task');
+  }
+}
+
+Future<void> deleteTaskOnServer(String userId, String taskId) async {
+  try {
+    await Supabase.instance.client.rpc(
+      'delete_task',
+      params: {'uid': userId, 'tid': taskId},
+    );
+  } catch (e) {
+    print('Error deleting task: $e');
+    throw Exception('Failed to delete task');
+  }
+}
+
+List<Task> getSortedTasks(List<Task> tasks) {
+  return List<Task>.from(tasks)..sort((a, b) {
+    int priorityCompare = b.priority.index.compareTo(a.priority.index);
+    if (priorityCompare != 0) return priorityCompare;
+
+    int dateCompare = a.dueDate.compareTo(b.dueDate);
+    if (dateCompare != 0) return dateCompare;
+
+    return (a.dueTime.hour * 60 + a.dueTime.minute).compareTo(
+      b.dueTime.hour * 60 + b.dueTime.minute,
+    );
+  });
+}
+
+Task? getPriorityTask(List<Task> filteredTasks) {
+  return filteredTasks.isNotEmpty ? filteredTasks.first : null;
+}
+
+void showAddTaskDialogWrapper({
+  required BuildContext context,
+  required String userId,
+  Task? task,
+  bool isEdit = false,
+  required Function(Task) onTaskCreated,
+}) {
+  showAddTaskDialog(
+    context: context,
+    task: task,
+    isEdit: isEdit,
+    onTaskCreated: (task) async {
+      try {
+        if (isEdit) {
+          await updateTaskOnServer(userId, task);
+        } else {
+          await createTaskOnServer(userId, task);
+        }
+
+        // Task successfully created/updated
+        onTaskCreated(task);
+
+        // Show success message
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              'Task "${task.title}" ${isEdit ? "updated" : "created"} successfully!',
+            ),
+            backgroundColor: Colors.green,
+            behavior: SnackBarBehavior.floating,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
+          ),
+        );
+      } catch (e) {
+        // Error occurred
+        print('Error ${isEdit ? "updating" : "creating"} task: $e');
+
+        // Show error message
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              'Failed to ${isEdit ? "update" : "create"} task. Please try again.',
+            ),
+            backgroundColor: Colors.red,
+            behavior: SnackBarBehavior.floating,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
+          ),
+        );
+      }
+    },
+  );
+}

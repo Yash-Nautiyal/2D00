@@ -112,7 +112,15 @@ class _AddTaskDialogState extends State<AddTaskDialog> {
     _subtasks.clear();
     for (final controller in _subtaskControllers) {
       if (controller.text.trim().isNotEmpty) {
-        _subtasks.add(controller.text.trim() as SubTask);
+        _subtasks.add(
+          SubTask(
+            id:
+                DateTime.now().millisecondsSinceEpoch
+                    .toString(), // Generate a unique ID
+            title: controller.text.trim(),
+            isCompleted: false,
+          ),
+        );
       }
     }
   }
