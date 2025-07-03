@@ -1,6 +1,6 @@
 import 'package:confetti/confetti.dart';
 import 'package:flutter/material.dart';
-import 'package:task_app/core/common/actions/task_actions.dart'
+import 'package:task_app/core/actions/task_actions.dart'
     show
         deleteTaskOnServer,
         fetchUserTasks,
@@ -10,7 +10,7 @@ import 'package:task_app/core/common/actions/task_actions.dart'
         showAddTaskDialogWrapper;
 
 import 'package:task_app/view/auth/presentation/bloc/auth_bloc.dart';
-import 'package:task_app/view/dashboard/domain/entities/task_model.dart';
+import 'package:task_app/core/data/models/task_model.dart';
 import 'package:task_app/view/dashboard/presentation/widgets/db_add_button.dart';
 import 'package:task_app/view/dashboard/presentation/widgets/db_filters.dart';
 import 'package:task_app/view/dashboard/presentation/widgets/db_header.dart';

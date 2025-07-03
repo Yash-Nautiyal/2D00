@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:task_app/core/common/actions/task_actions.dart'
+import 'package:task_app/core/actions/task_actions.dart'
     show getPriorityColor, getPriorityText, getStatusText;
 import 'package:task_app/core/common/components/custom_dropdown.dart';
 import 'package:task_app/core/common/components/custom_textfield.dart';
-import 'package:task_app/view/dashboard/domain/entities/task_model.dart';
+import 'package:task_app/core/data/models/task_model.dart';
 import 'package:task_app/view/dashboard/presentation/widgets/dialogs/footer_buttons.dart';
 import 'package:task_app/view/dashboard/presentation/widgets/dialogs/tags_field.dart';
 import 'package:task_app/view/dashboard/presentation/widgets/dialogs/subtasks_field.dart';

@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:scrollview_observer/scrollview_observer.dart';
-import 'package:task_app/core/common/actions/task_actions.dart'
+import 'package:task_app/core/actions/task_actions.dart'
     show fetchUserTasks, showAddTaskDialogWrapper;
 import 'package:task_app/view/auth/presentation/bloc/auth_bloc.dart'
     show AuthBloc, Authenticated;
-import 'package:task_app/view/dashboard/domain/entities/task_model.dart';
+import 'package:task_app/core/data/models/task_model.dart';
 import 'package:task_app/view/dashboard/presentation/widgets/db_add_button.dart';
 import 'package:task_app/view/dashboard/presentation/widgets/db_filters.dart';
 import 'package:task_app/view/dashboard/presentation/widgets/empty_tasks.dart';

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' show Supabase;
 import 'package:task_app/core/theme/app_pallete.dart';
-import 'package:task_app/view/dashboard/domain/entities/task_model.dart';
+import 'package:task_app/core/data/models/task_model.dart';
 import 'package:task_app/view/dashboard/presentation/widgets/dialogs/add_task_dialog.dart';
 
 Color getPriorityColor(TaskPriority priority) {

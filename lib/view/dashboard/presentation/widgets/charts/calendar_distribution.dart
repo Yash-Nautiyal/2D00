@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:table_calendar/table_calendar.dart';
 import 'package:task_app/core/theme/app_pallete.dart';
-import 'package:task_app/view/dashboard/domain/entities/task_model.dart';
+import 'package:task_app/core/data/models/task_model.dart';
 import 'package:task_app/view/dashboard/presentation/widgets/charts/task_overlay.dart';
 import 'package:task_app/view/dashboard/presentation/widgets/charts/calendar_indicator.dart';
 

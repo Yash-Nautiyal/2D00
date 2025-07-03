@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:task_app/core/common/actions/date_time_actions.dart'
+import 'package:task_app/core/actions/date_time_actions.dart'
     show formatDateTime, formatTime;
-import 'package:task_app/core/common/actions/task_actions.dart'
+import 'package:task_app/core/actions/task_actions.dart'
     show getPriorityColor, getStatusColor;
 import 'package:task_app/core/theme/app_pallete.dart';
-import 'package:task_app/view/dashboard/domain/entities/task_model.dart';
+import 'package:task_app/core/data/models/task_model.dart';
 import 'package:task_app/view/dashboard/presentation/widgets/dialogs/delete_dialog.dart';
 
 class TaskCard extends StatefulWidget {
