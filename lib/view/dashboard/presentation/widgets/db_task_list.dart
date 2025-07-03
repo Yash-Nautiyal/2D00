@@ -3,7 +3,7 @@ import 'package:task_app/view/dashboard/domain/entities/task_model.dart';
 import 'package:task_app/view/dashboard/presentation/widgets/empty_tasks.dart';
 import 'package:task_app/view/dashboard/presentation/widgets/task_card.dart';
 
-class TaskList extends StatelessWidget {
+class DbTaskList extends StatelessWidget {
   final List<Task> filteredTasks;
   final Task? prioritytask;
   final bool showAllTasks;
@@ -11,10 +11,11 @@ class TaskList extends StatelessWidget {
   final VoidCallback checkAndTriggerConfetti;
   final Function showAddTaskDialog;
   final Function onDeleteTask;
+  final Function onDeleteSubtask;
   final AnimationController expandController;
   final ScrollController scrollController;
   final ThemeData theme;
-  const TaskList({
+  const DbTaskList({
     super.key,
     this.prioritytask,
     required this.scrollController,
@@ -22,6 +23,7 @@ class TaskList extends StatelessWidget {
     required this.filteredTasks,
     required this.showAllTasks,
     required this.onDeleteTask,
+    required this.onDeleteSubtask,
     required this.toggleTaskList,
     required this.checkAndTriggerConfetti,
     required this.showAddTaskDialog,
@@ -44,6 +46,8 @@ class TaskList extends StatelessWidget {
             onCompleted: () => checkAndTriggerConfetti.call(),
             onEdit: () => showAddTaskDialog(priorityTask),
             onDelete: () => onDeleteTask(priorityTask.id),
+            onDeleteSubtask:
+                (subtaskId, taskId) => onDeleteSubtask(subtaskId, taskId),
           ),
         AnimatedSlide(
           offset: Offset(0, showAllTasks ? 0 : 0.1),

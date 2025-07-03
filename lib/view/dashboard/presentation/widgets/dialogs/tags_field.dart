@@ -5,11 +5,13 @@ import 'package:textfield_tags/textfield_tags.dart';
 class TagsField extends StatelessWidget {
   final ThemeData theme;
   final StringTagController stringTagController;
+  final List<String> initialTags;
 
   const TagsField({
     super.key,
     required this.theme,
     required this.stringTagController,
+    required this.initialTags,
   });
 
   @override
@@ -17,6 +19,7 @@ class TagsField extends StatelessWidget {
     return TextFieldTags<String>(
       textfieldTagsController: stringTagController,
       textSeparators: const [' ', ','],
+      initialTags: initialTags,
       inputFieldBuilder: (context, inputFieldValues) {
         return TextField(
           onTap: () {

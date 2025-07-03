@@ -17,7 +17,7 @@ import 'package:task_app/view/dashboard/presentation/widgets/db_header.dart';
 import 'package:task_app/view/dashboard/presentation/widgets/db_tab_bar.dart';
 import 'package:task_app/view/dashboard/presentation/widgets/charts/task_distribution_chart.dart';
 import 'package:task_app/view/dashboard/presentation/widgets/charts/tasks_circular_chart.dart';
-import 'package:task_app/view/dashboard/presentation/widgets/task_list.dart';
+import 'package:task_app/view/dashboard/presentation/widgets/db_task_list.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class DashboardView extends StatefulWidget {
@@ -234,7 +234,7 @@ class _DashboardViewState extends State<DashboardView>
                   builder: (context, child) {
                     return Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 4.0),
-                      child: TaskList(
+                      child: DbTaskList(
                         scrollController: _scrollController,
                         theme: theme,
                         filteredTasks: _filteredTasks,
@@ -252,6 +252,19 @@ class _DashboardViewState extends State<DashboardView>
                           setState(
                             () => tasks.removeWhere((t) => t.id == taskId),
                           );
+                        },
+                        onDeleteSubtask: (subtaskId, taskId) {
+                          setState(() {
+                            final index = tasks.indexWhere(
+                              (t) => t.id == taskId,
+                            );
+                            if (index != -1) {
+                              final task = tasks[index];
+                              task.subtasks.removeWhere(
+                                (s) => s.id == subtaskId,
+                              );
+                            }
+                          });
                         },
                       ),
                     );

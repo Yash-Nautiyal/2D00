@@ -32,10 +32,12 @@ class _TaskListState extends State<TaskList> {
 
   Future<void> _fetchTasks() async {
     final fetchedTasks = await fetchUserTasks(userId);
-    setState(() {
-      tasks = fetchedTasks;
-      _loading = false;
-    });
+    if (mounted) {
+      setState(() {
+        tasks = fetchedTasks;
+        _loading = false;
+      });
+    }
   }
 
   @override

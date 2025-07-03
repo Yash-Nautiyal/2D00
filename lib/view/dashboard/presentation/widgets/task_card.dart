@@ -14,7 +14,7 @@ class TaskCard extends StatefulWidget {
   final VoidCallback? onEdit;
   final VoidCallback? onDelete;
   final bool isHighlighted;
-  final Function(String)? onDeleteSubtask;
+  final Function? onDeleteSubtask;
 
   const TaskCard({
     super.key,
@@ -76,10 +76,7 @@ class _TaskCardState extends State<TaskCard>
   void _deleteSubtask(String subtaskId) async {
     bool confirm = await showDeleteDialog(context, 'subtask');
     if (confirm) {
-      widget.onDeleteSubtask?.call(subtaskId);
-      setState(() {
-        widget.task.subtasks.removeWhere((subtask) => subtask.id == subtaskId);
-      });
+      widget.onDeleteSubtask?.call(subtaskId, widget.task.id);
     }
   }
 

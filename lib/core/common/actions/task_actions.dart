@@ -131,20 +131,6 @@ void showAddTaskDialog({
           theme: Theme.of(context),
           onTaskCreated: (task) {
             onTaskCreated(task);
-
-            // Show success message
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text(
-                  'Task "${task.title}" ${isEdit ? "updated" : "created"} successfully!',
-                ),
-                backgroundColor: Colors.green,
-                behavior: SnackBarBehavior.floating,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-              ),
-            );
           },
         ),
   );
@@ -182,6 +168,7 @@ Future<void> createTaskOnServer(String userId, Task task) async {
 }
 
 Future<void> updateTaskOnServer(String userId, Task task) async {
+  print(task.toJson());
   try {
     await Supabase.instance.client.rpc(
       'update_task',
@@ -235,6 +222,7 @@ void showAddTaskDialogWrapper({
     task: task,
     isEdit: isEdit,
     onTaskCreated: (task) async {
+      print(task.toJson());
       try {
         if (isEdit) {
           await updateTaskOnServer(userId, task);

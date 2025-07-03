@@ -9,6 +9,7 @@ import 'package:task_app/view/dashboard/presentation/widgets/dialogs/footer_butt
 import 'package:task_app/view/dashboard/presentation/widgets/dialogs/tags_field.dart';
 import 'package:task_app/view/dashboard/presentation/widgets/dialogs/subtasks_field.dart';
 import 'package:textfield_tags/textfield_tags.dart';
+import 'package:uuid/uuid.dart' show Uuid;
 
 class AddTaskDialog extends StatefulWidget {
   final Function(Task) onTaskCreated;
@@ -41,11 +42,14 @@ class _AddTaskDialogState extends State<AddTaskDialog> {
   final List<SubTask> _subtasks = [];
   final _subtaskController = TextEditingController();
   final List<TextEditingController> _subtaskControllers = [];
+  late List<String> selectedTags;
+  final uuid = Uuid();
 
   @override
   void initState() {
     super.initState();
     if (widget.isEdit && widget.task != null) {
+      print(widget.task!.toJson());
       _titleController.text = widget.task!.title;
       _descriptionController.text = widget.task!.description;
       _selectedDate = widget.task!.dueDate;
@@ -57,10 +61,8 @@ class _AddTaskDialogState extends State<AddTaskDialog> {
       for (var subtask in _subtasks) {
         _subtaskControllers.add(TextEditingController(text: subtask.title));
       }
-      for (var tags in widget.task!.tags) {
-        _stringTagController.addTag(tags);
-      }
     }
+    selectedTags = widget.task?.tags ?? [];
   }
 
   @override
@@ -114,9 +116,7 @@ class _AddTaskDialogState extends State<AddTaskDialog> {
       if (controller.text.trim().isNotEmpty) {
         _subtasks.add(
           SubTask(
-            id:
-                DateTime.now().millisecondsSinceEpoch
-                    .toString(), // Generate a unique ID
+            id: uuid.v4(),
             title: controller.text.trim(),
             isCompleted: false,
           ),
@@ -127,6 +127,9 @@ class _AddTaskDialogState extends State<AddTaskDialog> {
 
   void _createTask() {
     _storeSubtasks();
+    for (var subtask in _subtasks) {
+      print(subtask.toJson());
+    }
     // Now _subtasks contains all entered subtasks
     if (_titleController.text.trim().isEmpty ||
         _selectedDate == null ||
@@ -141,9 +144,11 @@ class _AddTaskDialogState extends State<AddTaskDialog> {
     }
 
     final tags = _stringTagController.getTags!.map((tag) => tag).toList();
-
     final task = Task(
-      id: DateTime.now().millisecondsSinceEpoch.toString(),
+      id:
+          widget.task != null
+              ? widget.task!.id
+              : DateTime.now().millisecondsSinceEpoch.toString(),
       title: _titleController.text.trim(),
       description: _descriptionController.text.trim(),
       dueDate: _selectedDate!,
@@ -186,7 +191,6 @@ class _AddTaskDialogState extends State<AddTaskDialog> {
     final theme = Theme.of(context);
     final screenHeight = MediaQuery.of(context).size.height;
     final screenWidth = MediaQuery.of(context).size.width;
-
     return Dialog(
       backgroundColor: theme.scaffoldBackgroundColor,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
@@ -383,6 +387,7 @@ class _AddTaskDialogState extends State<AddTaskDialog> {
                     TagsField(
                       theme: theme,
                       stringTagController: _stringTagController,
+                      initialTags: selectedTags,
                     ),
                   ],
                 ),
