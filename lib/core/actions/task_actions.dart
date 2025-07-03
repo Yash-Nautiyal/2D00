@@ -172,7 +172,7 @@ Future<void> updateTaskOnServer(String userId, Task task) async {
   try {
     await Supabase.instance.client.rpc(
       'update_task',
-      params: {'uid': userId, 't': task.toJson()},
+      params: {'uid': userId, 't': task.toJson(),'delete_missing_subtasks': true},
     );
   } catch (e) {
     print('Error updating task: $e');
