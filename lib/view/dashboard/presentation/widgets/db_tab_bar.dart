@@ -6,11 +6,13 @@ class DbTabBar extends StatefulWidget {
     required this.theme,
     required this.tabController,
     required this.tabs,
+    required this.onTabSelected,
   });
 
   final ThemeData theme;
   final TabController tabController;
   final List<String> tabs;
+  final Function onTabSelected;
 
   @override
   State<DbTabBar> createState() => _DbTabBarState();
@@ -72,6 +74,7 @@ class _DbTabBarState extends State<DbTabBar> {
               scrollDirection: Axis.horizontal,
               controller: _scrollController,
               child: TabBar(
+                onTap: (value) => widget.onTabSelected(value),
                 controller: widget.tabController,
                 isScrollable: true,
                 tabAlignment: TabAlignment.center,

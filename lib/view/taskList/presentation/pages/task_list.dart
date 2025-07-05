@@ -1,20 +1,23 @@
+import 'package:confetti/confetti.dart'
+    show BlastDirectionality, ConfettiController, ConfettiWidget;
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:scrollview_observer/scrollview_observer.dart';
 import 'package:task_app/core/actions/task_actions.dart'
-    show fetchUserTasks, showAddTaskDialogWrapper;
-import 'package:task_app/view/auth/presentation/bloc/auth_bloc.dart'
-    show AuthBloc, Authenticated;
+    show getSortedTasks, showAddTaskDialogWrapper;
+import 'package:task_app/core/data/models/task_filter.dart' show FilterState;
 import 'package:task_app/core/data/models/task_model.dart';
+import 'package:task_app/view/dashboard/presentation/bloc/dashboard_bloc.dart';
 import 'package:task_app/view/dashboard/presentation/widgets/db_add_button.dart';
 import 'package:task_app/view/dashboard/presentation/widgets/db_filters.dart';
 import 'package:task_app/view/dashboard/presentation/widgets/empty_tasks.dart';
 import 'package:task_app/view/dashboard/presentation/widgets/task_card.dart';
 
 class TaskList extends StatefulWidget {
+  final String userId;
   final String? highlightTaskId;
 
-  const TaskList({super.key, this.highlightTaskId});
+  const TaskList({super.key, this.highlightTaskId, required this.userId});
 
   @override
   State<TaskList> createState() => _TaskListState();
@@ -22,38 +25,37 @@ class TaskList extends StatefulWidget {
 
 class _TaskListState extends State<TaskList> {
   final ScrollController _scrollController = ScrollController();
+
   late final ListObserverController observerController;
-  late String userId = '';
-  List<Task> tasks = [];
+  late List<Task> tasks = [];
+  late final ConfettiController _confettiController;
 
-  bool _loading = true;
-
+  bool _hasHighlighted = false;
   String? _highlightedTaskId;
 
-  Future<void> _fetchTasks() async {
-    final fetchedTasks = await fetchUserTasks(userId);
-    if (mounted) {
-      setState(() {
-        tasks = fetchedTasks;
-        _loading = false;
-      });
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final state = context.read<DashboardBloc>().state;
+    if (state is DashboardDataLoadedState) {
+      tasks = state.alltasks;
+      _highlightedTaskId = widget.highlightTaskId;
     }
   }
+
+  List<Task> get _sortedTasks => getSortedTasks(tasks);
 
   @override
   void initState() {
     super.initState();
-    final state = context.read<AuthBloc>().state;
-    if (state is Authenticated) {
-      userId = state.user.id;
-    }
     observerController = ListObserverController(controller: _scrollController);
-    if (widget.highlightTaskId != null) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        _highlightAndScrollToTask(widget.highlightTaskId!);
-      });
-    }
-    _fetchTasks();
+    _confettiController = ConfettiController(
+      duration: const Duration(seconds: 1),
+    );
+  }
+
+  void _triggerConfetti() {
+    _confettiController.play();
   }
 
   void _highlightAndScrollToTask(String? taskId) {
@@ -88,6 +90,8 @@ class _TaskListState extends State<TaskList> {
                   if (mounted) {
                     setState(() {
                       _highlightedTaskId = null;
+                      _hasHighlighted =
+                          false; // Allow future highlights if needed
                     });
                   }
                 });
@@ -100,13 +104,14 @@ class _TaskListState extends State<TaskList> {
   @override
   void dispose() {
     _scrollController.dispose();
+    _confettiController.dispose(); // Dispose confetti controller
     super.dispose();
   }
 
   FilterState _currentFilters = const FilterState();
 
   List<Task> get _filteredTasks {
-    List<Task> filtered = tasks;
+    List<Task> filtered = _sortedTasks;
 
     // Apply search filter
     if (_currentFilters.searchQuery.isNotEmpty) {
@@ -157,7 +162,7 @@ class _TaskListState extends State<TaskList> {
     void _showAddTaskDialog({Task? task, bool isEdit = false}) {
       showAddTaskDialogWrapper(
         context: context,
-        userId: userId,
+        userId: widget.userId,
         task: task,
         isEdit: isEdit,
         onTaskCreated: (task) {
@@ -175,57 +180,100 @@ class _TaskListState extends State<TaskList> {
       );
     }
 
-    return CustomScrollView(
-      controller: _scrollController,
-      slivers: [
-        SliverToBoxAdapter(
-          child: Padding(
-            padding: const EdgeInsets.all(
-              20,
-            ).copyWith(top: MediaQuery.of(context).padding.top + 20),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text('All Tasks', style: theme.textTheme.displaySmall),
-                DbFilters(
-                  theme: theme,
-                  allTasks: tasks,
-                  onFiltersChanged: _onFiltersChanged,
-                ),
-                DbAddButton(
-                  theme: theme,
-                  onPressed: () => _showAddTaskDialog(),
-                ),
-              ],
-            ),
-          ),
-        ),
-        _filteredTasks.isEmpty
-            ? SliverToBoxAdapter(child: EmptyTasks())
-            : ListViewObserver(
-              controller: observerController,
-              child: SliverList(
-                delegate: SliverChildBuilderDelegate(
-                  addAutomaticKeepAlives: false,
-                  (context, index) {
-                    final task = _filteredTasks[index];
-                    return TaskCard(
-                      key: ValueKey('task_${task.id}'),
-                      task: task,
-                      isHighlighted: task.id == _highlightedTaskId,
-                      onEdit:
-                          () => _showAddTaskDialog(task: task, isEdit: true),
-                      onDelete: () {
-                        setState(() {
-                          tasks.removeAt(index);
-                        });
-                      },
-                    );
-                  },
-                  childCount: _filteredTasks.length,
+    return Stack(
+      children: [
+        CustomScrollView(
+          controller: _scrollController,
+          slivers: [
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.all(
+                  20,
+                ).copyWith(top: MediaQuery.of(context).padding.top + 20),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('All Tasks', style: theme.textTheme.displaySmall),
+                    DbFilters(
+                      theme: theme,
+                      allTasks: tasks,
+                      onFiltersChanged: _onFiltersChanged,
+                    ),
+                    DbAddButton(
+                      theme: theme,
+                      onPressed: () => _showAddTaskDialog(),
+                    ),
+                  ],
                 ),
               ),
             ),
+            BlocBuilder<DashboardBloc, DashboardState>(
+              builder: (context, state) {
+                if (state is DashboardDataLoadedState) {
+                  WidgetsBinding.instance.addPostFrameCallback((_) {
+                    if (_highlightedTaskId != null && !_hasHighlighted) {
+                      _hasHighlighted = true;
+                      _highlightAndScrollToTask(_highlightedTaskId!);
+                    }
+                  });
+                  return _filteredTasks.isEmpty
+                      ? SliverToBoxAdapter(child: EmptyTasks())
+                      : ListViewObserver(
+                        controller: observerController,
+                        child: SliverList(
+                          delegate: SliverChildBuilderDelegate(
+                            addAutomaticKeepAlives: false,
+                            (context, index) {
+                              final task = _filteredTasks[index];
+                              return TaskCard(
+                                key: ValueKey('task_${task.id}'),
+                                task: task,
+                                isHighlighted: task.id == _highlightedTaskId,
+                                onCompleted: () => _triggerConfetti(),
+                                onEdit:
+                                    () => _showAddTaskDialog(
+                                      task: task,
+                                      isEdit: true,
+                                    ),
+                                onDelete: () {
+                                  setState(() {
+                                    tasks.removeAt(index);
+                                  });
+                                },
+                              );
+                            },
+                            childCount: _filteredTasks.length,
+                          ),
+                        ),
+                      );
+                } else if (state is DashboardLoadingState) {
+                  return SliverToBoxAdapter(
+                    child: Center(child: CircularProgressIndicator()),
+                  );
+                } else if (state is DashboardDataErrorState) {
+                  return SliverToBoxAdapter(
+                    child: Center(
+                      child: Text('Error loading tasks: ${state.error}'),
+                    ),
+                  );
+                }
+                return SliverToBoxAdapter(child: SizedBox.shrink());
+              },
+            ),
+          ],
+        ),
+        Align(
+          alignment: Alignment.topCenter,
+          child: ConfettiWidget(
+            confettiController: _confettiController,
+            blastDirectionality: BlastDirectionality.explosive,
+            shouldLoop: false,
+            emissionFrequency: 0.03,
+            numberOfParticles: 50,
+            maxBlastForce: 20,
+            minBlastForce: 10,
+          ),
+        ),
       ],
     );
   }

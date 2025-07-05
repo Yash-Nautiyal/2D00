@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:task_app/core/common/components/custom_textbutton.dart';
 import 'package:task_app/core/common/components/custom_textfield.dart';
-import 'package:task_app/core/common/components/custom_toast.dart';
+import 'package:task_app/core/common/components/dialog/snackbar_dialog.dart';
 import 'package:task_app/view/auth/presentation/bloc/auth_bloc.dart'
     show
         AuthBloc,
@@ -13,7 +13,6 @@ import 'package:task_app/view/auth/presentation/bloc/auth_bloc.dart'
 import 'package:task_app/view/auth/presentation/widgets/forgot_password.dart';
 import 'package:task_app/view/auth/presentation/widgets/signup_page.dart';
 import 'package:task_app/view/layout/presentation/pages/layout.dart';
-import 'package:toastification/toastification.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class AuthPage extends StatefulWidget {
@@ -53,11 +52,10 @@ class _AuthPageState extends State<AuthPage> {
     return BlocListener<AuthBloc, AuthState>(
       listener: (context, state) {
         if (state is Authenticated) {
-          showCustomToast(
-            context: context,
-            type: ToastificationType.success,
-            title: "Signed in",
-            description: "Welcome back!",
+          showAnimatedSnackbar(
+            context,
+            "Success Sign in",
+            SnackbarType.success,
           );
           Navigator.pushAndRemoveUntil(
             context,
@@ -65,12 +63,7 @@ class _AuthPageState extends State<AuthPage> {
             (route) => false,
           );
         } else if (state is AuthError) {
-          showCustomToast(
-            context: context,
-            type: ToastificationType.error,
-            title: "Login failed",
-            description: state.message,
-          );
+          showAnimatedSnackbar(context, "Error Sign in", SnackbarType.error);
         }
       },
       child: Form(
@@ -83,7 +76,7 @@ class _AuthPageState extends State<AuthPage> {
               style: theme.textTheme.displaySmall,
             ),
             const SizedBox(height: 12),
-            Row(
+            Wrap(
               children: [
                 Text(
                   "Don't have an account? ",

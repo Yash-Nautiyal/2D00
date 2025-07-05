@@ -2,49 +2,22 @@ import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:task_app/core/common/components/custom_textfield.dart';
+import 'package:task_app/core/data/models/task_filter.dart' show FilterState;
 import 'package:task_app/core/theme/app_pallete.dart';
 import 'package:task_app/core/data/models/task_model.dart';
-
-class FilterState {
-  final String searchQuery;
-  final DateTime? startDate;
-  final DateTime? endDate;
-  final List<String> selectedTags;
-
-  const FilterState({
-    this.searchQuery = '',
-    this.startDate,
-    this.endDate,
-    this.selectedTags = const [],
-  });
-
-  FilterState copyWith({
-    String? searchQuery,
-    DateTime? startDate,
-    DateTime? endDate,
-    List<String>? selectedTags,
-    bool clearStartDate = false,
-    bool clearEndDate = false,
-  }) {
-    return FilterState(
-      searchQuery: searchQuery ?? this.searchQuery,
-      startDate: clearStartDate ? null : (startDate ?? this.startDate),
-      endDate: clearEndDate ? null : (endDate ?? this.endDate),
-      selectedTags: selectedTags ?? this.selectedTags,
-    );
-  }
-}
 
 class DbFilters extends StatefulWidget {
   final ThemeData theme;
   final List<Task> allTasks;
   final Function(FilterState) onFiltersChanged;
+  final FilterState? currentFilters;
 
   const DbFilters({
     super.key,
     required this.theme,
     required this.allTasks,
     required this.onFiltersChanged,
+    this.currentFilters,
   });
 
   @override
@@ -55,6 +28,7 @@ class _DbFiltersState extends State<DbFilters> with TickerProviderStateMixin {
   late AnimationController _searchController;
   late AnimationController _dateController;
   late AnimationController _tagController;
+  late FilterState _currentFilters;
 
   bool _isSearchExpanded = false;
   bool _isDateExpanded = false;
@@ -63,8 +37,6 @@ class _DbFiltersState extends State<DbFilters> with TickerProviderStateMixin {
   final TextEditingController _searchTextController = TextEditingController();
   final FocusNode _searchFocusNode = FocusNode();
   final multiValueListenable = ValueNotifier<List<String>>([]);
-
-  FilterState _currentFilters = const FilterState();
 
   @override
   void initState() {
@@ -81,6 +53,7 @@ class _DbFiltersState extends State<DbFilters> with TickerProviderStateMixin {
       duration: const Duration(milliseconds: 300),
       vsync: this,
     );
+    _currentFilters = widget.currentFilters ?? FilterState();
   }
 
   @override
@@ -419,10 +392,9 @@ class _DbFiltersState extends State<DbFilters> with TickerProviderStateMixin {
         children: [
           // Search - Icon transforms to field
           AnimatedSwitcher(
-            duration: const Duration(milliseconds: 300),
+            duration: const Duration(milliseconds: 400),
             transitionBuilder: (Widget child, Animation<double> animation) {
               return FadeTransition(
-                // Changed from ScaleTransition to FadeTransition
                 opacity: animation,
                 child: SizeTransition(
                   sizeFactor: animation,
@@ -433,13 +405,17 @@ class _DbFiltersState extends State<DbFilters> with TickerProviderStateMixin {
             },
             child:
                 _isSearchExpanded
-                    ? _buildSearchField()
+                    ? Container(
+                      key: const ValueKey('search-field'),
+                      height: 55, // <-- Increase height to fit floating label
+                      alignment: Alignment.center,
+                      child: _buildSearchField(),
+                    )
                     : IconButton(
                       key: const ValueKey('search-icon'),
                       onPressed: _toggleSearch,
                       icon: SvgPicture.asset(
                         'assets/icons/ic-eva_search-fill.svg',
-                        // ignore: deprecated_member_use
                         color: widget.theme.disabledColor,
                       ),
                     ),

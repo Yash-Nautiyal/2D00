@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' show Supabase;
+import 'package:task_app/core/data/models/task_filter.dart';
 import 'package:task_app/core/theme/app_pallete.dart';
 import 'package:task_app/core/data/models/task_model.dart';
 import 'package:task_app/view/dashboard/presentation/widgets/dialogs/add_task_dialog.dart';
@@ -156,6 +157,8 @@ Future<List<Task>> fetchUserTasks(String userId) async {
 }
 
 Future<void> createTaskOnServer(String userId, Task task) async {
+  print(userId);
+  print(task.toJson());
   try {
     await Supabase.instance.client.rpc(
       'add_task',
@@ -172,7 +175,11 @@ Future<void> updateTaskOnServer(String userId, Task task) async {
   try {
     await Supabase.instance.client.rpc(
       'update_task',
-      params: {'uid': userId, 't': task.toJson(),'delete_missing_subtasks': true},
+      params: {
+        'uid': userId,
+        't': task.toJson(),
+        'delete_missing_subtasks': true,
+      },
     );
   } catch (e) {
     print('Error updating task: $e');
@@ -221,49 +228,58 @@ void showAddTaskDialogWrapper({
     context: context,
     task: task,
     isEdit: isEdit,
-    onTaskCreated: (task) async {
-      print(task.toJson());
-      try {
-        if (isEdit) {
-          await updateTaskOnServer(userId, task);
-        } else {
-          await createTaskOnServer(userId, task);
-        }
-
-        // Task successfully created/updated
-        onTaskCreated(task);
-
-        // Show success message
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              'Task "${task.title}" ${isEdit ? "updated" : "created"} successfully!',
-            ),
-            backgroundColor: Colors.green,
-            behavior: SnackBarBehavior.floating,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
-            ),
-          ),
-        );
-      } catch (e) {
-        // Error occurred
-        print('Error ${isEdit ? "updating" : "creating"} task: $e');
-
-        // Show error message
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              'Failed to ${isEdit ? "update" : "create"} task. Please try again.',
-            ),
-            backgroundColor: Colors.red,
-            behavior: SnackBarBehavior.floating,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
-            ),
-          ),
-        );
-      }
+    onTaskCreated: (task) {
+      onTaskCreated(task);
     },
   );
+}
+
+List<Task> applyFilters(
+  List<Task> tasks,
+  FilterState filters, {
+  int tabIndex = 0,
+}) {
+  List<Task> filtered = getFilteredTasks(tabIndex, tasks);
+
+  if (filters.searchQuery.isNotEmpty) {
+    filtered =
+        filtered
+            .where(
+              (task) =>
+                  task.title.toLowerCase().contains(
+                    filters.searchQuery.toLowerCase(),
+                  ) ||
+                  task.description.toLowerCase().contains(
+                    filters.searchQuery.toLowerCase(),
+                  ),
+            )
+            .toList();
+  }
+
+  if (filters.startDate != null && filters.endDate != null) {
+    filtered =
+        filtered
+            .where(
+              (task) =>
+                  task.dueDate.isAfter(
+                    filters.startDate!.subtract(const Duration(days: 1)),
+                  ) &&
+                  task.dueDate.isBefore(
+                    filters.endDate!.add(const Duration(days: 1)),
+                  ),
+            )
+            .toList();
+  }
+
+  if (filters.selectedTags.isNotEmpty) {
+    filtered =
+        filtered
+            .where(
+              (task) =>
+                  filters.selectedTags.every((tag) => task.tags.contains(tag)),
+            )
+            .toList();
+  }
+
+  return filtered;
 }

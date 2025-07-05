@@ -57,15 +57,19 @@ class _TaskCardState extends State<TaskCard>
         _highlightController.reverse();
       }
     });
-  }
 
-  @override
-  void didUpdateWidget(TaskCard oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (widget.isHighlighted && !oldWidget.isHighlighted) {
+    if (widget.isHighlighted) {
       _highlightController.forward(from: 0.0);
     }
   }
+
+  // @override
+  // void didUpdateWidget(TaskCard oldWidget) {
+  //   super.didUpdateWidget(oldWidget);
+  //   if (widget.isHighlighted && !oldWidget.isHighlighted) {
+  //     _highlightController.forward(from: 0.0);
+  //   }
+  // }
 
   @override
   void dispose() {

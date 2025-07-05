@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:task_app/core/common/components/custom_textbutton.dart';
 import 'package:task_app/core/common/components/custom_textfield.dart';
-import 'package:task_app/core/common/components/custom_toast.dart';
+import 'package:task_app/core/common/components/dialog/snackbar_dialog.dart'
+    show SnackbarType, showAnimatedSnackbar;
 import 'package:task_app/view/auth/presentation/bloc/auth_bloc.dart';
 import 'package:task_app/view/auth/presentation/widgets/confirm_page.dart';
-import 'package:toastification/toastification.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class SignupPage extends StatefulWidget {
@@ -33,11 +33,10 @@ class _SignupPageState extends State<SignupPage> {
       body: BlocListener<AuthBloc, AuthState>(
         listener: (context, state) {
           if (state is AuthError) {
-            return showCustomToast(
-              context: context,
-              type: ToastificationType.error,
-              title: "Sign-up failed",
-              description: state.message.toString(),
+            return showAnimatedSnackbar(
+              context,
+              "Failed to sign up",
+              SnackbarType.error,
             );
           }
         },
