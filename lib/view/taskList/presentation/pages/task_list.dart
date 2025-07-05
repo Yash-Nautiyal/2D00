@@ -5,6 +5,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:scrollview_observer/scrollview_observer.dart';
 import 'package:task_app/core/actions/task_actions.dart'
     show getSortedTasks, showAddTaskDialogWrapper;
+import 'package:task_app/core/common/components/dialog/snackbar_dialog.dart'
+    show SnackbarType, showAnimatedSnackbar;
 import 'package:task_app/core/data/models/task_filter.dart' show FilterState;
 import 'package:task_app/core/data/models/task_model.dart';
 import 'package:task_app/view/dashboard/presentation/bloc/dashboard_bloc.dart';
@@ -42,8 +44,6 @@ class _TaskListState extends State<TaskList> {
       _highlightedTaskId = widget.highlightTaskId;
     }
   }
-
-  List<Task> get _sortedTasks => getSortedTasks(tasks);
 
   @override
   void initState() {
@@ -110,8 +110,8 @@ class _TaskListState extends State<TaskList> {
 
   FilterState _currentFilters = const FilterState();
 
-  List<Task> get _filteredTasks {
-    List<Task> filtered = _sortedTasks;
+  List<Task> getfilteredTasks(List<Task> sortedTasks) {
+    List<Task> filtered = sortedTasks;
 
     // Apply search filter
     if (_currentFilters.searchQuery.isNotEmpty) {
@@ -165,102 +165,133 @@ class _TaskListState extends State<TaskList> {
         userId: widget.userId,
         task: task,
         isEdit: isEdit,
-        onTaskCreated: (task) {
-          setState(() {
-            if (isEdit) {
-              final index = tasks.indexWhere((t) => t.id == task.id);
-              if (index != -1) {
-                tasks[index] = task;
-              }
-            } else {
-              tasks.add(task);
-            }
-          });
+        onTaskCreated: (createdTask) {
+          if (isEdit) {
+            // Tell the bloc to update an existing task
+            context.read<DashboardBloc>().add(
+              DashboardUpdateTaskEvent(
+                userId: widget.userId,
+                task: createdTask,
+              ),
+            );
+          } else {
+            print('Adding new task: ${widget.userId}');
+            // Tell the bloc to add a brand-new task
+            context.read<DashboardBloc>().add(
+              DashboardAddTaskEvent(userId: widget.userId, task: createdTask),
+            );
+          }
         },
       );
     }
 
     return Stack(
       children: [
-        CustomScrollView(
-          controller: _scrollController,
-          slivers: [
-            SliverToBoxAdapter(
-              child: Padding(
-                padding: const EdgeInsets.all(
-                  20,
-                ).copyWith(top: MediaQuery.of(context).padding.top + 20),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('All Tasks', style: theme.textTheme.displaySmall),
-                    DbFilters(
-                      theme: theme,
-                      allTasks: tasks,
-                      onFiltersChanged: _onFiltersChanged,
-                    ),
-                    DbAddButton(
-                      theme: theme,
-                      onPressed: () => _showAddTaskDialog(),
-                    ),
-                  ],
+        BlocListener<DashboardBloc, DashboardState>(
+          listenWhen: (previous, current) => current is DashboardListenState,
+          listener: (context, state) {
+            if (state is DashboardDataErrorState) {
+              showAnimatedSnackbar(context, state.error, SnackbarType.error);
+            }
+            if (state is DashboardDataSucssfulState) {
+              showAnimatedSnackbar(
+                context,
+                state.successMessage,
+                SnackbarType.success,
+              );
+            }
+          },
+          child: CustomScrollView(
+            controller: _scrollController,
+            slivers: [
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.all(
+                    20,
+                  ).copyWith(top: MediaQuery.of(context).padding.top + 20),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('All Tasks', style: theme.textTheme.displaySmall),
+                      DbFilters(
+                        theme: theme,
+                        allTasks: tasks,
+                        onFiltersChanged: _onFiltersChanged,
+                      ),
+                      DbAddButton(
+                        theme: theme,
+                        onPressed: () => _showAddTaskDialog(),
+                      ),
+                    ],
+                  ),
                 ),
               ),
-            ),
-            BlocBuilder<DashboardBloc, DashboardState>(
-              builder: (context, state) {
-                if (state is DashboardDataLoadedState) {
-                  WidgetsBinding.instance.addPostFrameCallback((_) {
-                    if (_highlightedTaskId != null && !_hasHighlighted) {
-                      _hasHighlighted = true;
-                      _highlightAndScrollToTask(_highlightedTaskId!);
-                    }
-                  });
-                  return _filteredTasks.isEmpty
-                      ? SliverToBoxAdapter(child: EmptyTasks())
-                      : ListViewObserver(
-                        controller: observerController,
-                        child: SliverList(
-                          delegate: SliverChildBuilderDelegate(
-                            addAutomaticKeepAlives: false,
-                            (context, index) {
-                              final task = _filteredTasks[index];
-                              return TaskCard(
-                                key: ValueKey('task_${task.id}'),
-                                task: task,
-                                isHighlighted: task.id == _highlightedTaskId,
-                                onCompleted: () => _triggerConfetti(),
-                                onEdit:
-                                    () => _showAddTaskDialog(
-                                      task: task,
-                                      isEdit: true,
-                                    ),
-                                onDelete: () {
-                                  setState(() {
-                                    tasks.removeAt(index);
-                                  });
-                                },
-                              );
-                            },
-                            childCount: _filteredTasks.length,
+              BlocBuilder<DashboardBloc, DashboardState>(
+                buildWhen:
+                    (previous, current) => current is! DashboardListenState,
+                builder: (context, state) {
+                  if (state is DashboardDataLoadedState) {
+                    final sortedTask = getSortedTasks(state.alltasks);
+                    final filterTasks = getfilteredTasks(sortedTask);
+                    WidgetsBinding.instance.addPostFrameCallback((_) {
+                      if (_highlightedTaskId != null && !_hasHighlighted) {
+                        _hasHighlighted = true;
+                        _highlightAndScrollToTask(_highlightedTaskId!);
+                      }
+                    });
+                    return filterTasks.isEmpty
+                        ? SliverToBoxAdapter(child: EmptyTasks())
+                        : ListViewObserver(
+                          controller: observerController,
+                          child: SliverList(
+                            delegate: SliverChildBuilderDelegate(
+                              addAutomaticKeepAlives: false,
+                              (context, index) {
+                                final task = filterTasks[index];
+                                return TaskCard(
+                                  key: ValueKey('task_${task.id}'),
+                                  task: task,
+                                  isHighlighted: task.id == _highlightedTaskId,
+                                  onCompleted: () => _triggerConfetti(),
+
+                                  onEdit:
+                                      () => _showAddTaskDialog(
+                                        task: task,
+                                        isEdit: true,
+                                      ),
+                                  onDelete: () {
+                                    context.read<DashboardBloc>().add(
+                                      DashboardDeleteTaskEvent(
+                                        taskId: task.id,
+                                        userId: widget.userId,
+                                      ),
+                                    );
+                                  },
+                                  onDeleteSubtask: (subtaskId, taskId) {
+                                    print(subtaskId);
+                                  },
+                                );
+                              },
+                              childCount: filterTasks.length,
+                            ),
                           ),
-                        ),
-                      );
-                } else if (state is DashboardLoadingState) {
-                  return SliverToBoxAdapter(
-                    child: Center(child: CircularProgressIndicator()),
-                  );
-                } else if (state is DashboardDataErrorState) {
-                  return SliverToBoxAdapter(
-                    child: Center(
-                      child: Text('Error loading tasks: ${state.error}'),
-                    ),
-                  );
-                }
-                return SliverToBoxAdapter(child: SizedBox.shrink());
-              },
-            ),
-          ],
+                        );
+                  } else if (state is DashboardLoadingState) {
+                    return SliverToBoxAdapter(
+                      child: Center(child: CircularProgressIndicator()),
+                    );
+                  } else if (state is DashboardDataErrorState) {
+                    return SliverToBoxAdapter(
+                      child: Center(
+                        child: Text('Error loading tasks: ${state.error}'),
+                      ),
+                    );
+                  }
+                  return SliverToBoxAdapter(child: SizedBox.shrink());
+                },
+              ),
+            ],
+          ),
         ),
         Align(
           alignment: Alignment.topCenter,
