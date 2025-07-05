@@ -1,7 +1,7 @@
 import 'package:confetti/confetti.dart';
 import 'package:flutter/material.dart';
 import 'package:task_app/core/actions/task_actions.dart'
-    show getPriorityTask, showAddTaskDialogWrapper;
+    show getPriorityTask, getSortedTasks, showAddTaskDialogWrapper;
 import 'package:task_app/core/common/components/dialog/snackbar_dialog.dart'
     show SnackbarType, showAnimatedSnackbar;
 import 'package:task_app/core/data/models/task_model.dart';
@@ -76,7 +76,17 @@ class _DashboardViewState extends State<DashboardView>
       duration: const Duration(milliseconds: 300),
     );
 
-    _tabController = TabController(length: tabs.length, vsync: this);
+    final blocState = context.read<DashboardBloc>().state;
+    int initialTabIndex = 0;
+    if (blocState is DashboardDataLoadedState) {
+      initialTabIndex = blocState.currentTaskIndex;
+    }
+    _tabController = TabController(
+      length: tabs.length,
+      vsync: this,
+      initialIndex: initialTabIndex,
+    );
+
     _confettiController = ConfettiController(
       duration: const Duration(seconds: 1),
     );
@@ -140,7 +150,7 @@ class _DashboardViewState extends State<DashboardView>
                 }
                 if (state is DashboardDataLoadedState) {
                   Task? priorityTask = getPriorityTask(state.filteredTasks);
-                  // List<Task> sortedTasks = getSortedTasks(state.alltasks);
+                  List<Task> sortedTasks = getSortedTasks(state.filteredTasks);
 
                   return CustomScrollView(
                     controller: _scrollController,
@@ -213,7 +223,7 @@ class _DashboardViewState extends State<DashboardView>
                               child: DbTaskList(
                                 scrollController: _scrollController,
                                 theme: theme,
-                                filteredTasks: state.filteredTasks,
+                                filteredTasks: sortedTasks,
                                 prioritytask: priorityTask,
                                 showAllTasks: _showAllTasks,
                                 toggleTaskList: _toggleTaskList,
