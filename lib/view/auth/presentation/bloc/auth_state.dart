@@ -7,6 +7,8 @@ abstract class AuthState extends Equatable {
   List<Object?> get props => [];
 }
 
+abstract class AuthListenState extends AuthState {}
+
 class AuthInitial extends AuthState {}
 
 class Authenticated extends AuthState {
@@ -22,10 +24,17 @@ class Unauthenticated extends AuthState {}
 
 class AuthLoading extends AuthState {}
 
-class AuthError extends AuthState {
+class AuthError extends AuthListenState {
   final String message;
-  const AuthError(this.message);
+  AuthError(this.message);
 
+  @override
+  List<Object?> get props => [message];
+}
+
+class AuthSuccessState extends AuthListenState {
+  final String message;
+  AuthSuccessState(this.message);
   @override
   List<Object?> get props => [message];
 }

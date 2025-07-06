@@ -23,6 +23,14 @@ class AuthSignInRequested extends AuthEvent {
   List<Object?> get props => [email, password];
 }
 
+class AuthResetPasswordRequested extends AuthEvent {
+  final String email;
+
+  const AuthResetPasswordRequested({required this.email});
+  @override
+  List<Object?> get props => [email];
+}
+
 class AuthSignUpRequested extends AuthEvent {
   final String email;
   final String password;

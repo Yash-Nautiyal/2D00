@@ -4,8 +4,9 @@ import 'package:task_app/core/common/components/custom_textfield.dart';
 import 'package:task_app/core/common/components/dialog/snackbar_dialog.dart'
     show SnackbarType, showAnimatedSnackbar;
 import 'package:task_app/view/auth/presentation/bloc/auth_bloc.dart';
-import 'package:task_app/view/auth/presentation/widgets/confirm_page.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:task_app/view/layout/presentation/pages/layout.dart'
+    show Layout;
 
 class SignupPage extends StatefulWidget {
   const SignupPage({super.key});
@@ -31,13 +32,22 @@ class _SignupPageState extends State<SignupPage> {
       backgroundColor: theme.scaffoldBackgroundColor,
       appBar: AppBar(),
       body: BlocListener<AuthBloc, AuthState>(
+        listenWhen: (previous, current) => current is AuthListenState,
         listener: (context, state) {
           if (state is AuthError) {
-            return showAnimatedSnackbar(
+            showAnimatedSnackbar(
               context,
               "Failed to sign up",
               SnackbarType.error,
             );
+          }
+          if (state is AuthSuccessState) {
+            Navigator.pushAndRemoveUntil(
+              context,
+              MaterialPageRoute(builder: (_) => Layout()),
+              (route) => false,
+            );
+            showAnimatedSnackbar(context, state.message, SnackbarType.success);
           }
         },
         child: Padding(
@@ -133,8 +143,9 @@ class _SignupPageState extends State<SignupPage> {
                     final emailRegex = RegExp(
                       r"^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$",
                     );
-                    if (!emailRegex.hasMatch(value))
+                    if (!emailRegex.hasMatch(value)) {
                       return "Enter a valid email";
+                    }
                     return null;
                   },
                 ),
@@ -172,6 +183,8 @@ class _SignupPageState extends State<SignupPage> {
                   children: [
                     Expanded(
                       child: BlocBuilder<AuthBloc, AuthState>(
+                        buildWhen:
+                            (previous, current) => current is! AuthListenState,
                         builder: (context, state) {
                           final isLoading = state is AuthLoading;
 
@@ -186,13 +199,13 @@ class _SignupPageState extends State<SignupPage> {
                                   lastname: lastnameController.text.trim(),
                                 ),
                               );
-                              Navigator.pushReplacement(
-                                context,
-                                MaterialPageRoute(
-                                  builder:
-                                      (context) => ConfirmPage(theme: theme),
-                                ),
-                              );
+                              // Navigator.pushReplacement(
+                              //   context,
+                              //   MaterialPageRoute(
+                              //     builder:
+                              //         (context) => ConfirmPage(theme: theme),
+                              //   ),
+                              // );
                             },
                             backgroundColor:
                                 isLoading
@@ -201,7 +214,7 @@ class _SignupPageState extends State<SignupPage> {
                             child:
                                 isLoading
                                     ? Text(
-                                      "Sign in ...",
+                                      "Sign Up ...",
                                       style: theme.textTheme.labelLarge
                                           ?.copyWith(
                                             color: theme.dividerColor,

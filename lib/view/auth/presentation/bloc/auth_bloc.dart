@@ -17,6 +17,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     on<AuthSignInRequested>(_onSignInRequested);
     on<AuthSignUpRequested>(_onSignUpRequested);
     on<AuthSignOutRequested>(_onSignOutRequested);
+    on<AuthResetPasswordRequested>(_onResetPasswordRequested);
 
     // Listen to Supabase auth changes and add events accordingly
     _authSubscription = Supabase.instance.client.auth.onAuthStateChange.listen((
@@ -77,9 +78,10 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       );
       final user = response.user;
       if (user != null) {
+        emit(AuthSuccessState('Sign-in successful'));
         emit(Authenticated(user));
       } else {
-        emit(AuthError('Invalid credentials'));
+        emit(AuthError('User not found.'));
         emit(Unauthenticated());
       }
     } catch (e) {
@@ -124,5 +126,18 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     await Supabase.instance.client.auth.signOut();
     // The listener above will emit the logout state
     emit(Unauthenticated());
+  }
+
+  FutureOr<void> _onResetPasswordRequested(
+    AuthResetPasswordRequested event,
+    Emitter<AuthState> emit,
+  ) {
+    emit(AuthLoading());
+    try {
+      
+    } catch (e) {
+      emit(AuthError('Reset password failed: ${e.toString()}'));
+      emit(Unauthenticated());
+    }
   }
 }

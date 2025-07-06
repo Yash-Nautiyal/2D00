@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:task_app/core/common/components/custom_textbutton.dart';
 import 'package:task_app/core/common/components/custom_textfield.dart';
-import 'package:task_app/view/layout/presentation/pages/layout.dart';
+import 'package:task_app/view/auth/presentation/widgets/confirm_page.dart';
 
 class ForgotPassword extends StatefulWidget {
   final ThemeData theme;
@@ -18,6 +18,7 @@ class _ForgotPasswordState extends State<ForgotPassword> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      resizeToAvoidBottomInset: false,
       backgroundColor: widget.theme.scaffoldBackgroundColor,
       appBar: AppBar(),
       body: Padding(
@@ -77,10 +78,12 @@ class _ForgotPasswordState extends State<ForgotPassword> {
                     child: CustomTextButton(
                       onClick: () {
                         if (_formKey.currentState!.validate()) {
-                          Navigator.pushAndRemoveUntil(
+                          Navigator.push(
                             context,
-                            MaterialPageRoute(builder: (context) => Layout()),
-                            (route) => false,
+                            MaterialPageRoute(
+                              builder:
+                                  (context) => ConfirmPage(theme: widget.theme),
+                            ),
                           );
                         }
                       },

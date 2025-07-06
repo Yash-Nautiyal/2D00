@@ -6,10 +6,11 @@ import 'package:task_app/view/auth/presentation/bloc/auth_bloc.dart'
     show
         AuthBloc,
         AuthError,
+        AuthListenState,
         AuthLoading,
         AuthSignInRequested,
         AuthState,
-        Authenticated;
+        AuthSuccessState;
 import 'package:task_app/view/auth/presentation/widgets/forgot_password.dart';
 import 'package:task_app/view/auth/presentation/widgets/signup_page.dart';
 import 'package:task_app/view/layout/presentation/pages/layout.dart';
@@ -50,17 +51,18 @@ class _AuthPageState extends State<AuthPage> {
     final theme = Theme.of(context);
 
     return BlocListener<AuthBloc, AuthState>(
+      listenWhen: (previous, current) => current is AuthListenState,
       listener: (context, state) {
-        if (state is Authenticated) {
-          showAnimatedSnackbar(
-            context,
-            "Success Sign in",
-            SnackbarType.success,
-          );
+        if (state is AuthSuccessState) {
           Navigator.pushAndRemoveUntil(
             context,
             MaterialPageRoute(builder: (_) => Layout()),
             (route) => false,
+          );
+          showAnimatedSnackbar(
+            context,
+            "Success Sign in",
+            SnackbarType.success,
           );
         } else if (state is AuthError) {
           showAnimatedSnackbar(context, "Error Sign in", SnackbarType.error);
@@ -169,6 +171,7 @@ class _AuthPageState extends State<AuthPage> {
             SizedBox(
               width: double.infinity,
               child: BlocBuilder<AuthBloc, AuthState>(
+                buildWhen: (previous, current) => current is! AuthListenState,
                 builder: (context, state) {
                   final isLoading = state is AuthLoading;
                   return CustomTextButton(

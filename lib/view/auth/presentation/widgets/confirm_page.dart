@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
-import 'package:task_app/view/auth/presentation/widgets/signin_page.dart';
 
 class ConfirmPage extends StatelessWidget {
   final ThemeData theme;
@@ -10,7 +9,6 @@ class ConfirmPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       extendBodyBehindAppBar: true,
-      appBar: AppBar(),
       backgroundColor: theme.scaffoldBackgroundColor,
       body: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16.0),
@@ -31,15 +29,18 @@ class ConfirmPage extends StatelessWidget {
                 fontWeight: FontWeight.w700,
               ),
             ),
+            const SizedBox(height: 10),
             Text(
-              "We've emailed a confirmation link to you for your email address. Please check your email and click the link to verify your email.",
+              "We've emailed the password reset link to you for your email address. Please check your email and click the link to reset your password.",
               style: theme.textTheme.bodyMedium,
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 40),
 
             GestureDetector(
-              onTap: () => Navigator.pop(context),
+              onTap:
+                  () =>
+                      Navigator.of(context).popUntil((route) => route.isFirst),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [

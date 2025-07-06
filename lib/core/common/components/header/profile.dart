@@ -28,6 +28,7 @@ class ProfileDialog extends StatelessWidget {
     return SlideDialog(
       theme: theme,
       title: "Profile",
+      isProfile: true,
       child: Column(
         children: [
           const SizedBox(height: 60),
@@ -55,10 +56,14 @@ class ProfileDialog extends StatelessWidget {
                   ),
                 ),
               ),
-              const CircleAvatar(
-                radius: 48,
-                backgroundColor: Colors.white,
-                child: CircleAvatar(radius: 46),
+              CircleAvatar(
+                radius: 47,
+                child: Text(
+                  name[0],
+                  style: theme.textTheme.displaySmall?.copyWith(
+                    color: theme.primaryColor,
+                  ),
+                ),
               ),
             ],
           ),
