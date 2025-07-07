@@ -123,7 +123,9 @@ class Task {
         orElse: () => TaskPriority.medium,
       ),
       status: TaskStatus.values.firstWhere(
-        (e) => e.toString().split('.').last == json['status'],
+        (e) =>
+            e.toString().split('.').last.toLowerCase() ==
+            json['status'].toString().replaceFirst("-", '').toLowerCase(),
         orElse: () => TaskStatus.todo,
       ),
       subtasks:
