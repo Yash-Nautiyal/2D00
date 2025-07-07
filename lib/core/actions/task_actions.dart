@@ -178,7 +178,7 @@ Future<void> updateTaskOnServer(String userId, Task task) async {
       params: {
         'uid': userId,
         't': task.toJson(),
-        'delete_missing_subtasks': true,
+        'delete_missing': true,
       },
     );
   } catch (e) {
@@ -282,4 +282,43 @@ List<Task> applyFilters(
   }
 
   return filtered;
+}
+
+
+// Mark a task as completed or in progress
+Future<void> updateTaskStatusOnServer(String userId, String taskId, String status) async {
+  try {
+    await Supabase.instance.client.rpc(
+      'update_task_status',
+      params: {'uid': userId, 'tid': taskId, 'status': status},
+    );
+  } catch (e) {
+    print('Error updating task status: $e');
+    throw Exception('Failed to update task status');
+  }
+}
+
+// Mark a subtask as completed or not
+Future<void> updateSubtaskStatusOnServer(String userId, String subtaskId, bool isCompleted) async {
+  try {
+    await Supabase.instance.client.rpc(
+      'update_subtask_status',
+      params: {'uid': userId, 'sid': subtaskId, 'completed': isCompleted},
+    );
+  } catch (e) {
+    print('Error updating subtask status: $e');
+    throw Exception('Failed to update subtask status');
+  }
+}
+
+Future<void> deleteSubtaskOnServer(String userId, String subtaskId) async {
+  try {
+    await Supabase.instance.client.rpc(
+      'delete_subtask',
+      params: {'uid': userId, 'sid': subtaskId},
+    );
+  } catch (e) {
+    print('Error deleting subtask: $e');
+    throw Exception('Failed to delete subtask');
+  }
 }
