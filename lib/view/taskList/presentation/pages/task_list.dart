@@ -40,7 +40,7 @@ class _TaskListState extends State<TaskList> {
     super.didChangeDependencies();
     final state = context.read<DashboardBloc>().state;
     if (state is DashboardDataLoadedState) {
-      tasks = state.alltasks;
+      tasks = getSortedTasks(state.alltasks);
       _highlightedTaskId = widget.highlightTaskId;
     }
   }
@@ -67,7 +67,7 @@ class _TaskListState extends State<TaskList> {
     }
 
     final taskIndex = tasks.indexWhere((task) => task.id == taskId);
-
+    print(taskIndex);
     if (taskIndex != -1) {
       // First scroll to the position without highlight
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -231,8 +231,7 @@ class _TaskListState extends State<TaskList> {
                     (previous, current) => current is! DashboardListenState,
                 builder: (context, state) {
                   if (state is DashboardDataLoadedState) {
-                    final sortedTask = getSortedTasks(state.alltasks);
-                    final filterTasks = getfilteredTasks(sortedTask);
+                    final filterTasks = getfilteredTasks(tasks);
                     WidgetsBinding.instance.addPostFrameCallback((_) {
                       if (_highlightedTaskId != null && !_hasHighlighted) {
                         _hasHighlighted = true;

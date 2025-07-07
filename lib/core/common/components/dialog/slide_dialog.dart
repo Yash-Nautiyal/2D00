@@ -1,7 +1,8 @@
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/svg.dart';
+import 'package:flutter_svg/flutter_svg.dart';
+import 'package:task_app/core/common/components/dropdown_painter.dart';
 import 'package:task_app/core/theme/app_pallete.dart';
 
 class SlideDialog extends StatefulWidget {
@@ -64,6 +65,7 @@ class _SlideDialogState extends State<SlideDialog>
 
   @override
   Widget build(BuildContext context) {
+    print(_showDropdown);
     return Material(
       type: MaterialType.transparency,
       child: WillPopScope(
@@ -126,90 +128,113 @@ class _SlideDialogState extends State<SlideDialog>
                             padding: const EdgeInsets.symmetric(
                               horizontal: 20.0,
                             ).copyWith(top: 10, bottom: 10),
-                            child: Column(
+                            child: Stack(
                               children: [
-                                Row(
+                                Column(
                                   children: [
-                                    Text(
-                                      widget.title,
-                                      style: widget.theme.textTheme.titleLarge,
-                                    ),
-                                    const Spacer(),
-                                    if (widget.onRefresh != null)
-                                      IconButton(
-                                        onPressed: widget.onRefresh,
-                                        icon: Icon(
-                                          Icons.refresh,
-                                          color: widget.theme.disabledColor,
+                                    Row(
+                                      children: [
+                                        Text(
+                                          widget.title,
+                                          style:
+                                              widget.theme.textTheme.titleLarge,
                                         ),
-                                      ),
-                                    if (widget.isProfile == true)
-                                      IconButton(
-                                        onPressed: () {
-                                          setState(() {
-                                            _showDropdown = !_showDropdown;
-                                          });
-                                        },
-                                        icon: SvgPicture.asset(
-                                          'assets/icons/common/solid/ic-dots-vertical.svg',
-                                          color: widget.theme.disabledColor,
+                                        const Spacer(),
+                                        if (widget.onRefresh != null)
+                                          IconButton(
+                                            onPressed: widget.onRefresh,
+                                            icon: Icon(
+                                              Icons.refresh,
+                                              color: widget.theme.disabledColor,
+                                            ),
+                                          ),
+                                        if (widget.isProfile == true)
+                                          IconButton(
+                                            onPressed: () {
+                                              print('object');
+                                              setState(() {
+                                                _showDropdown = !_showDropdown;
+                                              });
+                                            },
+                                            icon: Icon(
+                                              Icons.more_vert,
+                                              color: widget.theme.disabledColor,
+                                            ),
+                                          ),
+                                        IconButton(
+                                          onPressed: _closeDialog,
+                                          icon: Icon(
+                                            Icons.close,
+                                            color: widget.theme.disabledColor,
+                                          ),
                                         ),
-                                      ),
-                                    IconButton(
-                                      onPressed: _closeDialog,
-                                      icon: Icon(
-                                        Icons.close,
-                                        color: widget.theme.disabledColor,
-                                      ),
+                                      ],
                                     ),
+                                    const SizedBox(height: 20),
+                                    Expanded(child: widget.child),
                                   ],
                                 ),
-                                const SizedBox(height: 20),
-                                Expanded(child: widget.child),
+                                Positioned(
+                                  top: _showDropdown ? 10 : 30,
+                                  right: 30,
+                                  child: AnimatedSlide(
+                                    offset:
+                                        _showDropdown
+                                            ? Offset(0, .5)
+                                            : Offset(0, 0),
+                                    duration: const Duration(milliseconds: 250),
+                                    curve: Curves.easeOut,
+                                    child: AnimatedOpacity(
+                                      opacity: _showDropdown ? 1 : 0,
+                                      duration: const Duration(
+                                        milliseconds: 250,
+                                      ),
+                                      child: CustomPaint(
+                                        painter:
+                                            UnifiedTriangleContainerPainter(
+                                              theme: widget.theme,
+                                              context: context,
+                                            ),
+                                        child: Container(
+                                          margin: const EdgeInsets.only(
+                                            top: 12,
+                                          ), // Space for triangle
+                                          child: Row(
+                                            mainAxisSize: MainAxisSize.min,
+                                            children: [
+                                              IconButton(
+                                                icon: SvgPicture.asset(
+                                                  'assets/icons/common/solid/ic-solar_trash-bin-trash-bold.svg',
+                                                  color: Colors.red,
+                                                ),
+                                                onPressed: () {
+                                                  setState(
+                                                    () => _showDropdown = false,
+                                                  );
+                                                  // Call your delete logic here
+                                                },
+                                              ),
+                                              const SizedBox(width: 8),
+                                              Text(
+                                                "Delete",
+                                                style: TextStyle(
+                                                  color: Colors.red,
+                                                  fontWeight: FontWeight.w600,
+                                                ),
+                                              ),
+                                              const SizedBox(width: 8),
+                                            ],
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ),
                               ],
                             ),
                           ),
                         ),
                       ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-            Positioned(
-              top: 100,
-              right: -40,
-              child: AnimatedSlide(
-                offset: _showDropdown ? Offset(-1.1, 0) : Offset(0, 0),
-                duration: const Duration(milliseconds: 250),
-                curve: Curves.easeOut,
-                child: AnimatedOpacity(
-                  opacity: _showDropdown ? 1 : 0,
-                  duration: const Duration(milliseconds: 250),
-                  child: Material(
-                    color: Colors.white,
-                    elevation: 4,
-                    borderRadius: BorderRadius.circular(8),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        IconButton(
-                          icon: Icon(Icons.delete, color: Colors.red),
-                          onPressed: () {
-                            setState(() => _showDropdown = false);
-                            // Call your delete logic here
-                          },
-                        ),
-                        const SizedBox(width: 8),
-                        Text(
-                          "Delete",
-                          style: TextStyle(
-                            color: Colors.red,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                      ],
                     ),
                   ),
                 ),
