@@ -175,7 +175,6 @@ class _TaskListState extends State<TaskList> {
               ),
             );
           } else {
-            print('Adding new task: ${widget.userId}');
             // Tell the bloc to add a brand-new task
             context.read<DashboardBloc>().add(
               DashboardAddTaskEvent(userId: widget.userId, task: createdTask),
@@ -192,6 +191,9 @@ class _TaskListState extends State<TaskList> {
           listener: (context, state) {
             if (state is DashboardDataErrorState) {
               showAnimatedSnackbar(context, state.error, SnackbarType.error);
+            }
+            if (state is DashboardTaskCompletedState) {
+              _triggerConfetti();
             }
             if (state is DashboardDataSucssfulState) {
               showAnimatedSnackbar(
@@ -250,9 +252,26 @@ class _TaskListState extends State<TaskList> {
                                 return TaskCard(
                                   key: ValueKey('task_${task.id}'),
                                   task: task,
+                                  onToggleSubtask: (subtaskId, isCompleted) {
+                                    context.read<DashboardBloc>().add(
+                                      DashboardUpdateSubTaskStatusEvent(
+                                        taskId: task.id,
+                                        subtaskId: subtaskId,
+                                        userId: widget.userId,
+                                        isCompleted: isCompleted,
+                                      ),
+                                    );
+                                  },
                                   isHighlighted: task.id == _highlightedTaskId,
-                                  onCompleted: () => _triggerConfetti(),
-
+                                  onCompleteTask: (value) {
+                                    context.read<DashboardBloc>().add(
+                                      DashboardUpdateTaskStatusEvent(
+                                        taskId: task.id,
+                                        userId: widget.userId,
+                                        isCompleted: value,
+                                      ),
+                                    );
+                                  },
                                   onEdit:
                                       () => _showAddTaskDialog(
                                         task: task,

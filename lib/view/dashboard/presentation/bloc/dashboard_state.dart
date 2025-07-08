@@ -67,3 +67,5 @@ class DashboardDataSucssfulState extends DashboardListenState {
   @override
   List<Object> get props => [successMessage];
 }
+
+class DashboardTaskCompletedState extends DashboardListenState {}

@@ -117,7 +117,7 @@ class _DashboardViewState extends State<DashboardView>
     super.dispose();
   }
 
-  void checkAndTriggerConfetti() => _confettiController.play();
+  void _triggerConfetti() => _confettiController.play();
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -127,6 +127,9 @@ class _DashboardViewState extends State<DashboardView>
       listener: (context, state) {
         if (state is DashboardDataErrorState) {
           showAnimatedSnackbar(context, state.error, SnackbarType.error);
+        }
+        if (state is DashboardTaskCompletedState) {
+          _triggerConfetti();
         }
         if (state is DashboardDataSucssfulState) {
           showAnimatedSnackbar(
@@ -228,8 +231,6 @@ class _DashboardViewState extends State<DashboardView>
                                 showAllTasks: _showAllTasks,
                                 toggleTaskList: _toggleTaskList,
                                 expandController: _expandController,
-                                checkAndTriggerConfetti:
-                                    () => checkAndTriggerConfetti(),
                                 showAddTaskDialog:
                                     (task) => _showAddTaskDialog(
                                       task: task,
@@ -243,18 +244,37 @@ class _DashboardViewState extends State<DashboardView>
                                     ),
                                   );
                                 },
+                                onCompleteTask: (taskId, value) {
+                                  context.read<DashboardBloc>().add(
+                                    DashboardUpdateTaskStatusEvent(
+                                      taskId: taskId,
+                                      userId: widget.userId,
+                                      isCompleted: value,
+                                    ),
+                                  );
+                                },
+                                onCompleteSubtask: (
+                                  taskId,
+                                  subTaskId,
+                                  isCompleted,
+                                ) {
+                                  context.read<DashboardBloc>().add(
+                                    DashboardUpdateSubTaskStatusEvent(
+                                      taskId: taskId,
+                                      subtaskId: subTaskId,
+                                      userId: widget.userId,
+                                      isCompleted: isCompleted,
+                                    ),
+                                  );
+                                },
                                 onDeleteSubtask: (subtaskId, taskId) {
-                                  // setState(() {
-                                  //   final index = tasks.indexWhere(
-                                  //     (t) => t.id == taskId,
-                                  //   );
-                                  //   if (index != -1) {
-                                  //     final task = tasks[index];
-                                  //     task.subtasks.removeWhere(
-                                  //       (s) => s.id == subtaskId,
-                                  //     );
-                                  //   }
-                                  // });
+                                  context.read<DashboardBloc>().add(
+                                    DashboardDeleteSubTaskEvent(
+                                      taskId: taskId,
+                                      subtaskId: subtaskId,
+                                      userId: widget.userId,
+                                    ),
+                                  );
                                 },
                               ),
                             );

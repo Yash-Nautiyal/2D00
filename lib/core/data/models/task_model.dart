@@ -54,7 +54,6 @@ class Task {
   TaskStatus status;
   final List<SubTask> subtasks;
   final List<String> tags;
-  final bool isCompleted;
 
   Task({
     required this.id,
@@ -66,7 +65,6 @@ class Task {
     this.status = TaskStatus.todo,
     this.subtasks = const [],
     this.tags = const [],
-    this.isCompleted = false,
   });
 
   Task copyWith({
@@ -79,7 +77,6 @@ class Task {
     TaskStatus? status,
     List<SubTask>? subtasks,
     List<String>? tags,
-    bool? isCompleted,
   }) {
     return Task(
       id: id ?? this.id,
@@ -91,7 +88,6 @@ class Task {
       status: status ?? this.status,
       subtasks: subtasks ?? this.subtasks,
       tags: tags ?? this.tags,
-      isCompleted: isCompleted ?? this.isCompleted,
     );
   }
 
@@ -106,7 +102,6 @@ class Task {
       'status': status.toString(),
       'subtasks': subtasks.map((st) => st.toJson()).toList(),
       'tags': tags,
-      'isCompleted': isCompleted,
     };
   }
 
@@ -136,7 +131,6 @@ class Task {
           (json['tags'] != null ? json['tags'] as List<dynamic> : [])
               .map((e) => e as String)
               .toList(),
-      isCompleted: json['isCompleted'] ?? false,
     );
   }
 }

@@ -26,4 +26,19 @@ class TaskRepositoryImpl implements TaskRepository {
     FilterState filters, {
     int tabIndex = 0,
   }) => actions.applyFilters(tasks, filters, tabIndex: tabIndex);
+
+  @override
+  Future<void> deleteSubTask(String userId, String subTaskId) =>
+      actions.deleteSubtaskOnServer(userId, subTaskId);
+
+  @override
+  Future<void> toggleSubTaskStatus(
+    String userId,
+    String subTaskId,
+    bool completed,
+  ) => actions.updateSubtaskStatusOnServer(userId, subTaskId, completed);
+
+  @override
+  Future<void> toggleTaskStatus(String userId, String taskId, String status) =>
+      actions.updateTaskStatusOnServer(userId, taskId, status);
 }

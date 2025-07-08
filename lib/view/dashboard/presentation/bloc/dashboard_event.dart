@@ -64,3 +64,53 @@ class DashboardTabChangedEvent extends DashboardEvent {
   @override
   List<Object?> get props => [tabIndex];
 }
+
+class DashboardDeleteSubTaskEvent extends DashboardEvent {
+  final String userId;
+  final String taskId;
+  final String subtaskId;
+
+  const DashboardDeleteSubTaskEvent({
+    required this.taskId,
+    required this.subtaskId,
+    required this.userId,
+  });
+  @override
+  List<Object> get props => [taskId, subtaskId, userId];
+}
+
+class DashboardUpdateSubTaskStatusEvent extends DashboardEvent {
+  final String userId;
+  final String taskId;
+  final String subtaskId;
+  final bool isCompleted;
+
+  const DashboardUpdateSubTaskStatusEvent({
+    required this.taskId,
+    required this.subtaskId,
+    required this.userId,
+    required this.isCompleted,
+  });
+  @override
+  List<Object> get props => [
+    taskId,
+    subtaskId,
+    userId,
+    isCompleted,
+  ];
+}
+
+class DashboardUpdateTaskStatusEvent extends DashboardEvent {
+  final String userId;
+  final String taskId;
+  final bool isCompleted;
+
+  const DashboardUpdateTaskStatusEvent({
+    required this.taskId,
+    required this.isCompleted,
+    required this.userId,
+  });
+
+  @override
+  List<Object> get props => [taskId, isCompleted, userId];
+}

@@ -10,19 +10,21 @@ import 'package:task_app/view/dashboard/presentation/widgets/dialogs/delete_dial
 
 class TaskCard extends StatefulWidget {
   final Task task;
-  final VoidCallback? onCompleted;
-  final VoidCallback? onEdit;
-  final VoidCallback? onDelete;
+  final Function onCompleteTask;
+  final Function onToggleSubtask;
+  final VoidCallback onEdit;
+  final VoidCallback onDelete;
   final bool isHighlighted;
-  final Function? onDeleteSubtask;
+  final Function onDeleteSubtask;
 
   const TaskCard({
     super.key,
     required this.task,
-    this.onDeleteSubtask,
-    this.onCompleted,
-    this.onEdit,
-    this.onDelete,
+    required this.onDeleteSubtask,
+    required this.onToggleSubtask,
+    required this.onCompleteTask,
+    required this.onEdit,
+    required this.onDelete,
     this.isHighlighted = false,
   });
 
@@ -80,14 +82,14 @@ class _TaskCardState extends State<TaskCard>
   void _deleteSubtask(String subtaskId) async {
     bool confirm = await showDeleteDialog(context, 'subtask');
     if (confirm) {
-      widget.onDeleteSubtask?.call(subtaskId, widget.task.id);
+      widget.onDeleteSubtask.call(subtaskId, widget.task.id);
     }
   }
 
   void _deleteTask() async {
     bool confirm = await showDeleteDialog(context, 'task');
     if (confirm) {
-      widget.onDelete?.call();
+      widget.onDelete.call();
     }
   }
 
@@ -169,19 +171,7 @@ class _TaskCardState extends State<TaskCard>
                       activeColor: AppPallete.successMain,
                       checkColor: AppPallete.white,
                       onChanged: (value) {
-                        setState(() {
-                          widget.task.status =
-                              value!
-                                  ? TaskStatus.completed
-                                  : TaskStatus.inProgress;
-                          // Update all subtasks when main task is checked/unchecked
-                          for (var subtask in widget.task.subtasks) {
-                            subtask.isCompleted = value;
-                          }
-                          taskCompleted =
-                              value && widget.task.subtasks.isNotEmpty;
-                          widget.onCompleted?.call();
-                        });
+                        widget.onCompleteTask.call(value!);
                       },
                     ),
                     Expanded(
@@ -261,22 +251,7 @@ class _TaskCardState extends State<TaskCard>
                               contentPadding: EdgeInsets.zero,
                               value: subtask.isCompleted,
                               onChanged: (value) {
-                                setState(() {
-                                  subtask.isCompleted = value!;
-                                  // Check if all subtasks are completed
-                                  bool allSubtasksCompleted = widget
-                                      .task
-                                      .subtasks
-                                      .every((s) => s.isCompleted);
-                                  if (allSubtasksCompleted) {
-                                    widget.task.status = TaskStatus.completed;
-                                    taskCompleted = true;
-                                    widget.onCompleted?.call();
-                                  } else {
-                                    widget.task.status = TaskStatus.inProgress;
-                                    taskCompleted = false;
-                                  }
-                                });
+                                widget.onToggleSubtask.call(subtask.id, value);
                               },
                               title: Text(
                                 subtask.title,
@@ -304,7 +279,7 @@ class _TaskCardState extends State<TaskCard>
                                       color: theme.colorScheme.primaryContainer,
                                       width: 20,
                                     ),
-                                    onPressed: () => widget.onEdit?.call(),
+                                    onPressed: () => widget.onEdit.call(),
                                   ),
                                   IconButton(
                                     icon: SvgPicture.asset(
@@ -408,7 +383,7 @@ class _TaskCardState extends State<TaskCard>
                           color: theme.colorScheme.primaryContainer,
                           width: 20,
                         ),
-                        onPressed: () => widget.onEdit?.call(),
+                        onPressed: () => widget.onEdit.call(),
                       ),
                     if (widget.task.status != TaskStatus.completed)
                       IconButton(

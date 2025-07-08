@@ -8,9 +8,10 @@ class DbTaskList extends StatelessWidget {
   final Task? prioritytask;
   final bool showAllTasks;
   final Function toggleTaskList;
-  final VoidCallback checkAndTriggerConfetti;
+  final Function onCompleteTask;
   final Function showAddTaskDialog;
   final Function onDeleteTask;
+  final Function onCompleteSubtask;
   final Function onDeleteSubtask;
   final AnimationController expandController;
   final ScrollController scrollController;
@@ -23,9 +24,10 @@ class DbTaskList extends StatelessWidget {
     required this.filteredTasks,
     required this.showAllTasks,
     required this.onDeleteTask,
+    required this.onCompleteTask,
     required this.onDeleteSubtask,
     required this.toggleTaskList,
-    required this.checkAndTriggerConfetti,
+    required this.onCompleteSubtask,
     required this.showAddTaskDialog,
     required this.expandController,
   });
@@ -43,9 +45,16 @@ class DbTaskList extends StatelessWidget {
         if (priorityTask != null)
           TaskCard(
             task: priorityTask,
-            onCompleted: () => checkAndTriggerConfetti.call(),
+            onCompleteTask: (value) => onCompleteTask(priorityTask.id, value),
             onEdit: () => showAddTaskDialog(priorityTask),
             onDelete: () => onDeleteTask(priorityTask.id),
+            onToggleSubtask:
+                (subtaskId, value) => onCompleteSubtask(
+                  priorityTask.id,
+                  subtaskId,
+                  value,
+                  
+                ),
             onDeleteSubtask:
                 (subtaskId, taskId) => onDeleteSubtask(subtaskId, taskId),
           ),
@@ -67,8 +76,18 @@ class DbTaskList extends StatelessWidget {
                 itemBuilder: (context, index) {
                   final task = remainingTasks[index];
                   return TaskCard(
-                    onCompleted: () => checkAndTriggerConfetti(),
+                    onCompleteTask: (value) => onCompleteTask(task.id, value),
                     task: task,
+                    onToggleSubtask:
+                        (subtaskId, value) =>
+                            onCompleteSubtask(
+                              task.id,
+                              subtaskId,
+                              value,
+                            ),
+                    onDeleteSubtask:
+                        (subtaskId, taskId) =>
+                            onDeleteSubtask(subtaskId, taskId),
                     onEdit: () => showAddTaskDialog(task),
                     onDelete: () => onDeleteTask(task.id),
                   );

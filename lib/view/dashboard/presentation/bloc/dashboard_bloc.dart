@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
+import 'package:task_app/core/actions/task_actions.dart'
+    show getTaskStatus, getTaskStatusString;
 import 'package:task_app/core/data/models/task_filter.dart' show FilterState;
 import 'package:task_app/core/data/models/task_model.dart';
 import 'package:task_app/core/data/repositories/task_respository.dart';
@@ -19,6 +21,9 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
     on<DashboardHighlightTaskEvent>(_onHighlightTask);
     on<DashboardUpdateFiltersEvent>(_onFilterChanged);
     on<DashboardTabChangedEvent>(_onTabChanged);
+    on<DashboardDeleteSubTaskEvent>(_onDeleteSubTask);
+    on<DashboardUpdateSubTaskStatusEvent>(_onUpdateSubTaskStatus);
+    on<DashboardUpdateTaskStatusEvent>(_onUpdateTaskStatus);
   }
 
   Future<void> _onLoadTasks(
@@ -217,6 +222,244 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
           filteredTasks: newFiltered,
         ),
       );
+    }
+  }
+
+  FutureOr<void> _onDeleteSubTask(
+    DashboardDeleteSubTaskEvent event,
+    Emitter<DashboardState> emit,
+  ) async {
+    final state = this.state;
+    if (state is DashboardDataLoadedState) {
+      final updatedList =
+          state.alltasks
+              .map(
+                (t) =>
+                    t.id == event.taskId
+                        ? t.copyWith(
+                          subtasks:
+                              t.subtasks
+                                  .where((s) => s.id != event.subtaskId)
+                                  .toList(),
+                        )
+                        : t,
+              )
+              .toList();
+
+      final updatedFilteredTasks =
+          state.filteredTasks
+              .map(
+                (t) =>
+                    t.id == event.taskId
+                        ? t.copyWith(
+                          subtasks:
+                              t.subtasks
+                                  .where((s) => s.id != event.subtaskId)
+                                  .toList(),
+                        )
+                        : t,
+              )
+              .toList();
+      emit(
+        state.copyWith(
+          alltasks: updatedList,
+          filteredTasks: updatedFilteredTasks,
+        ),
+      );
+      try {
+        await taskRepository.deleteSubTask(event.userId, event.subtaskId);
+        emit(
+          DashboardDataSucssfulState(
+            successMessage: "Subtask deleted successfully",
+          ),
+        );
+        emit(
+          state.copyWith(
+            alltasks: updatedList,
+            filteredTasks: updatedFilteredTasks,
+          ),
+        );
+        emit(state.copyWith(alltasks: updatedList));
+      } on Exception {
+        emit(DashboardDataErrorState(error: 'Error deleting subtask'));
+        emit(state);
+      }
+    }
+  }
+
+  FutureOr<void> _onUpdateSubTaskStatus(
+    DashboardUpdateSubTaskStatusEvent event,
+    Emitter<DashboardState> emit,
+  ) async {
+    final state = this.state;
+    if (state is DashboardDataLoadedState) {
+      // Step 1: Update subtasks in allTasks
+      final updatedAllTasks =
+          state.alltasks.map((task) {
+            if (task.id == event.taskId) {
+              final updatedSubTasks =
+                  task.subtasks.map((subtask) {
+                    if (subtask.id == event.subtaskId) {
+                      return subtask.copyWith(isCompleted: event.isCompleted);
+                    }
+                    return subtask;
+                  }).toList();
+              return task.copyWith(subtasks: updatedSubTasks);
+            }
+            return task;
+          }).toList();
+
+      // Step 2: Update subtasks in filteredTasks
+      final updatedFilteredTasks =
+          state.filteredTasks.map((task) {
+            if (task.id == event.taskId) {
+              final updatedSubTasks =
+                  task.subtasks.map((subtask) {
+                    if (subtask.id == event.subtaskId) {
+                      return subtask.copyWith(isCompleted: event.isCompleted);
+                    }
+                    return subtask;
+                  }).toList();
+              return task.copyWith(subtasks: updatedSubTasks);
+            }
+            return task;
+          }).toList();
+
+      // Step 3: Check if all subtasks are completed
+
+      final bool allTasksCompleted = updatedAllTasks
+          .firstWhere((t) => t.id == event.taskId)
+          .subtasks
+          .every((s) => s.isCompleted);
+
+      // Step 4: If all subtasks completed, update task status
+      final finalAllTasks =
+          updatedAllTasks.map((task) {
+            if (task.id == event.taskId && allTasksCompleted) {
+              return task.copyWith(status: TaskStatus.completed);
+            }
+            return task;
+          }).toList();
+
+      final finalFilteredTasks =
+          updatedFilteredTasks.map((task) {
+            if (task.id == event.taskId && allTasksCompleted) {
+              return task.copyWith(status: TaskStatus.completed);
+            }
+            return task;
+          }).toList();
+
+      // Step 5: Emit new state before API call
+      emit(
+        state.copyWith(
+          alltasks: finalAllTasks,
+          filteredTasks: finalFilteredTasks,
+        ),
+      );
+
+      // Step 6: Perform the API call
+      try {
+        await taskRepository.toggleSubTaskStatus(
+          event.userId,
+          event.subtaskId,
+          event.isCompleted,
+        );
+
+        if (allTasksCompleted) {
+          await taskRepository.toggleTaskStatus(
+            event.userId,
+            event.taskId,
+            "completed",
+          );
+          emit(DashboardTaskCompletedState());
+        }
+
+        // Re-emit the updated task list after success
+        emit(
+          state.copyWith(
+            alltasks: finalAllTasks,
+            filteredTasks: finalFilteredTasks,
+          ),
+        );
+      } catch (e) {
+        emit(DashboardDataErrorState(error: 'Error updating subtask status'));
+        emit(state); // re-emit previous UI state
+      }
+    }
+  }
+
+  FutureOr<void> _onUpdateTaskStatus(
+    DashboardUpdateTaskStatusEvent event,
+    Emitter<DashboardState> emit,
+  ) async {
+    final state = this.state;
+    if (state is DashboardDataLoadedState) {
+      final task = state.alltasks.firstWhere((t) => t.id == event.taskId);
+      final updatedList =
+          state.alltasks
+              .map(
+                (t) =>
+                    t.id == event.taskId
+                        ? t.copyWith(
+                          status: getTaskStatus(t, event.isCompleted),
+                          subtasks:
+                              event.isCompleted
+                                  ? t.subtasks
+                                      .map((s) => s.copyWith(isCompleted: true))
+                                      .toList()
+                                  : t.subtasks,
+                        )
+                        : t,
+              )
+              .toList();
+
+      final updatedFilteredTasks =
+          state.filteredTasks
+              .map(
+                (t) =>
+                    t.id == event.taskId
+                        ? t.copyWith(
+                          status: getTaskStatus(t, event.isCompleted),
+                          subtasks:
+                              event.isCompleted
+                                  ? t.subtasks
+                                      .map((s) => s.copyWith(isCompleted: true))
+                                      .toList()
+                                  : t.subtasks,
+                        )
+                        : t,
+              )
+              .toList();
+      emit(
+        state.copyWith(
+          alltasks: updatedList,
+          filteredTasks: updatedFilteredTasks,
+        ),
+      );
+      try {
+        await taskRepository.toggleTaskStatus(
+          event.userId,
+          event.taskId,
+          getTaskStatusString(getTaskStatus(task, event.isCompleted)),
+        );
+
+        emit(DashboardTaskCompletedState());
+
+        emit(
+          DashboardDataSucssfulState(
+            successMessage: "Task status updated successfully",
+          ),
+        );
+        emit(
+          state.copyWith(
+            alltasks: updatedList,
+            filteredTasks: updatedFilteredTasks,
+          ),
+        );
+      } catch (e) {
+        emit(DashboardDataErrorState(error: 'Error updating task status'));
+        emit(state);
+      }
     }
   }
 }
