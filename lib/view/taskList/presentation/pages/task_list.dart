@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:scrollview_observer/scrollview_observer.dart';
 import 'package:task_app/core/actions/task_actions.dart'
     show getSortedTasks, showAddTaskDialogWrapper;
+import 'package:task_app/core/common/components/custom_loader.dart';
 import 'package:task_app/core/common/components/dialog/snackbar_dialog.dart'
     show SnackbarType, showAnimatedSnackbar;
 import 'package:task_app/core/data/models/task_filter.dart' show FilterState;
@@ -296,7 +297,7 @@ class _TaskListState extends State<TaskList> {
                         );
                   } else if (state is DashboardLoadingState) {
                     return SliverToBoxAdapter(
-                      child: Center(child: CircularProgressIndicator()),
+                      child: Center(child: AnimatedLoader()),
                     );
                   } else if (state is DashboardDataErrorState) {
                     return SliverToBoxAdapter(

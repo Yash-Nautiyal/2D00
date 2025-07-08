@@ -2,6 +2,8 @@ import 'package:confetti/confetti.dart';
 import 'package:flutter/material.dart';
 import 'package:task_app/core/actions/task_actions.dart'
     show getPriorityTask, getSortedTasks, showAddTaskDialogWrapper;
+import 'package:task_app/core/common/components/custom_loader.dart'
+    show AnimatedLoader;
 import 'package:task_app/core/common/components/dialog/snackbar_dialog.dart'
     show SnackbarType, showAnimatedSnackbar;
 import 'package:task_app/core/data/models/task_model.dart';
@@ -149,7 +151,7 @@ class _DashboardViewState extends State<DashboardView>
                   (previous, current) => current is! DashboardListenState,
               builder: (context, state) {
                 if (state is DashboardLoadingState) {
-                  return Center(child: CircularProgressIndicator());
+                  return Center(child: AnimatedLoader());
                 }
                 if (state is DashboardDataLoadedState) {
                   Task? priorityTask = getPriorityTask(state.filteredTasks);
