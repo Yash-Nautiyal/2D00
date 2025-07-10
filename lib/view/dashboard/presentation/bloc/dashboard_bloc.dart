@@ -279,7 +279,6 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
             filteredTasks: updatedFilteredTasks,
           ),
         );
-        emit(state.copyWith(alltasks: updatedList));
       } on Exception {
         emit(DashboardDataErrorState(error: 'Error deleting subtask'));
         emit(state);
@@ -331,12 +330,17 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
           .firstWhere((t) => t.id == event.taskId)
           .subtasks
           .every((s) => s.isCompleted);
-
+      print('All tasks completed: $allTasksCompleted');
       // Step 4: If all subtasks completed, update task status
       final finalAllTasks =
           updatedAllTasks.map((task) {
-            if (task.id == event.taskId && allTasksCompleted) {
-              return task.copyWith(status: TaskStatus.completed);
+            if (task.id == event.taskId) {
+              return task.copyWith(
+                status:
+                    allTasksCompleted
+                        ? TaskStatus.completed
+                        : getTaskStatus(task, allTasksCompleted),
+              );
             }
             return task;
           }).toList();
@@ -344,7 +348,12 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
       final finalFilteredTasks =
           updatedFilteredTasks.map((task) {
             if (task.id == event.taskId && allTasksCompleted) {
-              return task.copyWith(status: TaskStatus.completed);
+              return task.copyWith(
+                status:
+                    allTasksCompleted
+                        ? TaskStatus.completed
+                        : getTaskStatus(task, allTasksCompleted),
+              );
             }
             return task;
           }).toList();

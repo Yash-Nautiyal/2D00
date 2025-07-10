@@ -90,7 +90,7 @@ class _DashboardViewState extends State<DashboardView>
     );
 
     _confettiController = ConfettiController(
-      duration: const Duration(seconds: 1),
+      duration: const Duration(milliseconds: 500),
     );
   }
 

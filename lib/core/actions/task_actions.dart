@@ -284,31 +284,31 @@ List<Task> applyFilters(
 }
 
 TaskStatus getTaskStatus(Task task, bool isCompleted) {
-    DateTime now = DateTime.now();
+  DateTime now = DateTime.now();
 
-    if (isCompleted) {
-      return TaskStatus.completed;
-    } else if (task.subtasks.any((s) => s.isCompleted)) {
-      return TaskStatus.inProgress;
-    } else if (task.dueDate.isBefore(now)) {
-      return TaskStatus.overdue;
-    } else {
-      return TaskStatus.inProgress;
-    }
+  if (isCompleted) {
+    return TaskStatus.completed;
+  } else if (task.subtasks.any((s) => s.isCompleted)) {
+    return TaskStatus.inProgress;
+  } else if (task.dueDate.isBefore(now)) {
+    return TaskStatus.overdue;
+  } else {
+    return TaskStatus.inProgress;
   }
+}
 
-  String getTaskStatusString(TaskStatus status) {
-    switch (status) {
-      case TaskStatus.completed:
-        return "completed";
-      case TaskStatus.inProgress:
-        return "in-progress";
-      case TaskStatus.overdue:
-        return "pending";
-      case TaskStatus.todo:
-        return "todo";
-    }
+String getTaskStatusString(TaskStatus status) {
+  switch (status) {
+    case TaskStatus.completed:
+      return "completed";
+    case TaskStatus.inProgress:
+      return "in-progress";
+    case TaskStatus.overdue:
+      return "pending";
+    case TaskStatus.todo:
+      return "todo";
   }
+}
 
 // Mark a task as completed or in progress
 Future<void> updateTaskStatusOnServer(
@@ -319,7 +319,7 @@ Future<void> updateTaskStatusOnServer(
   try {
     await Supabase.instance.client.rpc(
       'update_task_status',
-      params: {'uid': userId, 'tid': taskId, 'status': status},
+      params: {'tid': taskId, 'new_status': status},
     );
   } catch (e) {
     // ignore: avoid_print
@@ -337,7 +337,10 @@ Future<void> updateSubtaskStatusOnServer(
   try {
     await Supabase.instance.client.rpc(
       'update_subtask_status',
-      params: {'uid': userId, 'sid': subtaskId, 'completed': isCompleted},
+      params: {'sid': subtaskId, 'completed': isCompleted},
+    );
+    print(
+      " Subtask status updated: $isCompleted for subtask with ID $subtaskId",
     );
   } catch (e) {
     // ignore: avoid_print

@@ -234,7 +234,9 @@ class _TaskListState extends State<TaskList> {
                     (previous, current) => current is! DashboardListenState,
                 builder: (context, state) {
                   if (state is DashboardDataLoadedState) {
-                    final filterTasks = getfilteredTasks(tasks);
+                    final tasks = state.alltasks;
+                    final sortedTasks = getSortedTasks(tasks);
+                    final filterTasks = getfilteredTasks(sortedTasks);
                     WidgetsBinding.instance.addPostFrameCallback((_) {
                       if (_highlightedTaskId != null && !_hasHighlighted) {
                         _hasHighlighted = true;
@@ -287,7 +289,13 @@ class _TaskListState extends State<TaskList> {
                                     );
                                   },
                                   onDeleteSubtask: (subtaskId, taskId) {
-                                    print(subtaskId);
+                                    context.read<DashboardBloc>().add(
+                                      DashboardDeleteSubTaskEvent(
+                                        taskId: taskId,
+                                        subtaskId: subtaskId,
+                                        userId: widget.userId,
+                                      ),
+                                    );
                                   },
                                 );
                               },

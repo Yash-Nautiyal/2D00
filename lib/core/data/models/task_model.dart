@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:task_app/core/actions/task_actions.dart';
 
 enum TaskPriority { low, medium, high }
 
@@ -98,8 +99,8 @@ class Task {
       'description': description,
       'dueDate': dueDate.toIso8601String(),
       'dueTime': {'hour': dueTime.hour, 'minute': dueTime.minute},
-      'priority': priority.toString(),
-      'status': status.toString(),
+      'priority': getPriorityText(priority).toLowerCase(),
+      'status': getTaskStatusString(status),
       'subtasks': subtasks.map((st) => st.toJson()).toList(),
       'tags': tags,
     };

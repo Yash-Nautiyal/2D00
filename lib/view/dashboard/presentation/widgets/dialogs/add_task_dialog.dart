@@ -49,7 +49,6 @@ class _AddTaskDialogState extends State<AddTaskDialog> {
   void initState() {
     super.initState();
     if (widget.isEdit && widget.task != null) {
-      print(widget.task!.toJson());
       _titleController.text = widget.task!.title;
       _descriptionController.text = widget.task!.description;
       _selectedDate = widget.task!.dueDate;
@@ -344,17 +343,20 @@ class _AddTaskDialogState extends State<AddTaskDialog> {
                             _selectedStatus = value;
                           }),
                       items:
-                          TaskStatus.values.map((status) {
-                            return DropdownMenuItem(
-                              value: status,
-                              child: Text(
-                                getStatusText(status),
-                                style: theme.textTheme.bodyMedium?.copyWith(
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                            );
-                          }).toList(),
+                          TaskStatus.values
+                              .where((status) => status != TaskStatus.overdue)
+                              .map((status) {
+                                return DropdownMenuItem(
+                                  value: status,
+                                  child: Text(
+                                    getStatusText(status),
+                                    style: theme.textTheme.bodyMedium?.copyWith(
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                );
+                              })
+                              .toList(),
                       label: 'Status *',
                     ),
                     const SizedBox(height: 16),
