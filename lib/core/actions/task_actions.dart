@@ -312,7 +312,6 @@ String getTaskStatusString(TaskStatus status) {
 
 // Mark a task as completed or in progress
 Future<void> updateTaskStatusOnServer(
-  String userId,
   String taskId,
   String status,
 ) async {
@@ -322,15 +321,14 @@ Future<void> updateTaskStatusOnServer(
       params: {'tid': taskId, 'new_status': status},
     );
   } catch (e) {
-    // ignore: avoid_print
     print('Error updating task status: $e');
     throw Exception('Failed to update task status');
   }
 }
 
+
 // Mark a subtask as completed or not
 Future<void> updateSubtaskStatusOnServer(
-  String userId,
   String subtaskId,
   bool isCompleted,
 ) async {
@@ -343,21 +341,19 @@ Future<void> updateSubtaskStatusOnServer(
       " Subtask status updated: $isCompleted for subtask with ID $subtaskId",
     );
   } catch (e) {
-    // ignore: avoid_print
     print('Error updating subtask status: $e');
     throw Exception('Failed to update subtask status');
   }
 }
 
-Future<void> deleteSubtaskOnServer(String userId, String subtaskId) async {
-  print('$userId, $subtaskId');
+
+Future<void> deleteSubtaskOnServer(String subtaskId) async {
   try {
     await Supabase.instance.client.rpc(
       'delete_subtask',
-      params: {'uid': userId, 'sid': subtaskId},
+      params: {'sid': subtaskId},
     );
   } catch (e) {
-    // ignore: avoid_print
     print('Error deleting subtask: $e');
     throw Exception('Failed to delete subtask');
   }
