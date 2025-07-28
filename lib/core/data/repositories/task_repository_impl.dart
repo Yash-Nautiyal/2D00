@@ -29,16 +29,16 @@ class TaskRepositoryImpl implements TaskRepository {
 
   @override
   Future<void> deleteSubTask(String userId, String subTaskId) =>
-      actions.deleteSubtaskOnServer(userId, subTaskId);
+      actions.deleteSubtaskOnServer(subTaskId);
 
   @override
   Future<void> toggleSubTaskStatus(
     String userId,
     String subTaskId,
     bool completed,
-  ) => actions.updateSubtaskStatusOnServer(userId, subTaskId, completed);
+  ) => actions.updateSubtaskStatusOnServer(subTaskId, completed);
 
   @override
   Future<void> toggleTaskStatus(String userId, String taskId, String status) =>
-      actions.updateTaskStatusOnServer(userId, taskId, status);
+      actions.updateTaskStatusOnServer(taskId, status);
 }

@@ -4,9 +4,10 @@ import 'package:task_app/core/actions/date_time_actions.dart'
     show formatDateTime, formatTime;
 import 'package:task_app/core/actions/task_actions.dart'
     show getPriorityColor, getStatusColor;
-import 'package:task_app/core/theme/app_pallete.dart';
 import 'package:task_app/core/data/models/task_model.dart';
+import 'package:task_app/core/theme/app_pallete.dart';
 import 'package:task_app/view/dashboard/presentation/widgets/dialogs/delete_dialog.dart';
+import 'package:task_app/view/taskList/presentation/widgets/task_grid_card.dart';
 
 class TaskCard extends StatefulWidget {
   final Task task;
@@ -16,6 +17,7 @@ class TaskCard extends StatefulWidget {
   final VoidCallback onDelete;
   final bool isHighlighted;
   final Function onDeleteSubtask;
+  final bool grid;
 
   const TaskCard({
     super.key,
@@ -25,6 +27,7 @@ class TaskCard extends StatefulWidget {
     required this.onCompleteTask,
     required this.onEdit,
     required this.onDelete,
+    this.grid = false,
     this.isHighlighted = false,
   });
 
@@ -34,16 +37,12 @@ class TaskCard extends StatefulWidget {
 
 class _TaskCardState extends State<TaskCard>
     with SingleTickerProviderStateMixin {
-  bool taskCompleted = false;
   late AnimationController _highlightController;
   late Animation<double> _highlightAnimation;
 
   @override
   void initState() {
     super.initState();
-    taskCompleted =
-        widget.task.subtasks.isNotEmpty &&
-        widget.task.subtasks.every((subtask) => subtask.isCompleted);
 
     _highlightController = AnimationController(
       duration: const Duration(milliseconds: 600),
@@ -65,14 +64,6 @@ class _TaskCardState extends State<TaskCard>
     }
   }
 
-  // @override
-  // void didUpdateWidget(TaskCard oldWidget) {
-  //   super.didUpdateWidget(oldWidget);
-  //   if (widget.isHighlighted && !oldWidget.isHighlighted) {
-  //     _highlightController.forward(from: 0.0);
-  //   }
-  // }
-
   @override
   void dispose() {
     _highlightController.dispose();
@@ -93,8 +84,7 @@ class _TaskCardState extends State<TaskCard>
     }
   }
 
-  @override
-  Widget build(BuildContext context) {
+  Widget _buildListLayout() {
     final theme = Theme.of(context);
     return AnimatedBuilder(
       key: ValueKey(widget.task.id),
@@ -110,7 +100,7 @@ class _TaskCardState extends State<TaskCard>
                     : null,
             border: Border.all(
               color:
-                  taskCompleted
+                  widget.task.status == TaskStatus.completed
                       ? AppPallete.successMain
                       : theme.dividerColor.withAlpha(100),
               width: 1.5,
@@ -130,7 +120,8 @@ class _TaskCardState extends State<TaskCard>
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              if (widget.task.status != TaskStatus.completed)
+              if (widget.task.status == TaskStatus.overdue ||
+                  widget.task.status == TaskStatus.completed)
                 Padding(
                   padding: const EdgeInsets.all(8.0).copyWith(bottom: 10),
                   child: Container(
@@ -141,7 +132,6 @@ class _TaskCardState extends State<TaskCard>
                     decoration: BoxDecoration(
                       color: getStatusColor(
                         widget.task.status,
-                        // ignore: deprecated_member_use
                       ).withOpacity(.15),
                       borderRadius: BorderRadius.circular(8),
                     ),
@@ -218,7 +208,7 @@ class _TaskCardState extends State<TaskCard>
                 Padding(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 16.0,
-                  ).copyWith(bottom: 10, top: 5),
+                  ).copyWith(bottom: 16),
                   child: Text(
                     widget.task.description,
                     style: theme.textTheme.bodyMedium,
@@ -319,7 +309,6 @@ class _TaskCardState extends State<TaskCard>
                               vertical: 5,
                               horizontal: 5,
                             ),
-
                             child: Row(
                               children: [
                                 SvgPicture.asset(
@@ -402,5 +391,23 @@ class _TaskCardState extends State<TaskCard>
         );
       },
     );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return widget.grid
+        ? TaskGridCard(
+          theme: theme,
+          task: widget.task,
+          highlightController: _highlightController,
+          isHighlighted: widget.isHighlighted,
+          highlightAnimation: _highlightAnimation,
+          onCompleteTask: widget.onCompleteTask,
+          onToggleSubtask: widget.onToggleSubtask,
+          onDelete: _deleteTask,
+          onEdit: widget.onEdit,
+        )
+        : _buildListLayout();
   }
 }

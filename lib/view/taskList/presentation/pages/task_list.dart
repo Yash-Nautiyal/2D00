@@ -28,7 +28,7 @@ class TaskList extends StatefulWidget {
 
 class _TaskListState extends State<TaskList> {
   final ScrollController _scrollController = ScrollController();
-
+  bool grid = false;
   late final ListObserverController observerController;
   late List<Task> tasks = [];
   late final ConfettiController _confettiController;
@@ -220,6 +220,12 @@ class _TaskListState extends State<TaskList> {
                         theme: theme,
                         allTasks: tasks,
                         onFiltersChanged: _onFiltersChanged,
+                        isGrid: grid,
+                        onGridToggled: () {
+                          setState(() {
+                            grid = !grid;
+                          });
+                        },
                       ),
                       DbAddButton(
                         theme: theme,
@@ -229,93 +235,164 @@ class _TaskListState extends State<TaskList> {
                   ),
                 ),
               ),
-              BlocBuilder<DashboardBloc, DashboardState>(
-                buildWhen:
-                    (previous, current) => current is! DashboardListenState,
-                builder: (context, state) {
-                  if (state is DashboardDataLoadedState) {
-                    final tasks = state.alltasks;
-                    final sortedTasks = getSortedTasks(tasks);
-                    final filterTasks = getfilteredTasks(sortedTasks);
-                    WidgetsBinding.instance.addPostFrameCallback((_) {
-                      if (_highlightedTaskId != null && !_hasHighlighted) {
-                        _hasHighlighted = true;
-                        _highlightAndScrollToTask(_highlightedTaskId!);
-                      }
-                    });
-                    return filterTasks.isEmpty
-                        ? SliverToBoxAdapter(child: EmptyTasks())
-                        : ListViewObserver(
-                          controller: observerController,
-                          child: SliverList(
-                            delegate: SliverChildBuilderDelegate(
-                              addAutomaticKeepAlives: false,
-                              (context, index) {
-                                final task = filterTasks[index];
-                                return TaskCard(
-                                  key: ValueKey('task_${task.id}'),
-                                  task: task,
-                                  onToggleSubtask: (subtaskId, isCompleted) {
-                                    context.read<DashboardBloc>().add(
-                                      DashboardUpdateSubTaskStatusEvent(
-                                        taskId: task.id,
-                                        subtaskId: subtaskId,
-                                        userId: widget.userId,
-                                        isCompleted: isCompleted,
-                                      ),
-                                    );
-                                  },
-                                  isHighlighted: task.id == _highlightedTaskId,
-                                  onCompleteTask: (value) {
-                                    context.read<DashboardBloc>().add(
-                                      DashboardUpdateTaskStatusEvent(
-                                        taskId: task.id,
-                                        userId: widget.userId,
-                                        isCompleted: value,
-                                      ),
-                                    );
-                                  },
-                                  onEdit:
-                                      () => _showAddTaskDialog(
-                                        task: task,
-                                        isEdit: true,
-                                      ),
-                                  onDelete: () {
-                                    context.read<DashboardBloc>().add(
-                                      DashboardDeleteTaskEvent(
-                                        taskId: task.id,
-                                        userId: widget.userId,
-                                      ),
-                                    );
-                                  },
-                                  onDeleteSubtask: (subtaskId, taskId) {
-                                    context.read<DashboardBloc>().add(
-                                      DashboardDeleteSubTaskEvent(
-                                        taskId: taskId,
-                                        subtaskId: subtaskId,
-                                        userId: widget.userId,
-                                      ),
-                                    );
-                                  },
-                                );
-                              },
-                              childCount: filterTasks.length,
-                            ),
-                          ),
-                        );
-                  } else if (state is DashboardLoadingState) {
-                    return SliverToBoxAdapter(
-                      child: Center(child: AnimatedLoader()),
-                    );
-                  } else if (state is DashboardDataErrorState) {
-                    return SliverToBoxAdapter(
-                      child: Center(
-                        child: Text('Error loading tasks: ${state.error}'),
-                      ),
-                    );
-                  }
-                  return SliverToBoxAdapter(child: SizedBox.shrink());
-                },
+              SliverPadding(
+                padding: const EdgeInsets.symmetric(horizontal: 7),
+                sliver: BlocBuilder<DashboardBloc, DashboardState>(
+                  buildWhen:
+                      (previous, current) => current is! DashboardListenState,
+                  builder: (context, state) {
+                    if (state is DashboardDataLoadedState) {
+                      final tasks = state.alltasks;
+                      final sortedTasks = getSortedTasks(tasks);
+                      final filterTasks = getfilteredTasks(sortedTasks);
+                      WidgetsBinding.instance.addPostFrameCallback((_) {
+                        if (_highlightedTaskId != null && !_hasHighlighted) {
+                          _hasHighlighted = true;
+                          _highlightAndScrollToTask(_highlightedTaskId!);
+                        }
+                      });
+                      return filterTasks.isEmpty
+                          ? SliverToBoxAdapter(child: EmptyTasks())
+                          : ListViewObserver(
+                            controller: observerController,
+                            child:
+                                grid
+                                    ? SliverGrid.builder(
+                                      itemCount: filterTasks.length,
+                                      gridDelegate:
+                                          SliverGridDelegateWithFixedCrossAxisCount(
+                                            crossAxisCount: 2,
+                                            crossAxisSpacing: 15,
+                                            mainAxisSpacing: 15,
+                                            childAspectRatio: 0.83,
+                                          ),
+                                      itemBuilder: (context, index) {
+                                        final task = filterTasks[index];
+                                        return TaskCard(
+                                          grid: grid,
+                                          key: ValueKey('task_${task.id}'),
+                                          task: task,
+                                          onToggleSubtask: (
+                                            subtaskId,
+                                            isCompleted,
+                                          ) {
+                                            context.read<DashboardBloc>().add(
+                                              DashboardUpdateSubTaskStatusEvent(
+                                                taskId: task.id,
+                                                subtaskId: subtaskId,
+                                                userId: widget.userId,
+                                                isCompleted: isCompleted,
+                                              ),
+                                            );
+                                          },
+                                          isHighlighted:
+                                              task.id == _highlightedTaskId,
+                                          onCompleteTask: (value) {
+                                            context.read<DashboardBloc>().add(
+                                              DashboardUpdateTaskStatusEvent(
+                                                taskId: task.id,
+                                                userId: widget.userId,
+                                                isCompleted: value,
+                                              ),
+                                            );
+                                          },
+                                          onEdit:
+                                              () => _showAddTaskDialog(
+                                                task: task,
+                                                isEdit: true,
+                                              ),
+                                          onDelete: () {
+                                            context.read<DashboardBloc>().add(
+                                              DashboardDeleteTaskEvent(
+                                                taskId: task.id,
+                                                userId: widget.userId,
+                                              ),
+                                            );
+                                          },
+                                          onDeleteSubtask: (subtaskId, taskId) {
+                                            context.read<DashboardBloc>().add(
+                                              DashboardDeleteSubTaskEvent(
+                                                taskId: taskId,
+                                                subtaskId: subtaskId,
+                                                userId: widget.userId,
+                                              ),
+                                            );
+                                          },
+                                        );
+                                      },
+                                    )
+                                    : SliverList.builder(
+                                      itemCount: filterTasks.length,
+                                      itemBuilder: (context, index) {
+                                        final task = filterTasks[index];
+                                        return TaskCard(
+                                          grid: grid,
+                                          key: ValueKey('task_${task.id}'),
+                                          task: task,
+                                          onToggleSubtask: (
+                                            subtaskId,
+                                            isCompleted,
+                                          ) {
+                                            context.read<DashboardBloc>().add(
+                                              DashboardUpdateSubTaskStatusEvent(
+                                                taskId: task.id,
+                                                subtaskId: subtaskId,
+                                                userId: widget.userId,
+                                                isCompleted: isCompleted,
+                                              ),
+                                            );
+                                          },
+                                          isHighlighted:
+                                              task.id == _highlightedTaskId,
+                                          onCompleteTask: (value) {
+                                            context.read<DashboardBloc>().add(
+                                              DashboardUpdateTaskStatusEvent(
+                                                taskId: task.id,
+                                                userId: widget.userId,
+                                                isCompleted: value,
+                                              ),
+                                            );
+                                          },
+                                          onEdit:
+                                              () => _showAddTaskDialog(
+                                                task: task,
+                                                isEdit: true,
+                                              ),
+                                          onDelete: () {
+                                            context.read<DashboardBloc>().add(
+                                              DashboardDeleteTaskEvent(
+                                                taskId: task.id,
+                                                userId: widget.userId,
+                                              ),
+                                            );
+                                          },
+                                          onDeleteSubtask: (subtaskId, taskId) {
+                                            context.read<DashboardBloc>().add(
+                                              DashboardDeleteSubTaskEvent(
+                                                taskId: taskId,
+                                                subtaskId: subtaskId,
+                                                userId: widget.userId,
+                                              ),
+                                            );
+                                          },
+                                        );
+                                      },
+                                    ),
+                          );
+                    } else if (state is DashboardLoadingState) {
+                      return SliverToBoxAdapter(
+                        child: Center(child: AnimatedLoader()),
+                      );
+                    } else if (state is DashboardDataErrorState) {
+                      return SliverToBoxAdapter(
+                        child: Center(
+                          child: Text('Error loading tasks: ${state.error}'),
+                        ),
+                      );
+                    }
+                    return SliverToBoxAdapter(child: SizedBox.shrink());
+                  },
+                ),
               ),
             ],
           ),

@@ -44,6 +44,7 @@ class _AddTaskDialogState extends State<AddTaskDialog> {
   final List<TextEditingController> _subtaskControllers = [];
   late List<String> selectedTags;
   final uuid = Uuid();
+  final today = DateTime.now();
 
   @override
   void initState() {
@@ -335,30 +336,36 @@ class _AddTaskDialogState extends State<AddTaskDialog> {
                     const SizedBox(height: 16),
 
                     // Status
-                    CustomDropdown(
-                      theme: theme,
-                      value: _selectedStatus,
-                      onChange:
-                          (value) => setState(() {
-                            _selectedStatus = value;
-                          }),
-                      items:
-                          TaskStatus.values
-                              .where((status) => status != TaskStatus.overdue)
-                              .map((status) {
-                                return DropdownMenuItem(
-                                  value: status,
-                                  child: Text(
-                                    getStatusText(status),
-                                    style: theme.textTheme.bodyMedium?.copyWith(
-                                      fontWeight: FontWeight.w600,
+                    if (widget.isEdit &&
+                        _selectedDate != null &&
+                        _selectedTime != null &&
+                        _selectedDate!.isBefore(DateTime.now()) &&
+                        _selectedTime!.isBefore(TimeOfDay.now()))
+                      CustomDropdown(
+                        theme: theme,
+                        value: _selectedStatus,
+                        onChange:
+                            (value) => setState(() {
+                              _selectedStatus = value;
+                            }),
+                        items:
+                            TaskStatus.values
+                                .where((status) => status != TaskStatus.overdue)
+                                .map((status) {
+                                  return DropdownMenuItem(
+                                    value: status,
+                                    child: Text(
+                                      getStatusText(status),
+                                      style: theme.textTheme.bodyMedium
+                                          ?.copyWith(
+                                            fontWeight: FontWeight.w600,
+                                          ),
                                     ),
-                                  ),
-                                );
-                              })
-                              .toList(),
-                      label: 'Status *',
-                    ),
+                                  );
+                                })
+                                .toList(),
+                        label: 'Status *',
+                      ),
                     const SizedBox(height: 16),
 
                     // Subtasks Field

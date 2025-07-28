@@ -11,13 +11,16 @@ class DbFilters extends StatefulWidget {
   final List<Task> allTasks;
   final Function(FilterState) onFiltersChanged;
   final FilterState? currentFilters;
-
+  final bool? isGrid;
+  final VoidCallback? onGridToggled;
   const DbFilters({
     super.key,
     required this.theme,
     required this.allTasks,
     required this.onFiltersChanged,
     this.currentFilters,
+    this.isGrid = false,
+    this.onGridToggled,
   });
 
   @override
@@ -470,6 +473,37 @@ class _DbFiltersState extends State<DbFilters> with TickerProviderStateMixin {
                       ),
             ),
           ),
+          if (widget.onGridToggled != null && widget.isGrid != null)
+            AnimatedSwitcher(
+              duration: const Duration(milliseconds: 300),
+              transitionBuilder: (Widget child, Animation<double> animation) {
+                return FadeTransition(
+                  // Changed from ScaleTransition to FadeTransition
+                  opacity: animation,
+                  child: child,
+                );
+              },
+              child:
+                  widget.isGrid!
+                      ? IconButton(
+                        key: const ValueKey('list-icon'),
+                        onPressed: widget.onGridToggled?.call,
+                        icon: SvgPicture.asset(
+                          'assets/icons/common/solid/ic-solar-list.svg',
+                          // ignore: deprecated_member_use
+                          color: widget.theme.disabledColor,
+                        ),
+                      )
+                      : IconButton(
+                        key: const ValueKey('grid-icon'),
+                        onPressed: widget.onGridToggled?.call,
+                        icon: SvgPicture.asset(
+                          'assets/icons/common/solid/ic-solar-widget.svg',
+                          // ignore: deprecated_member_use
+                          color: widget.theme.disabledColor,
+                        ),
+                      ),
+            ),
         ],
       ),
     );

@@ -451,8 +451,9 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
           event.taskId,
           getTaskStatusString(getTaskStatus(task, event.isCompleted)),
         );
-
-        emit(DashboardTaskCompletedState());
+        if (event.isCompleted) {
+          emit(DashboardTaskCompletedState());
+        }
 
         emit(
           DashboardDataSucssfulState(
