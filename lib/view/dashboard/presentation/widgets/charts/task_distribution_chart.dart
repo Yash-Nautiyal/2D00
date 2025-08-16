@@ -248,25 +248,71 @@ class _TaskDistributionChartState extends State<TaskDistributionChart>
     );
   }
 
-  bool _hasIncompleteTasksInWeek(DateTime weekStart) {
-    final weekEnd = weekStart.add(const Duration(days: 6));
+  // New method to check if there are any incomplete tasks in ANY previous weeks
+  bool _hasAnyIncompleteTasksInPreviousWeeks() {
+    final currentWeekStart = _getWeekStart(DateTime.now());
     return widget.tasks.any(
       (task) =>
-          task.dueDate.isAfter(weekStart.subtract(const Duration(days: 1))) &&
-          task.dueDate.isBefore(weekEnd.add(const Duration(days: 1))) &&
+          task.dueDate.isBefore(currentWeekStart) &&
           task.status != TaskStatus.completed,
     );
   }
 
+  // New method to check if there are any incomplete tasks in ANY future weeks
+  bool _hasAnyIncompleteTasksInFutureWeeks() {
+    final currentWeekStart = _getWeekStart(DateTime.now());
+    final currentWeekEnd = currentWeekStart.add(const Duration(days: 6));
+    return widget.tasks.any(
+      (task) =>
+          task.dueDate.isAfter(currentWeekEnd) &&
+          task.status != TaskStatus.completed,
+    );
+  }
+
+  // Enhanced method to check for incomplete tasks in the direction of navigation
+  bool _hasIncompleteTasksInDirection(bool isPrevious) {
+    if (_weekOffset == 0) {
+      return isPrevious
+          ? _hasAnyIncompleteTasksInPreviousWeeks()
+          : _hasAnyIncompleteTasksInFutureWeeks();
+    } else if (_weekOffset < 0) {
+      if (isPrevious) {
+        final viewingWeekStart = _currentWeekStart;
+        return widget.tasks.any(
+          (task) =>
+              task.dueDate.isBefore(viewingWeekStart) &&
+              task.status != TaskStatus.completed,
+        );
+      } else {
+        final viewingWeekEnd = _currentWeekStart.add(const Duration(days: 6));
+        return widget.tasks.any(
+          (task) =>
+              task.dueDate.isAfter(viewingWeekEnd) &&
+              task.status != TaskStatus.completed,
+        );
+      }
+    } else {
+      if (isPrevious) {
+        final viewingWeekStart = _currentWeekStart;
+        return widget.tasks.any(
+          (task) =>
+              task.dueDate.isBefore(viewingWeekStart) &&
+              task.status != TaskStatus.completed,
+        );
+      } else {
+        final viewingWeekEnd = _currentWeekStart.add(const Duration(days: 6));
+        return widget.tasks.any(
+          (task) =>
+              task.dueDate.isAfter(viewingWeekEnd) &&
+              task.status != TaskStatus.completed,
+        );
+      }
+    }
+  }
+
   Widget _buildWeekNavigation(ThemeData theme) {
-    final previousWeekStart = _currentWeekStart.subtract(
-      const Duration(days: 7),
-    );
-    final nextWeekStart = _currentWeekStart.add(const Duration(days: 7));
-    final hasPreviousIncompleteTasks = _hasIncompleteTasksInWeek(
-      previousWeekStart,
-    );
-    final hasNextIncompleteTasks = _hasIncompleteTasksInWeek(nextWeekStart);
+    final hasPreviousIncompleteTasks = _hasIncompleteTasksInDirection(true);
+    final hasNextIncompleteTasks = _hasIncompleteTasksInDirection(false);
 
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,

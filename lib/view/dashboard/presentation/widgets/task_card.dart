@@ -150,8 +150,8 @@ class _TaskCardState extends State<TaskCard>
               Padding(
                 padding:
                     widget.task.status != TaskStatus.completed
-                        ? const EdgeInsets.only(right: 16.0)
-                        : const EdgeInsets.only(right: 16.0, top: 10),
+                        ? const EdgeInsets.only(right: 16.0, top: 16)
+                        : const EdgeInsets.only(right: 16.0),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.start,
                   crossAxisAlignment: CrossAxisAlignment.center,

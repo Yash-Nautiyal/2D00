@@ -59,7 +59,7 @@ class ProfileDialog extends StatelessWidget {
               CircleAvatar(
                 radius: 47,
                 child: Text(
-                  name[0],
+                  name!=""?name[0]:"P",
                   style: theme.textTheme.displaySmall?.copyWith(
                     color: theme.primaryColor,
                   ),

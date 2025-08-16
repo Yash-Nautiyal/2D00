@@ -261,7 +261,7 @@ class TaskGridCard extends StatelessWidget {
                             color: theme.dividerColor,
                             width: 19,
                           ),
-                          const Spacer(),
+                          const SizedBox(width: 5),
                           Text(
                             'Due: ${formatDateTime(task.dueDate)}',
                             style: theme.textTheme.bodySmall?.copyWith(
