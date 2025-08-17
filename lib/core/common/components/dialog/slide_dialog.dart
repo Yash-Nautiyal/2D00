@@ -65,7 +65,6 @@ class _SlideDialogState extends State<SlideDialog>
 
   @override
   Widget build(BuildContext context) {
-    print(_showDropdown);
     return Material(
       type: MaterialType.transparency,
       child: WillPopScope(
@@ -151,7 +150,6 @@ class _SlideDialogState extends State<SlideDialog>
                                         if (widget.isProfile == true)
                                           IconButton(
                                             onPressed: () {
-                                              print('object');
                                               setState(() {
                                                 _showDropdown = !_showDropdown;
                                               });

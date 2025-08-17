@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:task_app/core/common/notification/notification_scheduler.dart';
 
 part 'auth_event.dart';
 part 'auth_state.dart';
@@ -79,7 +80,10 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       final user = response.user;
       if (user != null) {
         emit(AuthSuccessState('Sign-in successful'));
+        await NotificationScheduler.notifyOnceNowForUser(user.id);
         emit(Authenticated(user));
+        await NotificationScheduler.enableForUser(user.id, hour: 8, minute: 0);
+        // TEST: one-off in 5 minutes
       } else {
         emit(AuthError('User not found.'));
         emit(Unauthenticated());
@@ -108,6 +112,11 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       final user = response.user;
       if (user != null) {
         emit(Authenticated(user));
+        await NotificationScheduler.enableForUser(
+          user.id,
+          hour: 20,
+          minute: 45,
+        );
       } else {
         emit(AuthError('Sign-up failed. Please check your details.'));
         emit(Unauthenticated());
@@ -125,6 +134,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     emit(AuthLoading());
     await Supabase.instance.client.auth.signOut();
     // The listener above will emit the logout state
+    await NotificationScheduler.disable();
     emit(Unauthenticated());
   }
 
@@ -133,9 +143,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     Emitter<AuthState> emit,
   ) {
     emit(AuthLoading());
-    try {
-      
-    } catch (e) {
+    try {} catch (e) {
       emit(AuthError('Reset password failed: ${e.toString()}'));
       emit(Unauthenticated());
     }

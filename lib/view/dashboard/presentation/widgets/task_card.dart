@@ -123,7 +123,7 @@ class _TaskCardState extends State<TaskCard>
               if (widget.task.status == TaskStatus.overdue ||
                   widget.task.status == TaskStatus.completed)
                 Padding(
-                  padding: const EdgeInsets.all(8.0).copyWith(bottom: 10),
+                  padding: const EdgeInsets.all(8.0).copyWith(bottom: 0),
                   child: Container(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 8,
@@ -148,10 +148,15 @@ class _TaskCardState extends State<TaskCard>
 
               //CheckBox
               Padding(
-                padding:
-                    widget.task.status != TaskStatus.completed
-                        ? const EdgeInsets.only(right: 16.0, top: 16)
-                        : const EdgeInsets.only(right: 16.0),
+                padding: EdgeInsets.only(
+                  right: 16.0,
+                  top:
+                      widget.task.status != TaskStatus.completed
+                          ? widget.task.status != TaskStatus.overdue
+                              ? 10
+                              : 0
+                          : 0,
+                ),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.start,
                   crossAxisAlignment: CrossAxisAlignment.center,
@@ -167,6 +172,8 @@ class _TaskCardState extends State<TaskCard>
                     Expanded(
                       child: Text(
                         widget.task.title,
+                        overflow: TextOverflow.ellipsis,
+                        maxLines: 3,
                         style: theme.textTheme.titleMedium?.copyWith(
                           fontWeight: FontWeight.w700,
                           decoration:

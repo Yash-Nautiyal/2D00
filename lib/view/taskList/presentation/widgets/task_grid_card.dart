@@ -111,7 +111,8 @@ class TaskGridCard extends StatelessWidget {
                   spacing: 5,
                   children: [
                     // Status Badge
-                    if (task.status == TaskStatus.completed)
+                    if (task.status == TaskStatus.completed ||
+                        task.status == TaskStatus.overdue)
                       Container(
                         padding: const EdgeInsets.symmetric(
                           horizontal: 8,
@@ -262,12 +263,16 @@ class TaskGridCard extends StatelessWidget {
                             width: 19,
                           ),
                           const SizedBox(width: 5),
-                          Text(
-                            'Due: ${formatDateTime(task.dueDate)}',
-                            style: theme.textTheme.bodySmall?.copyWith(
-                              color: theme.colorScheme.outline,
-                              fontWeight: FontWeight.w700,
-                              fontSize: 11,
+                          Flexible(
+                            child: Text(
+                              'Due: ${formatDateTime(task.dueDate)}',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: theme.colorScheme.outline,
+                                fontWeight: FontWeight.w700,
+                                fontSize: 11,
+                              ),
                             ),
                           ),
                           const SizedBox(width: 4),

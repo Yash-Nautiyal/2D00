@@ -3,12 +3,15 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_native_splash/flutter_native_splash.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:task_app/core/common/notification/daily_summury_job.dart';
+import 'package:task_app/core/common/notification/notification_services.dart';
 import 'package:task_app/core/theme/app_theme.dart';
 import 'package:task_app/core/theme/bloc/theme_bloc.dart';
 import 'package:task_app/view/auth/presentation/bloc/auth_bloc.dart'
     as auth_bloc;
 import 'package:task_app/view/home/presentation/pages/home_view.dart';
 import 'package:task_app/view/layout/presentation/pages/layout.dart';
+import 'package:workmanager/workmanager.dart';
 
 void main() async {
   WidgetsBinding widgetsBinding = WidgetsFlutterBinding.ensureInitialized();
@@ -22,6 +25,8 @@ void main() async {
   } catch (e) {
     throw Exception('Error');
   }
+  await NotificationService.I.init();
+  Workmanager().initialize(callbackDispatcher, isInDebugMode: false);
   FlutterNativeSplash.remove();
   runApp(
     MultiBlocProvider(
@@ -61,7 +66,6 @@ class _MyAppState extends State<MyApp> {
                   if (authState is auth_bloc.Authenticated) {
                     return Layout();
                   } else if (authState is auth_bloc.Unauthenticated) {
-                    print("Logout");
                     return HomeView();
                   } else {
                     return Scaffold(

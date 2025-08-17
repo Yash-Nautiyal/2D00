@@ -31,11 +31,9 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
     Emitter<DashboardState> emit,
   ) async {
     emit(DashboardLoadingState());
-    print("Loading");
     try {
       final alltasks = await taskRepository.fetchAllTasks(event.userId);
       final filteredTasks = taskRepository.filterTask(alltasks, FilterState());
-
       emit(
         DashboardDataLoadedState(
           alltasks: alltasks,

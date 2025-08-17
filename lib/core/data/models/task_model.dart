@@ -118,12 +118,18 @@ class Task {
         (e) => e.toString().split('.').last == json['priority'],
         orElse: () => TaskPriority.medium,
       ),
-      status: TaskStatus.values.firstWhere(
-        (e) =>
-            e.toString().split('.').last.toLowerCase() ==
-            json['status'].toString().replaceFirst("-", '').toLowerCase(),
-        orElse: () => TaskStatus.todo,
-      ),
+      status:
+          json['status'].toString().toLowerCase() == 'pending'
+              ? TaskStatus.overdue
+              : TaskStatus.values.firstWhere(
+                (e) =>
+                    e.toString().split('.').last.toLowerCase() ==
+                    json['status']
+                        .toString()
+                        .replaceFirst("-", '')
+                        .toLowerCase(),
+                orElse: () => TaskStatus.todo,
+              ),
       subtasks:
           (json['subtasks'] != null ? json['subtasks'] as List<dynamic> : [])
               .map((st) => SubTask.fromJson(st as Map<String, dynamic>))

@@ -127,9 +127,6 @@ class _AddTaskDialogState extends State<AddTaskDialog> {
 
   void _createTask() {
     _storeSubtasks();
-    for (var subtask in _subtasks) {
-      print(subtask.toJson());
-    }
     // Now _subtasks contains all entered subtasks
     if (_titleController.text.trim().isEmpty ||
         _selectedDate == null ||
@@ -325,7 +322,10 @@ class _AddTaskDialogState extends State<AddTaskDialog> {
                                   Text(
                                     getPriorityText(priority),
                                     style: widget.theme.textTheme.bodyMedium
-                                        ?.copyWith(fontWeight: FontWeight.w600),
+                                        ?.copyWith(
+                                          fontWeight: FontWeight.w600,
+                                          color: theme.disabledColor,
+                                        ),
                                   ),
                                 ],
                               ),

@@ -141,7 +141,7 @@ class _TaskListState extends State<TaskList> {
     if (_currentFilters.selectedTags.isNotEmpty) {
       filtered =
           filtered.where((task) {
-            return _currentFilters.selectedTags.every(
+            return _currentFilters.selectedTags.any(
               (tag) => task.tags.contains(tag),
             );
           }).toList();
@@ -208,35 +208,50 @@ class _TaskListState extends State<TaskList> {
             controller: _scrollController,
             slivers: [
               SliverToBoxAdapter(
-                child: Padding(
-                  padding: const EdgeInsets.all(
-                    20,
-                  ).copyWith(top: MediaQuery.of(context).padding.top + 20),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text('All Tasks', style: theme.textTheme.displaySmall),
-                      DbFilters(
-                        theme: theme,
-                        allTasks: tasks,
-                        onFiltersChanged: _onFiltersChanged,
-                        isGrid: grid,
-                        onGridToggled: () {
-                          setState(() {
-                            grid = !grid;
-                          });
-                        },
-                      ),
-                      DbAddButton(
-                        theme: theme,
-                        onPressed: () => _showAddTaskDialog(),
-                      ),
-                    ],
-                  ),
+                child: BlocBuilder<DashboardBloc, DashboardState>(
+                  buildWhen:
+                      (previous, current) => current is! DashboardListenState,
+                  builder: (context, state) {
+                    if (state is DashboardDataLoadedState) {
+                      final tasks = state.alltasks;
+                      return Padding(
+                        padding: const EdgeInsets.all(20).copyWith(
+                          top: MediaQuery.of(context).padding.top + 20,
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'All Tasks',
+                              style: theme.textTheme.displaySmall,
+                            ),
+                            DbFilters(
+                              theme: theme,
+                              allTasks: tasks,
+                              onFiltersChanged: _onFiltersChanged,
+                              isGrid: grid,
+                              onGridToggled: () {
+                                setState(() {
+                                  grid = !grid;
+                                });
+                              },
+                            ),
+                            DbAddButton(
+                              theme: theme,
+                              onPressed: () => _showAddTaskDialog(),
+                            ),
+                          ],
+                        ),
+                      );
+                    }
+                    return SliverToBoxAdapter(child: SizedBox.shrink());
+                  },
                 ),
               ),
               SliverPadding(
-                padding: const EdgeInsets.symmetric(horizontal: 7),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 7,
+                ).copyWith(bottom: 20),
                 sliver: BlocBuilder<DashboardBloc, DashboardState>(
                   buildWhen:
                       (previous, current) => current is! DashboardListenState,

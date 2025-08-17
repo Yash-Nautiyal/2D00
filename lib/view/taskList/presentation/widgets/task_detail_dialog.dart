@@ -1,3 +1,5 @@
+import 'dart:ui';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:task_app/core/actions/date_time_actions.dart'
@@ -28,12 +30,21 @@ class TaskDetailDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isCompleted = task.status == TaskStatus.completed;
+    final screenWidth = MediaQuery.of(context).size.width;
+    final screenHeight = MediaQuery.of(context).size.height;
 
     return Dialog(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
       elevation: 16,
       child: Container(
-        constraints: const BoxConstraints(maxWidth: 500, maxHeight: 600),
+        decoration: BoxDecoration(
+          color: theme.scaffoldBackgroundColor.withAlpha(200),
+          borderRadius: BorderRadius.circular(24),
+        ),
+        constraints: BoxConstraints(
+          maxWidth: screenWidth * .85,
+          maxHeight: screenHeight * .8,
+        ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -75,159 +86,177 @@ class TaskDetailDialog extends StatelessWidget {
   }
 
   Widget _buildHeader(BuildContext context, bool isCompleted) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color:
-            isCompleted
-                // ignore: deprecated_member_use
-                ? AppPallete.successMain.withOpacity(0.08)
-                : theme.colorScheme.surfaceContainer,
-        borderRadius: const BorderRadius.only(
-          topLeft: Radius.circular(24),
-          topRight: Radius.circular(24),
-        ),
+    return ClipRRect(
+      borderRadius: const BorderRadius.only(
+        topLeft: Radius.circular(24),
+        topRight: Radius.circular(24),
       ),
-      child: Row(
-        children: [
-          // Status and Priority Info
-          Expanded(
-            child: Wrap(
-              runSpacing: 10,
-              spacing: 10,
-              children: [
-                // Status Badge
-                if (!isCompleted)
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 6,
-                    ),
-                    decoration: BoxDecoration(
-                      // ignore: deprecated_member_use
-                      color: getStatusColor(task.status).withOpacity(0.1),
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(
-                        // ignore: deprecated_member_use
-                        color: getStatusColor(task.status).withOpacity(0.3),
-                        width: 1,
-                      ),
-                    ),
-                    child: Text(
-                      task.status.name[0].toUpperCase() +
-                          task.status.name.substring(1),
-                      style: theme.textTheme.labelSmall?.copyWith(
-                        color: getStatusColor(task.status),
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  )
-                else
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 6,
-                    ),
-                    decoration: BoxDecoration(
-                      // ignore: deprecated_member_use
-                      color: AppPallete.successMain.withOpacity(0.1),
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(
-                        // ignore: deprecated_member_use
-                        color: AppPallete.successMain.withOpacity(0.3),
-                        width: 1,
-                      ),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          Icons.check_circle,
-                          size: 16,
-                          color: AppPallete.successMain,
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 5, sigmaY: 5),
+        child: Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color:
+                isCompleted
+                    // ignore: deprecated_member_use
+                    ? AppPallete.successDark.withOpacity(0.1)
+                    : theme.colorScheme.surfaceContainer.withOpacity(0.5),
+            borderRadius: const BorderRadius.only(
+              topLeft: Radius.circular(24),
+              topRight: Radius.circular(24),
+            ),
+          ),
+          child: Row(
+            children: [
+              // Status and Priority Info
+              Expanded(
+                child: Wrap(
+                  runSpacing: 10,
+                  spacing: 10,
+                  children: [
+                    // Status Badge
+                    if (!isCompleted)
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 6,
                         ),
-                        const SizedBox(width: 4),
-                        Text(
-                          'Completed',
+                        decoration: BoxDecoration(
+                          // ignore: deprecated_member_use
+                          color: getStatusColor(task.status).withOpacity(0.1),
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(
+                            // ignore: deprecated_member_use
+                            color: getStatusColor(task.status).withOpacity(0.3),
+                            width: 1,
+                          ),
+                        ),
+                        child: Text(
+                          task.status.name[0].toUpperCase() +
+                              task.status.name.substring(1),
                           style: theme.textTheme.labelSmall?.copyWith(
-                            color: AppPallete.successMain,
+                            color: getStatusColor(task.status),
                             fontSize: 13,
                             fontWeight: FontWeight.w600,
                           ),
                         ),
-                      ],
-                    ),
-                  ),
-
-                // Priority Badge
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 6,
-                  ),
-                  decoration: BoxDecoration(
-                    color: getPriorityColor(task.priority),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Text(
-                    task.priority.name[0].toUpperCase() +
-                        task.priority.name.substring(1),
-                    style: theme.textTheme.labelSmall?.copyWith(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w700,
-                      color: AppPallete.white,
-                    ),
-                  ),
-                ),
-
-                Container(
-                  decoration: BoxDecoration(
-                    color: theme.dividerColor.withAlpha(30),
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-
-                  padding: EdgeInsets.symmetric(vertical: 4, horizontal: 7),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      SvgPicture.asset(
-                        'assets/icons/ic-calender.svg',
-                        // ignore: deprecated_member_use
-                        color: theme.disabledColor.withAlpha(200),
-                        width: 23,
+                      )
+                    else
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 6,
+                        ),
+                        decoration: BoxDecoration(
+                          // ignore: deprecated_member_use
+                          color: AppPallete.successMain.withOpacity(0.1),
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(
+                            // ignore: deprecated_member_use
+                            color: AppPallete.successMain.withOpacity(0.3),
+                            width: 1,
+                          ),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.check_circle,
+                              size: 16,
+                              color: AppPallete.successMain,
+                            ),
+                            const SizedBox(width: 4),
+                            Text(
+                              'Completed',
+                              style: theme.textTheme.labelSmall?.copyWith(
+                                color: AppPallete.successMain,
+                                fontSize: 13,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
-                      const SizedBox(width: 7),
-                      Text(
-                        'Due: ${formatDateTime(task.dueDate)}',
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: theme.colorScheme.outline,
-                          fontWeight: FontWeight.w700,
+
+                    // Priority Badge
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 6,
+                      ),
+                      decoration: BoxDecoration(
+                        color: getPriorityColor(task.priority),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Text(
+                        task.priority.name[0].toUpperCase() +
+                            task.priority.name.substring(1),
+                        style: theme.textTheme.labelSmall?.copyWith(
                           fontSize: 13,
+                          fontWeight: FontWeight.w700,
+                          color: AppPallete.white,
                         ),
                       ),
-                      const SizedBox(width: 4),
-                      Text(
-                        formatTime(task.dueTime),
-                        style: theme.textTheme.labelLarge?.copyWith(
-                          color: theme.dividerColor,
-                          fontSize: 12,
-                        ),
-                      ),
-                      const SizedBox(width: 2),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
+                    ),
 
-          // Close Button
-          IconButton(
-            onPressed: () => Navigator.of(context).pop(),
-            icon: const Icon(Icons.close),
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(10),
+                      child: BackdropFilter(
+                        filter: ImageFilter.blur(sigmaX: 5, sigmaY: 5),
+                        child: Container(
+                          decoration: BoxDecoration(
+                            color: theme.dividerColor.withOpacity(.25),
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+
+                          padding: EdgeInsets.symmetric(
+                            vertical: 4,
+                            horizontal: 7,
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              SvgPicture.asset(
+                                'assets/icons/ic-calender.svg',
+                                // ignore: deprecated_member_use
+                                color: theme.disabledColor.withAlpha(200),
+                                width: 23,
+                              ),
+                              const SizedBox(width: 7),
+                              Text(
+                                'Due: ${formatDateTime(task.dueDate)}',
+                                style: theme.textTheme.bodySmall?.copyWith(
+                                  color: theme.colorScheme.outline,
+                                  fontWeight: FontWeight.w700,
+                                  fontSize: 13,
+                                ),
+                              ),
+                              const SizedBox(width: 4),
+                              Text(
+                                formatTime(task.dueTime),
+                                style: theme.textTheme.labelLarge?.copyWith(
+                                  color: theme.dividerColor,
+                                  fontSize: 12,
+                                ),
+                              ),
+                              const SizedBox(width: 2),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+
+              // Close Button
+              IconButton(
+                onPressed: () => Navigator.of(context).pop(),
+                icon: const Icon(Icons.close),
+              ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }
@@ -255,10 +284,9 @@ class TaskDetailDialog extends StatelessWidget {
             style: theme.textTheme.headlineSmall?.copyWith(
               fontWeight: FontWeight.w600,
               decoration: isCompleted ? TextDecoration.lineThrough : null,
-              decorationColor: AppPallete.successMain,
               color:
                   isCompleted
-                      ? theme.colorScheme.onSurface.withOpacity(0.6)
+                      ? AppPallete.successMain
                       : theme.colorScheme.onSurface,
             ),
           ),
@@ -319,41 +347,34 @@ class TaskDetailDialog extends StatelessWidget {
               task.subtasks.map((subtask) {
                 return Padding(
                   padding: const EdgeInsets.only(bottom: 8.0),
-                  child: Material(
-                    elevation: 2,
-                    borderRadius: BorderRadius.circular(12),
-                    child: CheckboxListTile(
-                      tileColor: theme.colorScheme.surfaceContainer,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-
-                      dense: true,
-                      checkboxShape: CircleBorder(),
-                      contentPadding: EdgeInsets.zero,
-                      value: subtask.isCompleted,
-                      onChanged: (value) {
-                        print(value);
-                        onToggleSubtask.call(subtask.id, value!);
-                      },
-                      title: Text(
-                        subtask.title,
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          fontWeight: FontWeight.w500,
-                          decoration:
-                              subtask.isCompleted
-                                  ? TextDecoration.lineThrough
-                                  : null,
-                          color:
-                              subtask.isCompleted
-                                  ? AppPallete.successMain
-                                  : null,
-                        ),
-                      ),
-                      activeColor: AppPallete.successMain,
-                      checkColor: AppPallete.white,
-                      controlAffinity: ListTileControlAffinity.leading,
+                  child: CheckboxListTile(
+                    tileColor: theme.disabledColor.withAlpha(90),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(8),
                     ),
+
+                    dense: true,
+                    checkboxShape: CircleBorder(),
+                    contentPadding: EdgeInsets.zero,
+                    value: subtask.isCompleted,
+                    onChanged: (value) {
+                      onToggleSubtask.call(subtask.id, value!);
+                    },
+                    title: Text(
+                      subtask.title,
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        fontWeight: FontWeight.w600,
+                        decoration:
+                            subtask.isCompleted
+                                ? TextDecoration.lineThrough
+                                : null,
+                        color:
+                            subtask.isCompleted ? AppPallete.successMain : null,
+                      ),
+                    ),
+                    activeColor: AppPallete.successMain,
+                    checkColor: AppPallete.white,
+                    controlAffinity: ListTileControlAffinity.leading,
                   ),
                 );
               }).toList(),
@@ -372,7 +393,7 @@ class TaskDetailDialog extends StatelessWidget {
           bottomRight: Radius.circular(24),
         ),
         border: Border(
-          top: BorderSide(color: theme.disabledColor.withAlpha(100), width: 1),
+          top: BorderSide(color: theme.dividerColor.withAlpha(100), width: 1),
         ),
       ),
       child: Row(
@@ -384,14 +405,15 @@ class TaskDetailDialog extends StatelessWidget {
             icon: SvgPicture.asset(
               'assets/icons/common/solid/ic-solar_pen-bold.svg',
               width: 16,
-              color: theme.colorScheme.primary,
+              color: AppPallete.successMain,
             ),
             label: Text(
               'Edit',
-              style: TextStyle(color: theme.colorScheme.primary),
+              style: TextStyle(color: AppPallete.successMain),
             ),
             style: TextButton.styleFrom(
-              backgroundColor: theme.colorScheme.primary.withOpacity(0.1),
+              side: BorderSide(color: AppPallete.successMain.withAlpha(50)),
+              backgroundColor: AppPallete.successMain.withOpacity(0.1),
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(8),
@@ -413,6 +435,7 @@ class TaskDetailDialog extends StatelessWidget {
               style: TextStyle(color: theme.colorScheme.error),
             ),
             style: TextButton.styleFrom(
+              side: BorderSide(color: theme.colorScheme.error.withAlpha(50)),
               backgroundColor: theme.colorScheme.error.withOpacity(0.1),
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
               shape: RoundedRectangleBorder(

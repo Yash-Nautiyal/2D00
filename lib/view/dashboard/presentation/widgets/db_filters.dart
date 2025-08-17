@@ -203,7 +203,10 @@ class _DbFiltersState extends State<DbFilters> with TickerProviderStateMixin {
           minWidth: 150,
         ), // Added minWidth
         height: 48,
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        padding: const EdgeInsets.symmetric(
+          horizontal: 12,
+          vertical: 8,
+        ).copyWith(right: 0),
         decoration: BoxDecoration(
           border: Border.all(color: widget.theme.dividerColor),
           borderRadius: BorderRadius.circular(8),
@@ -211,10 +214,10 @@ class _DbFiltersState extends State<DbFilters> with TickerProviderStateMixin {
         child: Row(
           mainAxisSize: MainAxisSize.min, // Changed from max to min
           children: [
-            Icon(
-              Icons.date_range,
-              size: 16,
-              color: widget.theme.textTheme.bodyMedium?.color,
+            SvgPicture.asset(
+              'assets/icons/common/solid/ic-solar-calendar-mark-bold-duotone.svg',
+              color: widget.theme.disabledColor,
+              width: 20,
             ),
             const SizedBox(width: 8),
             Flexible(
@@ -224,15 +227,14 @@ class _DbFiltersState extends State<DbFilters> with TickerProviderStateMixin {
                         _currentFilters.endDate != null
                     ? '${_currentFilters.startDate!.day}/${_currentFilters.startDate!.month} - ${_currentFilters.endDate!.day}/${_currentFilters.endDate!.month}'
                     : 'Select dates',
-                style: widget.theme.textTheme.bodySmall,
+                style: widget.theme.textTheme.bodyMedium,
                 overflow: TextOverflow.ellipsis, // Added overflow handling
                 maxLines: 1, // Ensure single line
               ),
             ),
-            const SizedBox(width: 8), // Added spacing before close button
-            GestureDetector(
-              onTap: _closeAllFields,
-              child: const Icon(Icons.close, size: 14),
+            IconButton(
+              onPressed: _closeAllFields,
+              icon: const Icon(Icons.close, size: 20),
             ),
           ],
         ),
@@ -271,7 +273,9 @@ class _DbFiltersState extends State<DbFilters> with TickerProviderStateMixin {
 
                           title: Text(
                             tag,
-                            style: widget.theme.textTheme.bodyMedium,
+                            style: widget.theme.textTheme.bodyMedium?.copyWith(
+                              fontWeight: FontWeight.w600,
+                            ),
                           ),
                         );
                       },
@@ -457,11 +461,23 @@ class _DbFiltersState extends State<DbFilters> with TickerProviderStateMixin {
             child: AnimatedSwitcher(
               duration: const Duration(milliseconds: 300),
               transitionBuilder: (Widget child, Animation<double> animation) {
-                return ScaleTransition(scale: animation, child: child);
+                return FadeTransition(
+                  // Changed from ScaleTransition to FadeTransition
+                  opacity: animation,
+                  child: SizeTransition(
+                    sizeFactor: animation,
+                    axis: Axis.horizontal,
+                    child: child,
+                  ),
+                );
               },
               child:
                   _isTagExpanded
-                      ? _buildTagField()
+                      ? Container(
+                        height: 55, // <-- Increase height to fit floating label
+                        alignment: Alignment.center,
+                        child: _buildTagField(),
+                      )
                       : IconButton(
                         key: const ValueKey('tag-icon'),
                         onPressed: _toggleTag,
