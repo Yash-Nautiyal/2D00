@@ -290,6 +290,9 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
   ) async {
     final state = this.state;
     if (state is DashboardDataLoadedState) {
+      final selectedTask = state.alltasks.firstWhere(
+        (task) => task.id == event.taskId,
+      );
       // Step 1: Update subtasks in allTasks
       final updatedAllTasks =
           state.alltasks.map((task) {
@@ -379,6 +382,12 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
             "completed",
           );
           emit(DashboardTaskCompletedState());
+        } else {
+          await taskRepository.toggleTaskStatus(
+            event.userId,
+            event.taskId,
+            getTaskStatusString(getTaskStatus(selectedTask, false)),
+          );
         }
 
         // Re-emit the updated task list after success

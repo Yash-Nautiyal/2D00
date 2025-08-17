@@ -325,7 +325,11 @@ class _TaskCardState extends State<TaskCard>
                                 ),
                                 const SizedBox(width: 6),
                                 Text(
-                                  'Completed: ${widget.task.status == TaskStatus.completed ? formatDateTime(widget.task.dueDate) : 'Not completed'}',
+                                  'Completed: ${widget.task.status == TaskStatus.completed
+                                      ? widget.task.completedAt != null
+                                          ? formatDateTime(widget.task.completedAt!)
+                                          : "--"
+                                      : 'Not completed'}',
                                   style: theme.textTheme.labelLarge?.copyWith(
                                     color: AppPallete.successMain,
                                     fontSize: 12,

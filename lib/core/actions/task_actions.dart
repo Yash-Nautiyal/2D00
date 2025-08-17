@@ -145,7 +145,7 @@ Future<List<Task>> fetchUserTasks(String userId) async {
       'get_user_tasks',
       params: {'uid': userId},
     );
-
+    print(response);
     if (response == null || (response is List && response.isEmpty)) return [];
     return (response as List)
         .map((t) => Task.fromJson(t as Map<String, dynamic>))
@@ -288,10 +288,10 @@ TaskStatus getTaskStatus(Task task, bool isCompleted) {
 
   if (isCompleted) {
     return TaskStatus.completed;
-  } else if (task.subtasks.any((s) => s.isCompleted)) {
-    return TaskStatus.inProgress;
   } else if (task.dueDate.isBefore(now)) {
     return TaskStatus.overdue;
+  } else if (task.subtasks.any((s) => s.isCompleted)) {
+    return TaskStatus.inProgress;
   } else {
     return TaskStatus.inProgress;
   }
@@ -311,10 +311,7 @@ String getTaskStatusString(TaskStatus status) {
 }
 
 // Mark a task as completed or in progress
-Future<void> updateTaskStatusOnServer(
-  String taskId,
-  String status,
-) async {
+Future<void> updateTaskStatusOnServer(String taskId, String status) async {
   try {
     await Supabase.instance.client.rpc(
       'update_task_status',
@@ -325,7 +322,6 @@ Future<void> updateTaskStatusOnServer(
     throw Exception('Failed to update task status');
   }
 }
-
 
 // Mark a subtask as completed or not
 Future<void> updateSubtaskStatusOnServer(
@@ -345,7 +341,6 @@ Future<void> updateSubtaskStatusOnServer(
     throw Exception('Failed to update subtask status');
   }
 }
-
 
 Future<void> deleteSubtaskOnServer(String subtaskId) async {
   try {

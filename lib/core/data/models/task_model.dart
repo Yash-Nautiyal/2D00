@@ -55,6 +55,7 @@ class Task {
   TaskStatus status;
   final List<SubTask> subtasks;
   final List<String> tags;
+  final DateTime? completedAt;
 
   Task({
     required this.id,
@@ -62,6 +63,7 @@ class Task {
     required this.description,
     required this.dueDate,
     required this.dueTime,
+    this.completedAt,
     this.priority = TaskPriority.medium,
     this.status = TaskStatus.todo,
     this.subtasks = const [],
@@ -74,6 +76,7 @@ class Task {
     String? description,
     DateTime? dueDate,
     TimeOfDay? dueTime,
+    DateTime? completedAt,
     TaskPriority? priority,
     TaskStatus? status,
     List<SubTask>? subtasks,
@@ -85,6 +88,7 @@ class Task {
       description: description ?? this.description,
       dueDate: dueDate ?? this.dueDate,
       dueTime: dueTime ?? this.dueTime,
+      completedAt: completedAt ?? this.completedAt,
       priority: priority ?? this.priority,
       status: status ?? this.status,
       subtasks: subtasks ?? this.subtasks,
@@ -99,6 +103,7 @@ class Task {
       'description': description,
       'dueDate': dueDate.toIso8601String(),
       'dueTime': {'hour': dueTime.hour, 'minute': dueTime.minute},
+      'completedAt': completedAt?.toIso8601String(),
       'priority': getPriorityText(priority).toLowerCase(),
       'status': getTaskStatusString(status),
       'subtasks': subtasks.map((st) => st.toJson()).toList(),
@@ -114,6 +119,12 @@ class Task {
       description: json['description'] as String,
       dueDate: DateTime(dateTime.year, dateTime.month, dateTime.day),
       dueTime: TimeOfDay(hour: dateTime.hour, minute: dateTime.minute),
+      completedAt:
+          (json['completedAt'] == null ||
+                  (json['completedAt'] is String &&
+                      json['completedAt'].isEmpty))
+              ? null
+              : DateTime.parse(json['completedAt'] as String),
       priority: TaskPriority.values.firstWhere(
         (e) => e.toString().split('.').last == json['priority'],
         orElse: () => TaskPriority.medium,
