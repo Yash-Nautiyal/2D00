@@ -337,6 +337,7 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
           updatedAllTasks.map((task) {
             if (task.id == event.taskId) {
               return task.copyWith(
+                completedAt: allTasksCompleted ? DateTime.now() : null,
                 status:
                     allTasksCompleted
                         ? TaskStatus.completed
@@ -350,6 +351,8 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
           updatedFilteredTasks.map((task) {
             if (task.id == event.taskId && allTasksCompleted) {
               return task.copyWith(
+                completedAt: allTasksCompleted ? DateTime.now() : null,
+
                 status:
                     allTasksCompleted
                         ? TaskStatus.completed
@@ -418,6 +421,8 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
                     t.id == event.taskId
                         ? t.copyWith(
                           status: getTaskStatus(t, event.isCompleted),
+                          completedAt:
+                              event.isCompleted ? DateTime.now() : null,
                           subtasks:
                               event.isCompleted
                                   ? t.subtasks
@@ -436,6 +441,9 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
                     t.id == event.taskId
                         ? t.copyWith(
                           status: getTaskStatus(t, event.isCompleted),
+                          completedAt:
+                              event.isCompleted ? DateTime.now() : null,
+
                           subtasks:
                               event.isCompleted
                                   ? t.subtasks
