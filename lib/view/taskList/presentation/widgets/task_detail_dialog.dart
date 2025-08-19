@@ -1,6 +1,7 @@
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:task_app/core/actions/date_time_actions.dart'
     show formatDateTime, formatTime;
@@ -8,6 +9,7 @@ import 'package:task_app/core/actions/task_actions.dart'
     show getPriorityColor, getStatusColor;
 import 'package:task_app/core/data/models/task_model.dart';
 import 'package:task_app/core/theme/app_pallete.dart' show AppPallete;
+import 'package:task_app/view/dashboard/presentation/bloc/dashboard_bloc.dart';
 
 class TaskDetailDialog extends StatelessWidget {
   final Task task;
@@ -16,6 +18,7 @@ class TaskDetailDialog extends StatelessWidget {
   final Function onToggleSubtask;
   final VoidCallback onEdit;
   final VoidCallback onDelete;
+  final DashboardBloc dashboardBloc;
 
   const TaskDetailDialog({
     super.key,
@@ -25,62 +28,92 @@ class TaskDetailDialog extends StatelessWidget {
     required this.onCompleteTask,
     required this.onEdit,
     required this.onDelete,
+    required this.dashboardBloc,
   });
 
   @override
   Widget build(BuildContext context) {
-    final isCompleted = task.status == TaskStatus.completed;
-    final screenWidth = MediaQuery.of(context).size.width;
-    final screenHeight = MediaQuery.of(context).size.height;
-
     return Dialog(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
       elevation: 16,
-      child: Container(
-        decoration: BoxDecoration(
-          color: theme.scaffoldBackgroundColor.withAlpha(200),
-          borderRadius: BorderRadius.circular(24),
-        ),
-        constraints: BoxConstraints(
-          maxWidth: screenWidth * .85,
-          maxHeight: screenHeight * .8,
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            // Header
-            _buildHeader(context, isCompleted),
+      child: BlocBuilder<DashboardBloc, DashboardState>(
+        bloc: dashboardBloc,
+        buildWhen: (prev, curr) => curr is! DashboardListenState,
+        builder: (context, state) {
+          // 1) Find freshest copy of this task from bloc
+          Task latest = task;
+          if (state is DashboardDataLoadedState) {
+            final idx = state.alltasks.indexWhere((t) => t.id == task.id);
+            if (idx == -1) {
+              // Task vanished (deleted) while dialog is open → close it
+              WidgetsBinding.instance.addPostFrameCallback((_) {
+                if (Navigator.of(context).canPop()) Navigator.of(context).pop();
+              });
+              return const SizedBox.shrink();
+            }
+            latest = state.alltasks[idx];
+          }
 
-            // Content
-            Flexible(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 14,
-                  vertical: 14,
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    // Title Section
-                    _buildTitleSection(isCompleted),
-                    if (task.description.isNotEmpty) ...[
-                      const SizedBox(height: 5),
-                      _buildDescriptionSection(),
-                    ],
+          final isCompleted = latest.status == TaskStatus.completed;
 
-                    if (task.subtasks.isNotEmpty) ...[
-                      const SizedBox(height: 10),
-                      _buildSubtasksSection(),
-                    ],
-                  ],
-                ),
-              ),
+          // 2) Your existing UI, but rendered from `latest` instead of `task`
+          return Container(
+            decoration: BoxDecoration(
+              color: theme.scaffoldBackgroundColor.withAlpha(200),
+              borderRadius: BorderRadius.circular(24),
             ),
+            constraints: BoxConstraints(
+              maxWidth: MediaQuery.of(context).size.width * .85,
+              maxHeight: MediaQuery.of(context).size.height * .8,
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                _buildHeader(context, isCompleted),
 
-            // Action Buttons
-            _buildActionButtons(context),
-          ],
-        ),
+                Flexible(
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 14,
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        // NOTE: inside these builders, use `latest` instead of `task`
+                        _buildTitleSection(isCompleted),
+                        if (latest.description.isNotEmpty) ...[
+                          const SizedBox(height: 5),
+                          // use latest
+                          Divider(color: theme.dividerColor.withAlpha(100)),
+                          Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 10.0,
+                              vertical: 5,
+                            ),
+                            child: Text(
+                              latest.description,
+                              style: theme.textTheme.bodyMedium,
+                            ),
+                          ),
+                          Divider(color: theme.dividerColor.withAlpha(100)),
+                        ],
+                        if (latest.subtasks.isNotEmpty) ...[
+                          const SizedBox(height: 10),
+                          _buildSubtasksSectionWith(
+                            latest,
+                          ), // <- new helper below
+                        ],
+                      ],
+                    ),
+                  ),
+                ),
+
+                _buildActionButtons(context),
+              ],
+            ),
+          );
+        },
       ),
     );
   }
@@ -308,9 +341,9 @@ class TaskDetailDialog extends StatelessWidget {
     );
   }
 
-  Widget _buildSubtasksSection() {
-    final completedSubtasks = task.subtasks.where((s) => s.isCompleted).length;
-    final totalSubtasks = task.subtasks.length;
+  Widget _buildSubtasksSectionWith(Task latest) {
+    final completed = latest.subtasks.where((s) => s.isCompleted).length;
+    final total = latest.subtasks.length;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -332,7 +365,7 @@ class TaskDetailDialog extends StatelessWidget {
                 borderRadius: BorderRadius.circular(8),
               ),
               child: Text(
-                '$completedSubtasks / $totalSubtasks',
+                '$completed / $total',
                 style: theme.textTheme.labelSmall?.copyWith(
                   color: AppPallete.infoMain,
                   fontWeight: FontWeight.w600,
@@ -344,7 +377,7 @@ class TaskDetailDialog extends StatelessWidget {
         const SizedBox(height: 12),
         Column(
           children:
-              task.subtasks.map((subtask) {
+              latest.subtasks.map((sub) {
                 return Padding(
                   padding: const EdgeInsets.only(bottom: 8.0),
                   child: CheckboxListTile(
@@ -352,24 +385,21 @@ class TaskDetailDialog extends StatelessWidget {
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(8),
                     ),
-
                     dense: true,
-                    checkboxShape: CircleBorder(),
+                    checkboxShape: const CircleBorder(),
                     contentPadding: EdgeInsets.zero,
-                    value: subtask.isCompleted,
+                    value: sub.isCompleted,
                     onChanged: (value) {
-                      onToggleSubtask.call(subtask.id, value!);
+                      // delegate to parent callback (your bloc dispatch happens there)
+                      onToggleSubtask.call(sub.id, value!);
                     },
                     title: Text(
-                      subtask.title,
+                      sub.title,
                       style: theme.textTheme.bodyMedium?.copyWith(
                         fontWeight: FontWeight.w600,
                         decoration:
-                            subtask.isCompleted
-                                ? TextDecoration.lineThrough
-                                : null,
-                        color:
-                            subtask.isCompleted ? AppPallete.successMain : null,
+                            sub.isCompleted ? TextDecoration.lineThrough : null,
+                        color: sub.isCompleted ? AppPallete.successMain : null,
                       ),
                     ),
                     activeColor: AppPallete.successMain,

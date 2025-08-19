@@ -107,10 +107,14 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
         data: {
           if (event.firstname != null) 'first_name': event.firstname,
           if (event.lastname != null) 'last_name': event.lastname,
+          if (event.firstname != null && event.lastname != null)
+            'display_name': '${event.firstname} ${event.lastname}',
         },
       );
       final user = response.user;
       if (user != null) {
+        emit(AuthSuccessState('Sign-Up successful'));
+
         emit(Authenticated(user));
         await NotificationScheduler.enableForUser(
           user.id,

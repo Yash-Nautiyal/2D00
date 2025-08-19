@@ -385,13 +385,14 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
             "completed",
           );
           emit(DashboardTaskCompletedState());
-        } else {
-          await taskRepository.toggleTaskStatus(
-            event.userId,
-            event.taskId,
-            getTaskStatusString(getTaskStatus(selectedTask, false)),
-          );
         }
+        // else {
+        //   await taskRepository.toggleTaskStatus(
+        //     event.userId,
+        //     event.taskId,
+        //     getTaskStatusString(getTaskStatus(selectedTask, false)),
+        //   );
+        // }
 
         // Re-emit the updated task list after success
         emit(

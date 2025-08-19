@@ -1,5 +1,6 @@
 import 'package:confetti/confetti.dart';
 import 'package:flutter/material.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:task_app/core/actions/task_actions.dart'
     show getPriorityTask, getSortedTasks, showAddTaskDialogWrapper;
 import 'package:task_app/core/common/components/custom_loader.dart'
@@ -20,9 +21,11 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 class DashboardView extends StatefulWidget {
   final Function(int, String?) onPageChanged;
   final String userId;
+  final User? user;
   const DashboardView({
     super.key,
     required this.onPageChanged,
+    required this.user,
     required this.userId,
   });
 
@@ -123,7 +126,6 @@ class _DashboardViewState extends State<DashboardView>
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-
     return BlocListener<DashboardBloc, DashboardState>(
       listenWhen: (previous, current) => current is DashboardListenState,
       listener: (context, state) {
@@ -169,7 +171,14 @@ class _DashboardViewState extends State<DashboardView>
                           child: Column(
                             children: [
                               const SizedBox(height: 10),
-                              DbHeader(theme: theme, controller: _controller),
+                              DbHeader(
+                                theme: theme,
+                                controller: _controller,
+                                userFirstName:
+                                    widget.user != null
+                                        ? '${widget.user?.userMetadata?['display_name'].toString().split(' ')[0].toString()}'
+                                        : '',
+                              ),
                               const SizedBox(height: 20),
                               DbFilters(
                                 theme: theme,

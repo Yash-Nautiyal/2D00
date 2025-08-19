@@ -199,13 +199,6 @@ class _SignupPageState extends State<SignupPage> {
                                   lastname: lastnameController.text.trim(),
                                 ),
                               );
-                              // Navigator.pushReplacement(
-                              //   context,
-                              //   MaterialPageRoute(
-                              //     builder:
-                              //         (context) => ConfirmPage(theme: theme),
-                              //   ),
-                              // );
                             },
                             backgroundColor:
                                 isLoading

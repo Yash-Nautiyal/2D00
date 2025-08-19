@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart' show BlocProvider, ReadContext;
+import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:task_app/core/common/components/home_appbar.dart';
 import 'package:task_app/core/data/repositories/task_repository_impl.dart';
 import 'package:task_app/view/auth/presentation/bloc/auth_bloc.dart';
@@ -20,6 +21,7 @@ class _LayoutState extends State<Layout> {
   late final List<Widget> _pages;
   String? _highlightedTaskId;
   late String userId = '';
+  late User? user = null;
   late DashboardBloc _dashboardBloc;
   void _onPageChanged(int index, String? taskId) {
     setState(() {
@@ -37,17 +39,19 @@ class _LayoutState extends State<Layout> {
     super.initState();
     _dashboardBloc = DashboardBloc(taskRepository: _taskRepository);
     _pages = [
-      DashboardView(onPageChanged: _onPageChanged, userId: userId),
+      DashboardView(onPageChanged: _onPageChanged, userId: userId, user: user),
       TaskList(highlightTaskId: null, userId: userId),
     ];
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final auth = context.read<AuthBloc>().state;
       if (auth is Authenticated) {
+        user = auth.user;
         userId = auth.user.id;
         setState(() {
           _pages[0] = DashboardView(
             onPageChanged: _onPageChanged,
             userId: userId,
+            user: user,
           );
           _pages[1] = TaskList(highlightTaskId: null, userId: userId);
         });
@@ -80,6 +84,12 @@ class _LayoutState extends State<Layout> {
     // Always update TaskList when page changes or highlight changes
     if (_currentIndex == 1) {
       _pages[1] = TaskList(highlightTaskId: _highlightedTaskId, userId: userId);
+    } else if (_currentIndex == 0) {
+      _pages[0] = DashboardView(
+        onPageChanged: _onPageChanged,
+        userId: userId,
+        user: user,
+      );
     }
     return BlocProvider.value(
       value: _dashboardBloc,

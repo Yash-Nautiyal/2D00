@@ -145,7 +145,6 @@ Future<List<Task>> fetchUserTasks(String userId) async {
       'get_user_tasks',
       params: {'uid': userId},
     );
-    print(response);
     if (response == null || (response is List && response.isEmpty)) return [];
     return (response as List)
         .map((t) => Task.fromJson(t as Map<String, dynamic>))
@@ -329,10 +328,11 @@ Future<void> updateSubtaskStatusOnServer(
   bool isCompleted,
 ) async {
   try {
-    await Supabase.instance.client.rpc(
-      'update_subtask_status',
-      params: {'sid': subtaskId, 'completed': isCompleted},
+    final up = await Supabase.instance.client.rpc(
+      'set_subtask_status',
+      params: {'p_sid': subtaskId.trim(), 'p_completed': isCompleted},
     );
+    print('rows affected: ${up}');
     print(
       " Subtask status updated: $isCompleted for subtask with ID $subtaskId",
     );

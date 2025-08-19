@@ -5,7 +5,8 @@ import 'package:task_app/core/theme/app_pallete.dart';
 class DbHeader extends StatelessWidget {
   final ThemeData theme;
   final Animation<double> controller;
-  const DbHeader({super.key, required this.theme, required this.controller});
+  final String userFirstName;
+  const DbHeader({super.key, required this.theme, required this.controller, required this.userFirstName});
 
   @override
   Widget build(BuildContext context) {
@@ -21,7 +22,7 @@ class DbHeader extends StatelessWidget {
           children: [
             Text('Namaste', style: theme.textTheme.displayMedium),
             AnimatedGradientText(
-              text: 'Yash',
+              text: userFirstName,
               colors: const [
                 AppPallete.secondaryLight,
                 AppPallete.infoMain,

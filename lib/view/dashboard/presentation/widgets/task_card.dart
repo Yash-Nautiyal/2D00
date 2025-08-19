@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:task_app/core/actions/date_time_actions.dart'
     show formatDateTime, formatTime;
@@ -6,6 +7,7 @@ import 'package:task_app/core/actions/task_actions.dart'
     show getPriorityColor, getStatusColor;
 import 'package:task_app/core/data/models/task_model.dart';
 import 'package:task_app/core/theme/app_pallete.dart';
+import 'package:task_app/view/dashboard/presentation/bloc/dashboard_bloc.dart';
 import 'package:task_app/view/dashboard/presentation/widgets/dialogs/delete_dialog.dart';
 import 'package:task_app/view/taskList/presentation/widgets/task_grid_card.dart';
 
@@ -409,6 +411,7 @@ class _TaskCardState extends State<TaskCard>
     final theme = Theme.of(context);
     return widget.grid
         ? TaskGridCard(
+          dashboardBloc: context.read<DashboardBloc>(),
           theme: theme,
           task: widget.task,
           highlightController: _highlightController,

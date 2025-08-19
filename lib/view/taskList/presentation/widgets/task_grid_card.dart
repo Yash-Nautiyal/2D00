@@ -6,6 +6,7 @@ import 'package:task_app/core/actions/task_actions.dart'
     show getPriorityColor, getStatusColor;
 import 'package:task_app/core/data/models/task_model.dart';
 import 'package:task_app/core/theme/app_pallete.dart' show AppPallete;
+import 'package:task_app/view/dashboard/presentation/bloc/dashboard_bloc.dart';
 import 'package:task_app/view/taskList/presentation/widgets/task_detail_dialog.dart'
     show TaskDetailDialog;
 
@@ -19,6 +20,7 @@ class TaskGridCard extends StatelessWidget {
   final Function onCompleteTask;
   final VoidCallback onDelete;
   final VoidCallback onEdit;
+  final DashboardBloc dashboardBloc;
 
   const TaskGridCard({
     super.key,
@@ -31,16 +33,18 @@ class TaskGridCard extends StatelessWidget {
     required this.onCompleteTask,
     required this.onDelete,
     required this.onEdit,
+    required this.dashboardBloc,
   });
 
   @override
   Widget build(BuildContext context) {
-    void _showTaskDetailDialog() {
+    void showTaskDetailDialog() {
       showDialog(
         context: context,
         barrierDismissible: true,
         builder: (BuildContext context) {
           return TaskDetailDialog(
+            dashboardBloc: dashboardBloc,
             task: task,
             theme: theme,
             onToggleSubtask: (subTaskId, value) {
@@ -305,7 +309,7 @@ class TaskGridCard extends StatelessWidget {
                         color: AppPallete.infoMain,
                         width: 16,
                       ),
-                      onPressed: () => _showTaskDetailDialog(),
+                      onPressed: () => showTaskDetailDialog(),
                       padding: EdgeInsets.zero,
                       constraints: const BoxConstraints(
                         minWidth: 32,

@@ -23,26 +23,32 @@ class _TasksCircularChartState extends State<TasksCircularChart>
 
   List<TaskData> _getChartData() {
     final now = DateTime.now();
-    final startDate =
-        showWeekView
-            ? now.subtract(Duration(days: now.weekday - 1))
-            : DateTime(now.year, now.month, 1);
-    final endDate =
-        showWeekView
-            ? startDate.add(Duration(days: 7))
-            : DateTime(now.year, now.month + 1, 0);
+    final today = DateUtils.dateOnly(now); // midnight local
 
-    final filteredTasks = widget.tasks.where(
-      (task) =>
-          task.dueDate.isAfter(startDate) && task.dueDate.isBefore(endDate),
+    // Start of week = Monday 00:00 local
+    final startOfWeek = today.subtract(
+      Duration(days: today.weekday - DateTime.monday),
     );
+    final endOfWeekExclusive = startOfWeek.add(const Duration(days: 7));
+
+    // Start/End for month (end exclusive = 1st of next month 00:00)
+    final startOfMonth = DateTime(today.year, today.month, 1);
+    final endOfMonthExclusive = DateTime(today.year, today.month + 1, 1);
+
+    final start = showWeekView ? startOfWeek : startOfMonth;
+    final endExclusive =
+        showWeekView ? endOfWeekExclusive : endOfMonthExclusive;
+
+    final filteredTasks = widget.tasks.where((task) {
+      final due = task.dueDate.toLocal(); // important if coming from UTC
+      return !due.isBefore(start) && due.isBefore(endExclusive);
+    });
 
     final Map<TaskStatus, int> statusCount = {
-      for (var status in TaskStatus.values) status: 0,
+      for (var s in TaskStatus.values) s: 0,
     };
-
-    for (var task in filteredTasks) {
-      statusCount[task.status] = (statusCount[task.status] ?? 0) + 1;
+    for (final t in filteredTasks) {
+      statusCount[t.status] = (statusCount[t.status] ?? 0) + 1;
     }
 
     return [
