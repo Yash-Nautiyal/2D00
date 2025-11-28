@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:task_app/core/actions/task_actions.dart'
-    show getPriorityColor, getPriorityText, getStatusText;
+    show getPriorityColor, getPriorityText;
 import 'package:task_app/core/common/components/custom_dropdown.dart';
 import 'package:task_app/core/common/components/custom_textfield.dart';
 import 'package:task_app/core/data/models/task_model.dart';
@@ -33,8 +33,9 @@ class _AddTaskDialogState extends State<AddTaskDialog> {
   final _descriptionController = TextEditingController();
   final _stringTagController = StringTagController();
 
-  DateTime? _selectedDate;
-  TimeOfDay? _selectedTime;
+  DateTime?
+  _selectedDateTime; // Replace _selectedDate and _selectedTime with this
+
   TaskPriority _selectedPriority = TaskPriority.medium;
   TaskStatus _selectedStatus = TaskStatus.todo;
   bool _addSubtasks = false;
@@ -52,8 +53,7 @@ class _AddTaskDialogState extends State<AddTaskDialog> {
     if (widget.isEdit && widget.task != null) {
       _titleController.text = widget.task!.title;
       _descriptionController.text = widget.task!.description;
-      _selectedDate = widget.task!.dueDate;
-      _selectedTime = widget.task!.dueTime;
+      _selectedDateTime = widget.task!.dueDate;
       _selectedPriority = widget.task!.priority;
       _selectedStatus = widget.task!.status;
       _subtasks.addAll(widget.task!.subtasks);
@@ -77,36 +77,40 @@ class _AddTaskDialogState extends State<AddTaskDialog> {
     super.dispose();
   }
 
-  Future<void> _selectDate() async {
-    final DateTime? picked = await showDatePicker(
-      context: context,
-      initialDate: _selectedDate ?? DateTime.now(),
-      firstDate: DateTime.now(),
-      lastDate: DateTime.now().add(const Duration(days: 365)),
-    );
-    if (picked != null && picked != _selectedDate) {
-      setState(() {
-        _selectedDate = picked;
-      });
-    }
-  }
-
-  Future<void> _selectTime() async {
-    final TimeOfDay? picked = await showTimePicker(
-      context: context,
-      initialTime: _selectedTime ?? TimeOfDay.now(),
-    );
-    if (picked != null && picked != _selectedTime) {
-      setState(() {
-        _selectedTime = picked;
-      });
-    }
-  }
-
   Future<void> _selectDateTime() async {
-    await _selectDate();
-    if (_selectedDate != null) {
-      await _selectTime();
+    final DateTime? date = await showDatePicker(
+      context: context,
+      initialDate: _selectedDateTime ?? DateTime.now(),
+      firstDate:
+          _selectedDateTime != null
+              ? _selectedDateTime!.subtract(const Duration(days: 365))
+              : DateTime.now(),
+      lastDate:
+          _selectedDateTime != null
+              ? _selectedDateTime!.add(const Duration(days: 365))
+              : DateTime.now().add(const Duration(days: 365)),
+    );
+
+    if (date != null) {
+      final TimeOfDay? time = await showTimePicker(
+        context: context,
+        initialTime:
+            _selectedDateTime != null
+                ? TimeOfDay.fromDateTime(_selectedDateTime!)
+                : TimeOfDay.now(),
+      );
+
+      if (time != null) {
+        setState(() {
+          _selectedDateTime = DateTime(
+            date.year,
+            date.month,
+            date.day,
+            time.hour,
+            time.minute,
+          );
+        });
+      }
     }
   }
 
@@ -127,10 +131,7 @@ class _AddTaskDialogState extends State<AddTaskDialog> {
 
   void _createTask() {
     _storeSubtasks();
-    // Now _subtasks contains all entered subtasks
-    if (_titleController.text.trim().isEmpty ||
-        _selectedDate == null ||
-        _selectedTime == null) {
+    if (_titleController.text.trim().isEmpty || _selectedDateTime == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Please fill in all required fields'),
@@ -142,14 +143,10 @@ class _AddTaskDialogState extends State<AddTaskDialog> {
 
     final tags = _stringTagController.getTags!.map((tag) => tag).toList();
     final task = Task(
-      id:
-          widget.task != null
-              ? widget.task!.id
-              : DateTime.now().millisecondsSinceEpoch.toString(),
+      id: widget.task?.id ?? DateTime.now().millisecondsSinceEpoch.toString(),
       title: _titleController.text.trim(),
       description: _descriptionController.text.trim(),
-      dueDate: _selectedDate!,
-      dueTime: _selectedTime!,
+      dueDate: _selectedDateTime!,
       priority: _selectedPriority,
       status: _selectedStatus,
       subtasks: _subtasks,
@@ -161,20 +158,9 @@ class _AddTaskDialogState extends State<AddTaskDialog> {
   }
 
   String _formatDateTime() {
-    if (_selectedDate == null && _selectedTime == null) {
-      return '';
-    }
-
-    String result = '';
-    if (_selectedDate != null) {
-      result +=
-          '${_selectedDate!.day}/${_selectedDate!.month}/${_selectedDate!.year}';
-    }
-    if (_selectedTime != null) {
-      if (result.isNotEmpty) result += ' at ';
-      result += _selectedTime!.format(context);
-    }
-    return result;
+    if (_selectedDateTime == null) return '';
+    return '${_selectedDateTime!.day}/${_selectedDateTime!.month}/${_selectedDateTime!.year} at '
+        '${TimeOfDay.fromDateTime(_selectedDateTime!).format(context)}';
   }
 
   void _addSubtaskField() {
@@ -233,9 +219,8 @@ class _AddTaskDialogState extends State<AddTaskDialog> {
                       keyboardType: TextInputType.text,
                       theme: theme,
                       onchange: (value) {
-                        setState(() {
-                          _titleController.text = value;
-                        });
+                        // Controller is already updated by TextFormField
+                        // No need to set it again to avoid cursor jumping
                       },
                       hintText: 'Enter task title',
                       labelText: 'Task Title *',
@@ -247,9 +232,8 @@ class _AddTaskDialogState extends State<AddTaskDialog> {
                       keyboardType: TextInputType.multiline,
                       theme: theme,
                       onchange: (value) {
-                        setState(() {
-                          _descriptionController.text = value;
-                        });
+                        // Controller is already updated by TextFormField
+                        // No need to set it again to avoid cursor jumping
                       },
                       hintText: 'Enter task description',
                       labelText: 'Description',
@@ -336,37 +320,31 @@ class _AddTaskDialogState extends State<AddTaskDialog> {
                     const SizedBox(height: 16),
 
                     // Status
-                    if (widget.isEdit &&
-                        _selectedDate != null &&
-                        _selectedTime != null &&
-                        _selectedDate!.isBefore(DateTime.now()) &&
-                        _selectedTime!.isBefore(TimeOfDay.now()))
-                      CustomDropdown(
-                        theme: theme,
-                        value: _selectedStatus,
-                        onChange:
-                            (value) => setState(() {
-                              _selectedStatus = value;
-                            }),
-                        items:
-                            TaskStatus.values
-                                .where((status) => status != TaskStatus.overdue)
-                                .map((status) {
-                                  return DropdownMenuItem(
-                                    value: status,
-                                    child: Text(
-                                      getStatusText(status),
-                                      style: theme.textTheme.bodyMedium
-                                          ?.copyWith(
-                                            fontWeight: FontWeight.w600,
-                                          ),
-                                    ),
-                                  );
-                                })
-                                .toList(),
-                        label: 'Status *',
-                      ),
-                    const SizedBox(height: 16),
+                    // if (widget.isEdit &&
+                    //     _selectedDateTime != null &&
+                    //     _selectedDateTime!.isBefore(DateTime.now()))
+                    //   CustomDropdown(
+                    //     theme: theme,
+                    //     value: _selectedStatus,
+                    //     onChange:
+                    //         (value) => setState(() {
+                    //           _selectedStatus = value;
+                    //         }),
+                    //     items:
+                    //         TaskStatus.values.map((status) {
+                    //           return DropdownMenuItem(
+                    //             value: status,
+                    //             child: Text(
+                    //               getStatusText(status),
+                    //               style: theme.textTheme.bodyMedium?.copyWith(
+                    //                 fontWeight: FontWeight.w600,
+                    //               ),
+                    //             ),
+                    //           );
+                    //         }).toList(),
+                    //     label: 'Status *',
+                    //   ),
+                    // const SizedBox(height: 16),
 
                     // Subtasks Field
                     SubtasksField(

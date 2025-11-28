@@ -279,7 +279,7 @@ class _TaskListState extends State<TaskList> {
                                             crossAxisCount: 2,
                                             crossAxisSpacing: 15,
                                             mainAxisSpacing: 15,
-                                            childAspectRatio: 0.83,
+                                            childAspectRatio: .7,
                                           ),
                                       itemBuilder: (context, index) {
                                         final task = filterTasks[index];

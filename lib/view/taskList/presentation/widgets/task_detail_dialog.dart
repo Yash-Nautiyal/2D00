@@ -4,9 +4,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:task_app/core/actions/date_time_actions.dart'
-    show formatDateTime, formatTime;
+    show formatDateTime;
 import 'package:task_app/core/actions/task_actions.dart'
     show getPriorityColor, getStatusColor;
+import 'package:task_app/core/common/components/custom_textbutton.dart';
 import 'package:task_app/core/data/models/task_model.dart';
 import 'package:task_app/core/theme/app_pallete.dart' show AppPallete;
 import 'package:task_app/view/dashboard/presentation/bloc/dashboard_bloc.dart';
@@ -35,7 +36,6 @@ class TaskDetailDialog extends StatelessWidget {
   Widget build(BuildContext context) {
     return Dialog(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-      elevation: 16,
       child: BlocBuilder<DashboardBloc, DashboardState>(
         bloc: dashboardBloc,
         buildWhen: (prev, curr) => curr is! DashboardListenState,
@@ -83,9 +83,7 @@ class TaskDetailDialog extends StatelessWidget {
                         // NOTE: inside these builders, use `latest` instead of `task`
                         _buildTitleSection(isCompleted),
                         if (latest.description.isNotEmpty) ...[
-                          const SizedBox(height: 5),
                           // use latest
-                          Divider(color: theme.dividerColor.withAlpha(100)),
                           Padding(
                             padding: const EdgeInsets.symmetric(
                               horizontal: 10.0,
@@ -96,7 +94,6 @@ class TaskDetailDialog extends StatelessWidget {
                               style: theme.textTheme.bodyMedium,
                             ),
                           ),
-                          Divider(color: theme.dividerColor.withAlpha(100)),
                         ],
                         if (latest.subtasks.isNotEmpty) ...[
                           const SizedBox(height: 10),
@@ -264,14 +261,7 @@ class TaskDetailDialog extends StatelessWidget {
                                   fontSize: 13,
                                 ),
                               ),
-                              const SizedBox(width: 4),
-                              Text(
-                                formatTime(task.dueTime),
-                                style: theme.textTheme.labelLarge?.copyWith(
-                                  color: theme.dividerColor,
-                                  fontSize: 12,
-                                ),
-                              ),
+
                               const SizedBox(width: 2),
                             ],
                           ),
@@ -324,19 +314,6 @@ class TaskDetailDialog extends StatelessWidget {
             ),
           ),
         ),
-      ],
-    );
-  }
-
-  Widget _buildDescriptionSection() {
-    return Column(
-      children: [
-        Divider(color: theme.dividerColor.withAlpha(100)),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 10.0, vertical: 5),
-          child: Text(task.description, style: theme.textTheme.bodyMedium),
-        ),
-        Divider(color: theme.dividerColor.withAlpha(100)),
       ],
     );
   }
@@ -415,62 +392,61 @@ class TaskDetailDialog extends StatelessWidget {
 
   Widget _buildActionButtons(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
       decoration: BoxDecoration(
         color: theme.colorScheme.surface,
         borderRadius: const BorderRadius.only(
           bottomLeft: Radius.circular(24),
           bottomRight: Radius.circular(24),
         ),
-        border: Border(
-          top: BorderSide(color: theme.dividerColor.withAlpha(100), width: 1),
-        ),
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.end,
         children: [
           // Edit Button
-          TextButton.icon(
-            onPressed: onEdit,
-            icon: SvgPicture.asset(
-              'assets/icons/common/solid/ic-solar_pen-bold.svg',
-              width: 16,
-              color: AppPallete.successMain,
-            ),
-            label: Text(
-              'Edit',
-              style: TextStyle(color: AppPallete.successMain),
-            ),
-            style: TextButton.styleFrom(
-              side: BorderSide(color: AppPallete.successMain.withAlpha(50)),
-              backgroundColor: AppPallete.successMain.withOpacity(0.1),
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(8),
-              ),
+          CustomTextButton(
+            onClick: onEdit,
+            padding: 0,
+            backgroundColor: AppPallete.successMain.withOpacity(0.2),
+            child: Row(
+              children: [
+                SvgPicture.asset(
+                  'assets/icons/common/solid/ic-solar_pen-bold.svg',
+                  width: 16,
+                  color: AppPallete.successMain,
+                ),
+                const SizedBox(width: 4),
+                Text(
+                  'Edit',
+                  style: theme.textTheme.labelLarge?.copyWith(
+                    color: AppPallete.successMain,
+                  ),
+                ),
+              ],
             ),
           ),
           const SizedBox(width: 12),
 
           // Delete Button
-          TextButton.icon(
-            onPressed: onDelete,
-            icon: SvgPicture.asset(
-              'assets/icons/common/solid/ic-solar_trash-bin-trash-bold.svg',
-              width: 16,
-              color: theme.colorScheme.error,
-            ),
-            label: Text(
-              'Delete',
-              style: TextStyle(color: theme.colorScheme.error),
-            ),
-            style: TextButton.styleFrom(
-              side: BorderSide(color: theme.colorScheme.error.withAlpha(50)),
-              backgroundColor: theme.colorScheme.error.withOpacity(0.1),
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(8),
-              ),
+          CustomTextButton(
+            onClick: onDelete,
+            backgroundColor: theme.colorScheme.errorContainer.withOpacity(0.4),
+            padding: 0,
+            child: Row(
+              children: [
+                SvgPicture.asset(
+                  'assets/icons/common/solid/ic-solar_trash-bin-trash-bold.svg',
+                  width: 16,
+                  color: theme.colorScheme.error,
+                ),
+                const SizedBox(width: 4),
+                Text(
+                  'Delete',
+                  style: theme.textTheme.labelLarge?.copyWith(
+                    color: theme.colorScheme.error,
+                  ),
+                ),
+              ],
             ),
           ),
         ],

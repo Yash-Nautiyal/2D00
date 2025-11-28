@@ -73,7 +73,8 @@ class SubtasksField extends StatelessWidget {
                         keyboardType: TextInputType.text,
                         theme: theme,
                         onchange: (value) {
-                          controller.text = value;
+                          // Controller is already updated by TextFormField
+                          // No need to set it again to avoid cursor jumping
                         },
                         hintText: 'Enter subtask',
                         labelText: 'Subtask',

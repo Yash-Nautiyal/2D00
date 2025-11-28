@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:task_app/core/actions/date_time_actions.dart'
-    show formatDateTime, formatTime;
+    show formatDateTime;
 import 'package:task_app/core/actions/task_actions.dart'
     show getPriorityColor, getStatusColor;
 import 'package:task_app/core/data/models/task_model.dart';
@@ -228,7 +228,9 @@ class _TaskCardState extends State<TaskCard>
               //Subtasks
               if (widget.task.subtasks.isNotEmpty) ...[
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16.0,
+                  ).copyWith(bottom: 4),
                   child: Text(
                     'Subtasks',
                     style: theme.textTheme.titleSmall?.copyWith(
@@ -239,59 +241,57 @@ class _TaskCardState extends State<TaskCard>
                 ),
                 ...widget.task.subtasks.map(
                   (subtask) => Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 4,
+                    ),
                     child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
+                        Checkbox(
+                          shape: const CircleBorder(),
+                          value: subtask.isCompleted,
+                          onChanged: (value) {
+                            widget.onToggleSubtask.call(subtask.id, value);
+                          },
+                          activeColor: AppPallete.successMain,
+                          checkColor: AppPallete.white,
+                          materialTapTargetSize:
+                              MaterialTapTargetSize.shrinkWrap,
+                          visualDensity: VisualDensity.compact,
+                        ),
+                        const SizedBox(width: 8),
                         Expanded(
-                          child: SingleChildScrollView(
-                            child: CheckboxListTile(
-                              dense: true,
-                              checkboxShape: CircleBorder(),
-                              contentPadding: EdgeInsets.zero,
-                              value: subtask.isCompleted,
-                              onChanged: (value) {
-                                widget.onToggleSubtask.call(subtask.id, value);
-                              },
-                              title: Text(
-                                subtask.title,
-                                style: theme.textTheme.bodyMedium?.copyWith(
-                                  fontWeight: FontWeight.w500,
-                                  decoration:
-                                      subtask.isCompleted
-                                          ? TextDecoration.lineThrough
-                                          : null,
-                                  color:
-                                      subtask.isCompleted
-                                          ? AppPallete.successMain
-                                          : null,
-                                ),
-                              ),
-                              activeColor: AppPallete.successMain,
-                              checkColor: AppPallete.white,
-                              controlAffinity: ListTileControlAffinity.leading,
-                              secondary: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  IconButton(
-                                    icon: SvgPicture.asset(
-                                      'assets/icons/common/solid/ic-solar_pen-bold.svg',
-                                      color: theme.colorScheme.primaryContainer,
-                                      width: 20,
-                                    ),
-                                    onPressed: () => widget.onEdit.call(),
-                                  ),
-                                  IconButton(
-                                    icon: SvgPicture.asset(
-                                      'assets/icons/common/solid/ic-solar_trash-bin-trash-bold.svg',
-                                      color: theme.colorScheme.error,
-                                      width: 20,
-                                    ),
-                                    onPressed: () => _deleteSubtask(subtask.id),
-                                  ),
-                                ],
-                              ),
+                          child: Text(
+                            subtask.title,
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              fontWeight: FontWeight.w500,
+                              decoration:
+                                  subtask.isCompleted
+                                      ? TextDecoration.lineThrough
+                                      : null,
+                              color:
+                                  subtask.isCompleted
+                                      ? AppPallete.successMain
+                                      : null,
                             ),
                           ),
+                        ),
+                        IconButton(
+                          icon: SvgPicture.asset(
+                            'assets/icons/common/solid/ic-solar_pen-bold.svg',
+                            color: theme.colorScheme.primaryContainer,
+                            width: 20,
+                          ),
+                          onPressed: () => widget.onEdit.call(),
+                        ),
+                        IconButton(
+                          icon: SvgPicture.asset(
+                            'assets/icons/common/solid/ic-solar_trash-bin-trash-bold.svg',
+                            color: theme.colorScheme.error,
+                            width: 20,
+                          ),
+                          onPressed: () => _deleteSubtask(subtask.id),
                         ),
                       ],
                     ),
@@ -362,14 +362,6 @@ class _TaskCardState extends State<TaskCard>
                                 style: theme.textTheme.bodySmall?.copyWith(
                                   color: theme.colorScheme.outline,
                                   fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                              const SizedBox(width: 4),
-                              Text(
-                                formatTime(widget.task.dueTime),
-                                style: theme.textTheme.labelLarge?.copyWith(
-                                  color: theme.dividerColor,
-                                  fontSize: 11,
                                 ),
                               ),
                             ],

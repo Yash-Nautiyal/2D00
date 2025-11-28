@@ -23,6 +23,7 @@ class _AnimatedSnackbarState extends State<AnimatedSnackbar>
   late AnimationController _controller;
   late Animation<Offset> _slideAnimation;
   late Animation<double> _fadeAnimation;
+  bool _isDisposed = false; // Add this flag
 
   @override
   void initState() {
@@ -46,18 +47,25 @@ class _AnimatedSnackbarState extends State<AnimatedSnackbar>
 
     // Auto dismiss after 4 seconds
     Future.delayed(Duration(seconds: 4), () {
-      _dismissSnackbar();
+      if (!_isDisposed) {
+        // Add this check
+        _dismissSnackbar();
+      }
     });
   }
 
   void _dismissSnackbar() {
-    _controller.reverse().then((_) {
-      widget.onDismiss();
-    });
+    if (!_isDisposed) {
+      // Add this check
+      _controller.reverse().then((_) {
+        widget.onDismiss();
+      });
+    }
   }
 
   @override
   void dispose() {
+    _isDisposed = true; // Set the flag to true
     _controller.dispose();
     super.dispose();
   }

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:task_app/core/actions/date_time_actions.dart'
-    show formatDateTime, formatTime;
+    show formatDateTime;
 import 'package:task_app/core/actions/task_actions.dart'
     show getPriorityColor, getStatusColor;
 import 'package:task_app/core/data/models/task_model.dart';
@@ -224,7 +224,7 @@ class TaskGridCard extends StatelessWidget {
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: theme.colorScheme.onSurface.withOpacity(0.7),
                     ),
-                    maxLines: 2,
+                    maxLines: 3,
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
@@ -280,13 +280,7 @@ class TaskGridCard extends StatelessWidget {
                             ),
                           ),
                           const SizedBox(width: 4),
-                          Text(
-                            formatTime(task.dueTime),
-                            style: theme.textTheme.labelLarge?.copyWith(
-                              color: theme.dividerColor,
-                              fontSize: 10,
-                            ),
-                          ),
+
                           const SizedBox(width: 2),
                         ],
                       ),

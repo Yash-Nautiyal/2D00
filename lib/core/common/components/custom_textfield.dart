@@ -39,6 +39,8 @@ class CustomTextfield extends StatelessWidget {
       controller: controller,
       validator: validator,
       obscureText: isPasswordVisible != null ? !(isPasswordVisible!) : false,
+      enableSuggestions: isPasswordVisible != null ? false : true,
+      autocorrect: isPasswordVisible != null ? false : true,
       onTapOutside: (event) => FocusManager.instance.primaryFocus?.unfocus(),
       onChanged: (value) => onchange(value),
       maxLines: maxLines,

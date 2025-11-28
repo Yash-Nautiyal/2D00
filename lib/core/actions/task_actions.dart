@@ -157,6 +157,7 @@ Future<List<Task>> fetchUserTasks(String userId) async {
 }
 
 Future<void> createTaskOnServer(String userId, Task task) async {
+  print(task.toJson());
   try {
     await Supabase.instance.client.rpc(
       'add_task',
@@ -199,15 +200,20 @@ Future<void> deleteTaskOnServer(String userId, String taskId) async {
 
 List<Task> getSortedTasks(List<Task> tasks) {
   return List<Task>.from(tasks)..sort((a, b) {
+    // First put completed tasks at the end
+    if (a.status == TaskStatus.completed && b.status != TaskStatus.completed) {
+      return 1;
+    }
+    if (b.status == TaskStatus.completed && a.status != TaskStatus.completed) {
+      return -1;
+    }
+
+    // Then compare by priority for non-completed tasks
     int priorityCompare = b.priority.index.compareTo(a.priority.index);
     if (priorityCompare != 0) return priorityCompare;
 
-    int dateCompare = a.dueDate.compareTo(b.dueDate);
-    if (dateCompare != 0) return dateCompare;
-
-    return (a.dueTime.hour * 60 + a.dueTime.minute).compareTo(
-      b.dueTime.hour * 60 + b.dueTime.minute,
-    );
+    // Finally compare by date and time
+    return a.dueDate.compareTo(b.dueDate);
   });
 }
 

@@ -49,8 +49,7 @@ class Task {
   final String id;
   final String title;
   final String description;
-  final DateTime dueDate;
-  final TimeOfDay dueTime;
+  final DateTime dueDate; // This will now include both date and time
   final TaskPriority priority;
   TaskStatus status;
   final List<SubTask> subtasks;
@@ -62,7 +61,6 @@ class Task {
     required this.title,
     required this.description,
     required this.dueDate,
-    required this.dueTime,
     this.completedAt,
     this.priority = TaskPriority.medium,
     this.status = TaskStatus.todo,
@@ -75,7 +73,6 @@ class Task {
     String? title,
     String? description,
     DateTime? dueDate,
-    TimeOfDay? dueTime,
     DateTime? completedAt,
     TaskPriority? priority,
     TaskStatus? status,
@@ -87,7 +84,6 @@ class Task {
       title: title ?? this.title,
       description: description ?? this.description,
       dueDate: dueDate ?? this.dueDate,
-      dueTime: dueTime ?? this.dueTime,
       completedAt: completedAt ?? this.completedAt,
       priority: priority ?? this.priority,
       status: status ?? this.status,
@@ -101,9 +97,8 @@ class Task {
       'id': id,
       'title': title,
       'description': description,
-      'dueDate': dueDate.toIso8601String(),
-      'dueTime': {'hour': dueTime.hour, 'minute': dueTime.minute},
-      'completedAt': completedAt?.toIso8601String(),
+      'dueDate': dueDate.toUtc().toIso8601String(),
+      'completedAt': completedAt?.toUtc().toIso8601String(),
       'priority': getPriorityText(priority).toLowerCase(),
       'status': getTaskStatusString(status),
       'subtasks': subtasks.map((st) => st.toJson()).toList(),
@@ -112,19 +107,56 @@ class Task {
   }
 
   factory Task.fromJson(Map<String, dynamic> json) {
-    final dateTime = DateTime.parse(json['dueDate'] as String);
     return Task(
       id: json['id'] as String,
       title: json['title'] as String,
       description: json['description'] as String,
-      dueDate: DateTime(dateTime.year, dateTime.month, dateTime.day),
-      dueTime: TimeOfDay(hour: dateTime.hour, minute: dateTime.minute),
+      dueDate: DateTime.parse(json['dueDate'] as String).toLocal(),
       completedAt:
           (json['completedAt'] == null ||
                   (json['completedAt'] is String &&
                       json['completedAt'].isEmpty))
               ? null
-              : DateTime.parse(json['completedAt'] as String),
+              : DateTime.parse(json['completedAt'] as String).toLocal(),
+      priority: TaskPriority.values.firstWhere(
+        (e) => e.toString().split('.').last == json['priority'],
+        orElse: () => TaskPriority.medium,
+      ),
+      status:
+          json['status'].toString().toLowerCase() == 'pending'
+              ? TaskStatus.overdue
+              : TaskStatus.values.firstWhere(
+                (e) =>
+                    e.toString().split('.').last.toLowerCase() ==
+                    json['status']
+                        .toString()
+                        .replaceFirst("-", '')
+                        .toLowerCase(),
+                orElse: () => TaskStatus.todo,
+              ),
+      subtasks:
+          (json['subtasks'] != null ? json['subtasks'] as List<dynamic> : [])
+              .map((st) => SubTask.fromJson(st as Map<String, dynamic>))
+              .toList(),
+      tags:
+          (json['tags'] != null ? json['tags'] as List<dynamic> : [])
+              .map((e) => e as String)
+              .toList(),
+    );
+  }
+
+  factory Task.fromDb(Map<String, dynamic> json) {
+    return Task(
+      id: json['task_id'] as String,
+      title: json['title'] as String,
+      description: json['description'] as String,
+      dueDate: DateTime.parse(json['due_date'] as String).toLocal(),
+      completedAt:
+          (json['completed_at'] == null ||
+                  (json['completed_at'] is String &&
+                      json['completed_at'].isEmpty))
+              ? null
+              : DateTime.parse(json['completed_at'] as String).toLocal(),
       priority: TaskPriority.values.firstWhere(
         (e) => e.toString().split('.').last == json['priority'],
         orElse: () => TaskPriority.medium,

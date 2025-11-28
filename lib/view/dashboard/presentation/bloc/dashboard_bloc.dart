@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:task_app/core/actions/task_actions.dart'
     show getTaskStatus, getTaskStatusString;
 import 'package:task_app/core/data/models/task_filter.dart' show FilterState;
@@ -13,6 +14,8 @@ part 'dashboard_state.dart';
 
 class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
   final TaskRepository taskRepository;
+  late final RealtimeChannel _updatesChannel;
+
   DashboardBloc({required this.taskRepository}) : super(DashboardInitial()) {
     on<DashboardLoadTasksEvent>(_onLoadTasks);
     on<DashboardAddTaskEvent>(_onAddTask);
@@ -24,6 +27,15 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
     on<DashboardDeleteSubTaskEvent>(_onDeleteSubTask);
     on<DashboardUpdateSubTaskStatusEvent>(_onUpdateSubTaskStatus);
     on<DashboardUpdateTaskStatusEvent>(_onUpdateTaskStatus);
+    on<TaskUpdatedFromDb>(_onTaskUpdatedFromDb);
+  }
+
+  @override
+  Future<void> close() async {
+    try {
+      await Supabase.instance.client.removeChannel(_updatesChannel);
+    } catch (_) {}
+    return super.close();
   }
 
   Future<void> _onLoadTasks(
@@ -42,9 +54,53 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
           currentTaskIndex: 0,
         ),
       );
+      // Close any old channel
+      try {
+        await Supabase.instance.client.removeChannel(_updatesChannel);
+      } catch (_) {}
+
+      // SUBSCRIBE: only UPDATE events on public.tasks
+      _updatesChannel =
+          Supabase.instance.client
+              .channel('public:tasks:updates:${event.userId}')
+              .onPostgresChanges(
+                event: PostgresChangeEvent.update,
+                schema: 'public',
+                table: 'tasks',
+                callback: (payload) {
+                  final newRow = payload.newRecord;
+                  if (newRow['user_id']?.toString() != event.userId) return;
+
+                  final updated = Task.fromDb(newRow); // your mapper
+                  add(TaskUpdatedFromDb(updated));
+                },
+              )
+              .subscribe();
     } catch (e) {
       emit(DashboardDataErrorState(error: e.toString()));
     }
+  }
+
+  void _onTaskUpdatedFromDb(TaskUpdatedFromDb e, Emitter<DashboardState> emit) {
+    final s = state;
+    if (s is! DashboardDataLoadedState) return;
+
+    final idx = s.alltasks.indexWhere((t) => t.id == e.task.id);
+    if (idx < 0) return;
+
+    final prev = s.alltasks[idx];
+    // Detect actual change (e.g., status changed) without oldRecord:
+    final changed = prev.status != e.task.status;
+
+    if (!changed) return;
+
+    final newAll = List<Task>.from(s.alltasks)..[idx] = e.task;
+    final newFiltered = taskRepository.filterTask(
+      newAll,
+      s.currentFilters,
+      tabIndex: s.currentTaskIndex,
+    );
+    emit(s.copyWith(alltasks: newAll, filteredTasks: newFiltered));
   }
 
   Future<void> _onAddTask(
@@ -290,9 +346,6 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
   ) async {
     final state = this.state;
     if (state is DashboardDataLoadedState) {
-      final selectedTask = state.alltasks.firstWhere(
-        (task) => task.id == event.taskId,
-      );
       // Step 1: Update subtasks in allTasks
       final updatedAllTasks =
           state.alltasks.map((task) {

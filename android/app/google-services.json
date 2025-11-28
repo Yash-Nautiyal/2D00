@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "857752654769",
+    "project_id": "task-notification-badec",
+    "storage_bucket": "task-notification-badec.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:857752654769:android:9b5661983c61fe7a7c2390",
+        "android_client_info": {
+          "package_name": "com.example.task_app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDWaB0ZsqWRC5PhQtyvabxldq6hXYgse-8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

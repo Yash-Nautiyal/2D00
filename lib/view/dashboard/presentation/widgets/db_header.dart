@@ -6,7 +6,12 @@ class DbHeader extends StatelessWidget {
   final ThemeData theme;
   final Animation<double> controller;
   final String userFirstName;
-  const DbHeader({super.key, required this.theme, required this.controller, required this.userFirstName});
+  const DbHeader({
+    super.key,
+    required this.theme,
+    required this.controller,
+    required this.userFirstName,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -22,7 +27,10 @@ class DbHeader extends StatelessWidget {
           children: [
             Text('Namaste', style: theme.textTheme.displayMedium),
             AnimatedGradientText(
-              text: userFirstName,
+              text:
+                  userFirstName.isNotEmpty
+                      ? '${userFirstName[0].toUpperCase()}${userFirstName.substring(1)}'
+                      : '',
               colors: const [
                 AppPallete.secondaryLight,
                 AppPallete.infoMain,

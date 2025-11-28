@@ -114,3 +114,8 @@ class DashboardUpdateTaskStatusEvent extends DashboardEvent {
   @override
   List<Object> get props => [taskId, isCompleted, userId];
 }
+
+class TaskUpdatedFromDb extends DashboardEvent {
+  final Task task;
+  const TaskUpdatedFromDb(this.task);
+}

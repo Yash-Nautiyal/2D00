@@ -34,7 +34,9 @@ String formatRelativeTime(DateTime time) {
 }
 
 String formatDateTime(DateTime dateTime) {
-  return '${dateTime.day}-${dateTime.month}-${dateTime.year}';
+  final hour = dateTime.hour.toString().padLeft(2, '0');
+  final minute = dateTime.minute.toString().padLeft(2, '0');
+  return '${dateTime.day}-${dateTime.month}-${dateTime.year} $hour:$minute';
 }
 
 String formatTime(TimeOfDay timeOfDay) {
