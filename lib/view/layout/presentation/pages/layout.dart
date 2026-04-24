@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart' show BlocProvider, ReadContext;
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:task_app/core/common/components/home_appbar.dart';
+import 'package:task_app/core/data/models/task_filter.dart';
 import 'package:task_app/core/data/repositories/task_repository_impl.dart';
 import 'package:task_app/view/auth/presentation/bloc/auth_bloc.dart';
 import 'package:task_app/view/dashboard/presentation/bloc/dashboard_bloc.dart';
@@ -105,6 +106,7 @@ class _LayoutState extends State<Layout> {
       }
     });
 
+    _dashboardBloc.add(DashboardUpdateFiltersEvent(filters: FilterState()));
     _dashboardBloc.add(DashboardLoadTasksEvent(userId: userId));
 
     await completer.future.timeout(

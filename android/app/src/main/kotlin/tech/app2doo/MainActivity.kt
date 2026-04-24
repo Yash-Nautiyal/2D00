@@ -1,4 +1,4 @@
-package com.example.task_app
+package tech.app2doo
 
 import io.flutter.embedding.android.FlutterActivity
 

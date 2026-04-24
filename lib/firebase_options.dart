@@ -51,7 +51,7 @@ class DefaultFirebaseOptions {
 
   static const FirebaseOptions android = FirebaseOptions(
     apiKey: 'AIzaSyDWaB0ZsqWRC5PhQtyvabxldq6hXYgse-8',
-    appId: '1:857752654769:android:9b5661983c61fe7a7c2390',
+    appId: '1:857752654769:android:4599c83ffbd5602b7c2390',
     messagingSenderId: '857752654769',
     projectId: 'task-notification-badec',
     storageBucket: 'task-notification-badec.firebasestorage.app',
@@ -59,10 +59,11 @@ class DefaultFirebaseOptions {
 
   static const FirebaseOptions ios = FirebaseOptions(
     apiKey: 'AIzaSyBBcCrvoupq7XMyzM3X8RQrdYYu9fAAxy0',
-    appId: '1:857752654769:ios:fa8f1a6ea542bac37c2390',
+    appId: '1:857752654769:ios:c55276f763edbafb7c2390',
     messagingSenderId: '857752654769',
     projectId: 'task-notification-badec',
     storageBucket: 'task-notification-badec.firebasestorage.app',
-    iosBundleId: 'com.example.taskApp',
+    iosBundleId: 'tech.app2doo',
   );
+
 }

@@ -6,12 +6,14 @@ class DbTabBar extends StatefulWidget {
     required this.theme,
     required this.tabController,
     required this.tabs,
+    required this.tabCounts,
     required this.onTabSelected,
   });
 
   final ThemeData theme;
   final TabController tabController;
   final List<String> tabs;
+  final List<int> tabCounts;
   final Function onTabSelected;
 
   @override
@@ -91,15 +93,17 @@ class _DbTabBarState extends State<DbTabBar> {
                   ),
                   insets: const EdgeInsets.symmetric(horizontal: 4),
                 ),
-                tabs:
-                    widget.tabs
-                        .map(
-                          (e) => Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 4),
-                            child: Tab(text: e),
-                          ),
-                        )
-                        .toList(),
+                tabs: List.generate(widget.tabs.length, (index) {
+                  final tab = widget.tabs[index];
+                  final count =
+                      index < widget.tabCounts.length
+                          ? widget.tabCounts[index]
+                          : 0;
+                  return Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 4),
+                    child: Tab(text: '$tab ($count)'),
+                  );
+                }),
               ),
             ),
           ),

@@ -150,37 +150,31 @@ Future<List<Task>> fetchUserTasks(String userId) async {
         .map((t) => Task.fromJson(t as Map<String, dynamic>))
         .toList();
   } catch (e) {
-    // ignore: avoid_print
-    print('Error fetching tasks: $e');
+    debugPrint('Error fetching tasks: $e');
     return []; // Return an empty list in case of error
   }
 }
 
 Future<void> createTaskOnServer(String userId, Task task) async {
-  print(task.toJson());
   try {
     await Supabase.instance.client.rpc(
       'add_task',
       params: {'uid': userId, 't': task.toJson()},
     );
   } catch (e) {
-    // ignore: avoid_print
-    print('Error creating task: $e');
+    debugPrint('Error creating task: $e');
     throw Exception('Failed to create task');
   }
 }
 
 Future<void> updateTaskOnServer(String userId, Task task) async {
-  // ignore: avoid_print
-  print(task.toJson());
   try {
     await Supabase.instance.client.rpc(
       'update_task',
       params: {'uid': userId, 't': task.toJson(), 'delete_missing': true},
     );
   } catch (e) {
-    // ignore: avoid_print
-    print('Error updating task: $e');
+    debugPrint('Error updating task: $e');
     throw Exception('Failed to update task');
   }
 }
@@ -192,8 +186,7 @@ Future<void> deleteTaskOnServer(String userId, String taskId) async {
       params: {'uid': userId, 'tid': taskId},
     );
   } catch (e) {
-    // ignore: avoid_print
-    print('Error deleting task: $e');
+    debugPrint('Error deleting task: $e');
     throw Exception('Failed to delete task');
   }
 }

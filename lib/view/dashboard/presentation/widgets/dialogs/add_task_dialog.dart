@@ -141,6 +141,29 @@ class _AddTaskDialogState extends State<AddTaskDialog> {
       return;
     }
 
+    bool subtasksChanged = false;
+    if (widget.isEdit && widget.task != null) {
+      final originalTitles =
+          widget.task!.subtasks.map((s) => s.title.trim()).toList();
+      final updatedTitles = _subtasks.map((s) => s.title.trim()).toList();
+
+      subtasksChanged =
+          originalTitles.length != updatedTitles.length ||
+          originalTitles.asMap().entries.any(
+            (entry) => entry.value != updatedTitles[entry.key],
+          );
+    }
+
+    final now = DateTime.now();
+    final nextStatus =
+        subtasksChanged
+            ? (_selectedDateTime!.isBefore(now)
+                ? TaskStatus.overdue
+                : TaskStatus.inProgress)
+            : _selectedStatus;
+    final nextCompletedAt =
+        subtasksChanged ? null : widget.task?.completedAt;
+
     final tags = _stringTagController.getTags!.map((tag) => tag).toList();
     final task = Task(
       id: widget.task?.id ?? DateTime.now().millisecondsSinceEpoch.toString(),
@@ -148,7 +171,8 @@ class _AddTaskDialogState extends State<AddTaskDialog> {
       description: _descriptionController.text.trim(),
       dueDate: _selectedDateTime!,
       priority: _selectedPriority,
-      status: _selectedStatus,
+      status: nextStatus,
+      completedAt: nextCompletedAt,
       subtasks: _subtasks,
       tags: tags,
     );

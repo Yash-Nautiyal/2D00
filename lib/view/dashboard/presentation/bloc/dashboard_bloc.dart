@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
+import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:task_app/core/actions/task_actions.dart'
     show getTaskStatus, getTaskStatusString;
@@ -45,16 +46,30 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
     DashboardLoadTasksEvent event,
     Emitter<DashboardState> emit,
   ) async {
+    final previousState = state;
+    final previousFilters =
+        previousState is DashboardDataLoadedState
+            ? previousState.currentFilters
+            : FilterState();
+    final previousTabIndex =
+        previousState is DashboardDataLoadedState
+            ? previousState.currentTaskIndex
+            : 0;
+
     emit(DashboardLoadingState());
     try {
       final alltasks = await taskRepository.fetchAllTasks(event.userId);
-      final filteredTasks = taskRepository.filterTask(alltasks, FilterState());
+      final filteredTasks = taskRepository.filterTask(
+        alltasks,
+        previousFilters,
+        tabIndex: previousTabIndex,
+      );
       emit(
         DashboardDataLoadedState(
           alltasks: alltasks,
           filteredTasks: filteredTasks,
-          currentFilters: FilterState(),
-          currentTaskIndex: 0,
+          currentFilters: previousFilters,
+          currentTaskIndex: previousTabIndex,
         ),
       );
       // Close any old channel
@@ -138,7 +153,7 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
       } else {
         emit(DashboardDataErrorState(error: 'Error adding task'));
         emit(s);
-        print('No user ID');
+        debugPrint('No user ID');
       }
     }
   }
@@ -390,7 +405,7 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
           .firstWhere((t) => t.id == event.taskId)
           .subtasks
           .every((s) => s.isCompleted);
-      print('All tasks completed: $allTasksCompleted');
+      debugPrint('All tasks completed: $allTasksCompleted');
       // Step 4: If all subtasks completed, update task status
       final finalAllTasks =
           updatedAllTasks.map((task) {
@@ -437,21 +452,20 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
           event.isCompleted,
         );
 
+        final updatedTask = finalAllTasks.firstWhere(
+          (t) => t.id == event.taskId,
+        );
+        final nextStatus = getTaskStatusString(updatedTask.status);
+
+        await taskRepository.toggleTaskStatus(
+          event.userId,
+          event.taskId,
+          nextStatus,
+        );
+
         if (allTasksCompleted) {
-          await taskRepository.toggleTaskStatus(
-            event.userId,
-            event.taskId,
-            "completed",
-          );
           emit(DashboardTaskCompletedState());
         }
-        // else {
-        //   await taskRepository.toggleTaskStatus(
-        //     event.userId,
-        //     event.taskId,
-        //     getTaskStatusString(getTaskStatus(selectedTask, false)),
-        //   );
-        // }
 
         // Re-emit the updated task list after success
         emit(

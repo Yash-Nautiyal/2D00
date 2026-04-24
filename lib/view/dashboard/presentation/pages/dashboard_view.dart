@@ -3,7 +3,11 @@ import 'package:confetti/confetti.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:task_app/core/actions/task_actions.dart'
-    show getPriorityTask, getSortedTasks, showAddTaskDialogWrapper;
+    show
+        applyFilters,
+        getPriorityTask,
+        getSortedTasks,
+        showAddTaskDialogWrapper;
 import 'package:task_app/core/common/components/custom_loader.dart'
     show AnimatedLoader;
 import 'package:task_app/core/common/components/dialog/snackbar_dialog.dart'
@@ -55,7 +59,7 @@ class _DashboardViewState extends State<DashboardView>
             DashboardUpdateTaskEvent(userId: widget.userId, task: createdTask),
           );
         } else {
-          print('Adding new task: ${widget.userId}');
+          debugPrint('Adding new task: ${widget.userId}');
           // Tell the bloc to add a brand-new task
           context.read<DashboardBloc>().add(
             DashboardAddTaskEvent(userId: widget.userId, task: createdTask),
@@ -156,6 +160,15 @@ class _DashboardViewState extends State<DashboardView>
                 if (state is DashboardDataLoadedState) {
                   Task? priorityTask = getPriorityTask(state.filteredTasks);
                   List<Task> sortedTasks = getSortedTasks(state.filteredTasks);
+                  final tabCounts = List<int>.generate(
+                    tabs.length,
+                    (index) =>
+                        applyFilters(
+                          state.alltasks,
+                          state.currentFilters,
+                          tabIndex: index,
+                        ).length,
+                  );
 
                   return CustomScrollView(
                     controller: _scrollController,
@@ -177,6 +190,7 @@ class _DashboardViewState extends State<DashboardView>
                             theme: theme,
                             tabController: _tabController,
                             tabs: tabs,
+                            tabCounts: tabCounts,
                             onTabSelected: (index) {
                               context.read<DashboardBloc>().add(
                                 DashboardTabChangedEvent(tabIndex: index),
@@ -259,6 +273,6 @@ class _SliverAppBarDelegate extends SliverPersistentHeaderDelegate {
 
   @override
   bool shouldRebuild(_SliverAppBarDelegate oldDelegate) {
-    return false;
+    return oldDelegate._child != _child;
   }
 }
