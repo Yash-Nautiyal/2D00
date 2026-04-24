@@ -12,10 +12,16 @@ class AuthView extends StatelessWidget {
     return Scaffold(
       appBar: HomeAppBar(theme: theme, signinPage: true),
       extendBody: true,
-      body: SingleChildScrollView(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 15).copyWith(top: 25),
-          child: Column(children: [AuthPage()]),
+      body: ScrollConfiguration(
+        behavior: const MaterialScrollBehavior().copyWith(overscroll: false),
+        child: SingleChildScrollView(
+          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: 15,
+            ).copyWith(top: 25),
+            child: Column(children: [AuthPage()]),
+          ),
         ),
       ),
     );

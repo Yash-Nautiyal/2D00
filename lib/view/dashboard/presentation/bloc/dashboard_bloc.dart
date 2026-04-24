@@ -14,7 +14,7 @@ part 'dashboard_state.dart';
 
 class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
   final TaskRepository taskRepository;
-  late final RealtimeChannel _updatesChannel;
+  RealtimeChannel? _updatesChannel;
 
   DashboardBloc({required this.taskRepository}) : super(DashboardInitial()) {
     on<DashboardLoadTasksEvent>(_onLoadTasks);
@@ -33,7 +33,10 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
   @override
   Future<void> close() async {
     try {
-      await Supabase.instance.client.removeChannel(_updatesChannel);
+      final channel = _updatesChannel;
+      if (channel != null) {
+        await Supabase.instance.client.removeChannel(channel);
+      }
     } catch (_) {}
     return super.close();
   }
@@ -56,7 +59,10 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
       );
       // Close any old channel
       try {
-        await Supabase.instance.client.removeChannel(_updatesChannel);
+        final oldChannel = _updatesChannel;
+        if (oldChannel != null) {
+          await Supabase.instance.client.removeChannel(oldChannel);
+        }
       } catch (_) {}
 
       // SUBSCRIBE: only UPDATE events on public.tasks

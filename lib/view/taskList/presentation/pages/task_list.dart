@@ -68,7 +68,6 @@ class _TaskListState extends State<TaskList> {
     }
 
     final taskIndex = tasks.indexWhere((task) => task.id == taskId);
-    print(taskIndex);
     if (taskIndex != -1) {
       // First scroll to the position without highlight
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -215,9 +214,9 @@ class _TaskListState extends State<TaskList> {
                     if (state is DashboardDataLoadedState) {
                       final tasks = state.alltasks;
                       return Padding(
-                        padding: const EdgeInsets.all(20).copyWith(
-                          top: MediaQuery.of(context).padding.top + 20,
-                        ),
+                        padding: const EdgeInsets.all(
+                          20,
+                        ).copyWith(top: MediaQuery.paddingOf(context).top + 20),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
@@ -244,7 +243,7 @@ class _TaskListState extends State<TaskList> {
                         ),
                       );
                     }
-                    return SliverToBoxAdapter(child: SizedBox.shrink());
+                    return const SizedBox.shrink();
                   },
                 ),
               ),
@@ -260,12 +259,13 @@ class _TaskListState extends State<TaskList> {
                       final tasks = state.alltasks;
                       final sortedTasks = getSortedTasks(tasks);
                       final filterTasks = getfilteredTasks(sortedTasks);
-                      WidgetsBinding.instance.addPostFrameCallback((_) {
-                        if (_highlightedTaskId != null && !_hasHighlighted) {
-                          _hasHighlighted = true;
+                      if (_highlightedTaskId != null && !_hasHighlighted) {
+                        _hasHighlighted = true;
+                        WidgetsBinding.instance.addPostFrameCallback((_) {
+                          if (!mounted || _highlightedTaskId == null) return;
                           _highlightAndScrollToTask(_highlightedTaskId!);
-                        }
-                      });
+                        });
+                      }
                       return filterTasks.isEmpty
                           ? SliverToBoxAdapter(child: EmptyTasks())
                           : ListViewObserver(
@@ -395,11 +395,11 @@ class _TaskListState extends State<TaskList> {
                                     ),
                           );
                     } else if (state is DashboardLoadingState) {
-                      return SliverToBoxAdapter(
+                      return SliverFillRemaining(
                         child: Center(child: AnimatedLoader()),
                       );
                     } else if (state is DashboardDataErrorState) {
-                      return SliverToBoxAdapter(
+                      return SliverFillRemaining(
                         child: Center(
                           child: Text('Error loading tasks: ${state.error}'),
                         ),

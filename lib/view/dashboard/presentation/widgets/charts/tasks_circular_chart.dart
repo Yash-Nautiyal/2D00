@@ -20,28 +20,158 @@ class TasksCircularChart extends StatefulWidget {
 class _TasksCircularChartState extends State<TasksCircularChart>
     with SingleTickerProviderStateMixin {
   bool showWeekView = true;
+  int _weekOffset = 0;
+  int _monthOffset = 0;
+
+  DateTime _startOfWeek(DateTime date) {
+    final day = DateUtils.dateOnly(date);
+    return day.subtract(Duration(days: day.weekday - DateTime.monday));
+  }
+
+  DateTime _startOfMonth(DateTime date) => DateTime(date.year, date.month, 1);
+
+  ({DateTime start, DateTime endExclusive}) _getCurrentRange() {
+    final now = DateTime.now();
+    if (showWeekView) {
+      final start = _startOfWeek(now).add(Duration(days: _weekOffset * 7));
+      return (start: start, endExclusive: start.add(const Duration(days: 7)));
+    }
+
+    final currentMonthStart = _startOfMonth(now);
+    final shiftedMonthStart = DateTime(
+      currentMonthStart.year,
+      currentMonthStart.month + _monthOffset,
+      1,
+    );
+    return (
+      start: shiftedMonthStart,
+      endExclusive: DateTime(
+        shiftedMonthStart.year,
+        shiftedMonthStart.month + 1,
+        1,
+      ),
+    );
+  }
+
+  bool _hasIncompleteTasksInDirection(bool isPrevious) {
+    final range = _getCurrentRange();
+    return widget.tasks.any((task) {
+      if (task.status == TaskStatus.completed) return false;
+      final dueDate = DateUtils.dateOnly(task.dueDate.toLocal());
+      return isPrevious
+          ? dueDate.isBefore(range.start)
+          : !dueDate.isBefore(range.endExclusive);
+    });
+  }
+
+  String _getPeriodLabel() {
+    if (showWeekView) {
+      if (_weekOffset == 0) return 'This Week';
+      if (_weekOffset == -1) return 'Last Week';
+      if (_weekOffset == 1) return 'Next Week';
+      return _weekOffset < 0
+          ? '${_weekOffset.abs()} weeks ago'
+          : '$_weekOffset weeks ahead';
+    }
+
+    if (_monthOffset == 0) return 'This Month';
+    if (_monthOffset == -1) return 'Last Month';
+    if (_monthOffset == 1) return 'Next Month';
+    return _monthOffset < 0
+        ? '${_monthOffset.abs()} months ago'
+        : '$_monthOffset months ahead';
+  }
+
+  Widget _buildPeriodNavigation(ThemeData theme) {
+    final hasPreviousIncompleteTasks = _hasIncompleteTasksInDirection(true);
+    final hasNextIncompleteTasks = _hasIncompleteTasksInDirection(false);
+    final periodLabel = _getPeriodLabel();
+
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Stack(
+          children: [
+            IconButton(
+              onPressed: () {
+                setState(() {
+                  if (showWeekView) {
+                    _weekOffset--;
+                  } else {
+                    _monthOffset--;
+                  }
+                });
+              },
+              icon: Icon(
+                Icons.chevron_left,
+                color: theme.colorScheme.primaryContainer,
+              ),
+              tooltip: showWeekView ? 'Previous Week' : 'Previous Month',
+            ),
+            if (hasPreviousIncompleteTasks)
+              Positioned(
+                top: 8,
+                left: 8,
+                child: Container(
+                  width: 8,
+                  height: 8,
+                  decoration: BoxDecoration(
+                    color: theme.colorScheme.error,
+                    shape: BoxShape.circle,
+                  ),
+                ),
+              ),
+          ],
+        ),
+        Text(
+          periodLabel,
+          style: theme.textTheme.bodyMedium?.copyWith(
+            fontWeight: FontWeight.w500,
+          ),
+        ),
+        Stack(
+          children: [
+            IconButton(
+              onPressed: () {
+                setState(() {
+                  if (showWeekView) {
+                    _weekOffset++;
+                  } else {
+                    _monthOffset++;
+                  }
+                });
+              },
+              icon: Icon(
+                Icons.chevron_right,
+                color: theme.colorScheme.primaryContainer,
+              ),
+              tooltip: showWeekView ? 'Next Week' : 'Next Month',
+            ),
+            if (hasNextIncompleteTasks)
+              Positioned(
+                top: 8,
+                right: 8,
+                child: Container(
+                  width: 8,
+                  height: 8,
+                  decoration: BoxDecoration(
+                    color: theme.colorScheme.error,
+                    shape: BoxShape.circle,
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ],
+    );
+  }
 
   List<TaskData> _getChartData() {
-    final now = DateTime.now();
-    final today = DateUtils.dateOnly(now); // midnight local
-
-    // Start of week = Monday 00:00 local
-    final startOfWeek = today.subtract(
-      Duration(days: today.weekday - DateTime.monday),
-    );
-    final endOfWeekExclusive = startOfWeek.add(const Duration(days: 7));
-
-    // Start/End for month (end exclusive = 1st of next month 00:00)
-    final startOfMonth = DateTime(today.year, today.month, 1);
-    final endOfMonthExclusive = DateTime(today.year, today.month + 1, 1);
-
-    final start = showWeekView ? startOfWeek : startOfMonth;
-    final endExclusive =
-        showWeekView ? endOfWeekExclusive : endOfMonthExclusive;
+    final range = _getCurrentRange();
 
     final filteredTasks = widget.tasks.where((task) {
-      final due = task.dueDate.toLocal(); // important if coming from UTC
-      return !due.isBefore(start) && due.isBefore(endExclusive);
+      final due = DateUtils.dateOnly(task.dueDate.toLocal());
+      return !due.isBefore(range.start) && due.isBefore(range.endExclusive);
     });
 
     final Map<TaskStatus, int> statusCount = {
@@ -122,6 +252,7 @@ class _TasksCircularChartState extends State<TasksCircularChart>
               const SizedBox(width: 10),
             ],
           ),
+          _buildPeriodNavigation(widget.theme),
           const SizedBox(height: 8),
           Text(
             'Breakdown by status',

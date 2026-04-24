@@ -7,12 +7,12 @@ class AnimatedGradientText extends StatelessWidget {
   final Animation<double> animation;
 
   const AnimatedGradientText({
-    Key? key,
+    super.key,
     required this.text,
     required this.colors,
     this.style,
     required this.animation,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {

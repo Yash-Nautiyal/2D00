@@ -57,9 +57,9 @@ List<Task> getFilteredTasks(int tabIndex, List<Task> sortedTasks) {
   final now = DateTime.now();
   final today = DateTime(now.year, now.month, now.day);
   final tomorrow = today.add(const Duration(days: 1));
-  final weekStart = today.subtract(Duration(days: today.weekday - 1));
-  final weekEnd = weekStart.add(const Duration(days: 7));
-  final monthStart = DateTime(now.year, now.month, 1);
+  final weekEnd = today
+      .subtract(Duration(days: today.weekday - 1))
+      .add(const Duration(days: 7));
   final monthEnd = DateTime(now.year, now.month + 1, 1);
 
   switch (tabIndex) {
@@ -70,7 +70,8 @@ List<Task> getFilteredTasks(int tabIndex, List<Task> sortedTasks) {
           task.dueDate.month,
           task.dueDate.day,
         );
-        return taskDate == today && task.status != TaskStatus.completed;
+        return taskDate.isBefore(today.add(const Duration(days: 1))) &&
+            task.status != TaskStatus.completed;
       }).toList();
     case 1: // Tomorrow
       return sortedTasks.where((task) {
@@ -79,7 +80,8 @@ List<Task> getFilteredTasks(int tabIndex, List<Task> sortedTasks) {
           task.dueDate.month,
           task.dueDate.day,
         );
-        return taskDate == tomorrow && task.status != TaskStatus.completed;
+        return taskDate.isBefore(tomorrow.add(const Duration(days: 1))) &&
+            task.status != TaskStatus.completed;
       }).toList();
     case 2: // This Week
       return sortedTasks.where((task) {
@@ -88,8 +90,7 @@ List<Task> getFilteredTasks(int tabIndex, List<Task> sortedTasks) {
           task.dueDate.month,
           task.dueDate.day,
         );
-        return taskDate.isAfter(weekStart.subtract(const Duration(days: 1))) &&
-            taskDate.isBefore(weekEnd) &&
+        return taskDate.isBefore(weekEnd) &&
             task.status != TaskStatus.completed;
       }).toList();
     case 3: // This Month
@@ -99,8 +100,7 @@ List<Task> getFilteredTasks(int tabIndex, List<Task> sortedTasks) {
           task.dueDate.month,
           task.dueDate.day,
         );
-        return taskDate.isAfter(monthStart.subtract(const Duration(days: 1))) &&
-            taskDate.isBefore(monthEnd) &&
+        return taskDate.isBefore(monthEnd) &&
             task.status != TaskStatus.completed;
       }).toList();
     case 4: // Completed
@@ -280,7 +280,7 @@ List<Task> applyFilters(
         filtered
             .where(
               (task) =>
-                  filters.selectedTags.every((tag) => task.tags.contains(tag)),
+                  filters.selectedTags.any((tag) => task.tags.contains(tag)),
             )
             .toList();
   }
@@ -323,7 +323,7 @@ Future<void> updateTaskStatusOnServer(String taskId, String status) async {
       params: {'tid': taskId, 'new_status': status},
     );
   } catch (e) {
-    print('Error updating task status: $e');
+    // print('Error updating task status: $e');
     throw Exception('Failed to update task status');
   }
 }
@@ -334,16 +334,16 @@ Future<void> updateSubtaskStatusOnServer(
   bool isCompleted,
 ) async {
   try {
-    final up = await Supabase.instance.client.rpc(
+    await Supabase.instance.client.rpc(
       'set_subtask_status',
       params: {'p_sid': subtaskId.trim(), 'p_completed': isCompleted},
     );
-    print('rows affected: ${up}');
-    print(
-      " Subtask status updated: $isCompleted for subtask with ID $subtaskId",
-    );
+    // print('rows affected: ${up}');
+    // print(
+    //   " Subtask status updated: $isCompleted for subtask with ID $subtaskId",
+    // );
   } catch (e) {
-    print('Error updating subtask status: $e');
+    // print('Error updating subtask status: $e');
     throw Exception('Failed to update subtask status');
   }
 }
@@ -355,7 +355,7 @@ Future<void> deleteSubtaskOnServer(String subtaskId) async {
       params: {'sid': subtaskId},
     );
   } catch (e) {
-    print('Error deleting subtask: $e');
+    // print('Error deleting subtask: $e');
     throw Exception('Failed to delete subtask');
   }
 }

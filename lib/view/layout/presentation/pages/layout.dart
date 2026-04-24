@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:custom_refresh_indicator/custom_refresh_indicator.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart' show BlocProvider, ReadContext;
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -9,7 +12,14 @@ import 'package:task_app/view/dashboard/presentation/pages/dashboard_view.dart';
 import 'package:task_app/view/taskList/presentation/pages/task_list.dart';
 
 class Layout extends StatefulWidget {
-  const Layout({super.key});
+  final int initialIndex;
+  final String? initialHighlightTaskId;
+
+  const Layout({
+    super.key,
+    this.initialIndex = 0,
+    this.initialHighlightTaskId,
+  });
 
   @override
   State<Layout> createState() => _LayoutState();
@@ -17,11 +27,11 @@ class Layout extends StatefulWidget {
 
 class _LayoutState extends State<Layout> {
   final _taskRepository = TaskRepositoryImpl();
-  int _currentIndex = 0;
+  late int _currentIndex;
   late final List<Widget> _pages;
   String? _highlightedTaskId;
   late String userId = '';
-  late User? user = null;
+  User? user;
   late DashboardBloc _dashboardBloc;
   void _onPageChanged(int index, String? taskId) {
     setState(() {
@@ -37,6 +47,8 @@ class _LayoutState extends State<Layout> {
   @override
   void initState() {
     super.initState();
+    _currentIndex = widget.initialIndex;
+    _highlightedTaskId = widget.initialHighlightTaskId;
     _dashboardBloc = DashboardBloc(taskRepository: _taskRepository);
     _pages = [
       DashboardView(onPageChanged: _onPageChanged, userId: userId, user: user),
@@ -77,6 +89,32 @@ class _LayoutState extends State<Layout> {
     super.dispose();
   }
 
+  Future<void> _refreshTasks() async {
+    if (userId.isEmpty) return;
+
+    final completer = Completer<void>();
+    late final StreamSubscription<DashboardState> subscription;
+
+    subscription = _dashboardBloc.stream.listen((state) {
+      if (state is DashboardDataLoadedState ||
+          state is DashboardDataErrorState) {
+        if (!completer.isCompleted) {
+          completer.complete();
+        }
+        subscription.cancel();
+      }
+    });
+
+    _dashboardBloc.add(DashboardLoadTasksEvent(userId: userId));
+
+    await completer.future.timeout(
+      const Duration(seconds: 10),
+      onTimeout: () {
+        subscription.cancel();
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -93,15 +131,21 @@ class _LayoutState extends State<Layout> {
     }
     return BlocProvider.value(
       value: _dashboardBloc,
-      child: Scaffold(
-        extendBodyBehindAppBar: true,
-        appBar: HomeAppBar(
-          theme: theme,
-          dashboardPage: true,
-          currentIndex: _currentIndex,
-          onPageChanged: _onPageChanged,
+      child: ScrollConfiguration(
+        behavior: const MaterialScrollBehavior().copyWith(overscroll: false),
+        child: CustomMaterialIndicator(
+          onRefresh: _refreshTasks,
+          child: Scaffold(
+            extendBodyBehindAppBar: true,
+            appBar: HomeAppBar(
+              theme: theme,
+              dashboardPage: true,
+              currentIndex: _currentIndex,
+              onPageChanged: _onPageChanged,
+            ),
+            body: _pages[_currentIndex],
+          ),
         ),
-        body: _pages[_currentIndex],
       ),
     );
   }

@@ -1,5 +1,6 @@
-import 'package:confetti/confetti.dart';
 import 'package:flutter/material.dart';
+import 'package:confetti/confetti.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:task_app/core/actions/task_actions.dart'
     show getPriorityTask, getSortedTasks, showAddTaskDialogWrapper;
@@ -8,15 +9,12 @@ import 'package:task_app/core/common/components/custom_loader.dart'
 import 'package:task_app/core/common/components/dialog/snackbar_dialog.dart'
     show SnackbarType, showAnimatedSnackbar;
 import 'package:task_app/core/data/models/task_model.dart';
-import 'package:task_app/view/dashboard/presentation/bloc/dashboard_bloc.dart';
-import 'package:task_app/view/dashboard/presentation/widgets/db_add_button.dart';
-import 'package:task_app/view/dashboard/presentation/widgets/db_filters.dart';
-import 'package:task_app/view/dashboard/presentation/widgets/db_header.dart';
-import 'package:task_app/view/dashboard/presentation/widgets/db_tab_bar.dart';
-import 'package:task_app/view/dashboard/presentation/widgets/charts/task_distribution_chart.dart';
-import 'package:task_app/view/dashboard/presentation/widgets/charts/tasks_circular_chart.dart';
-import 'package:task_app/view/dashboard/presentation/widgets/db_task_list.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
+
+import '../widgets/db_tab_bar.dart';
+import '../widgets/sections/chart_section.dart';
+import '../widgets/sections/task_section.dart';
+import '../widgets/sections/header_section.dart';
+import '../../presentation/bloc/dashboard_bloc.dart';
 
 class DashboardView extends StatefulWidget {
   final Function(int, String?) onPageChanged;
@@ -163,44 +161,14 @@ class _DashboardViewState extends State<DashboardView>
                     controller: _scrollController,
                     slivers: [
                       // Header Section (Stationary)
-                      SliverToBoxAdapter(
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 20.0,
-                          ).copyWith(top: 130),
-                          child: Column(
-                            children: [
-                              const SizedBox(height: 10),
-                              DbHeader(
-                                theme: theme,
-                                controller: _controller,
-                                userFirstName:
-                                    widget.user != null
-                                        ? '${widget.user?.userMetadata?['display_name'].toString().split(' ')[0].toString()}'
-                                        : '',
-                              ),
-                              const SizedBox(height: 20),
-                              DbFilters(
-                                theme: theme,
-                                allTasks: state.alltasks,
-                                currentFilters: state.currentFilters,
-                                onFiltersChanged: (newFilters) {
-                                  context.read<DashboardBloc>().add(
-                                    DashboardUpdateFiltersEvent(
-                                      filters: newFilters,
-                                    ),
-                                  );
-                                },
-                              ),
-                              DbAddButton(
-                                theme: theme,
-                                onPressed: _showAddTaskDialog,
-                              ),
-                            ],
-                          ),
-                        ),
+                      HeaderSection(
+                        theme: theme,
+                        controller: _controller,
+                        user: widget.user,
+                        allTasks: state.alltasks,
+                        currentFilters: state.currentFilters,
+                        showAddTaskDialog: _showAddTaskDialog,
                       ),
-
                       // Persistent Tab Bar
                       SliverPersistentHeader(
                         pinned: true,
@@ -226,93 +194,23 @@ class _DashboardViewState extends State<DashboardView>
                       ),
 
                       // Tasks Section (Affected by tabs and filters)
-                      SliverToBoxAdapter(
-                        child: AnimatedBuilder(
-                          animation: _tabController,
-                          builder: (context, child) {
-                            return Padding(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 4.0,
-                              ),
-                              child: DbTaskList(
-                                scrollController: _scrollController,
-                                theme: theme,
-                                filteredTasks: sortedTasks,
-                                prioritytask: priorityTask,
-                                showAllTasks: _showAllTasks,
-                                toggleTaskList: _toggleTaskList,
-                                expandController: _expandController,
-                                showAddTaskDialog:
-                                    (task) => _showAddTaskDialog(
-                                      task: task,
-                                      isEdit: true,
-                                    ),
-                                onDeleteTask: (taskId) async {
-                                  context.read<DashboardBloc>().add(
-                                    DashboardDeleteTaskEvent(
-                                      taskId: taskId,
-                                      userId: widget.userId,
-                                    ),
-                                  );
-                                },
-                                onCompleteTask: (taskId, value) {
-                                  context.read<DashboardBloc>().add(
-                                    DashboardUpdateTaskStatusEvent(
-                                      taskId: taskId,
-                                      userId: widget.userId,
-                                      isCompleted: value,
-                                    ),
-                                  );
-                                },
-                                onCompleteSubtask: (
-                                  taskId,
-                                  subTaskId,
-                                  isCompleted,
-                                ) {
-                                  context.read<DashboardBloc>().add(
-                                    DashboardUpdateSubTaskStatusEvent(
-                                      taskId: taskId,
-                                      subtaskId: subTaskId,
-                                      userId: widget.userId,
-                                      isCompleted: isCompleted,
-                                    ),
-                                  );
-                                },
-                                onDeleteSubtask: (subtaskId, taskId) {
-                                  context.read<DashboardBloc>().add(
-                                    DashboardDeleteSubTaskEvent(
-                                      taskId: taskId,
-                                      subtaskId: subtaskId,
-                                      userId: widget.userId,
-                                    ),
-                                  );
-                                },
-                              ),
-                            );
-                          },
-                        ),
+                      TaskSection(
+                        userId: widget.userId,
+                        tabController: _tabController,
+                        scrollController: _scrollController,
+                        theme: theme,
+                        sortedTasks: sortedTasks,
+                        priorityTask: priorityTask,
+                        showAllTasks: _showAllTasks,
+                        toggleTaskList: _toggleTaskList,
+                        showAddTaskDialog: _showAddTaskDialog,
+                        expandController: _expandController,
                       ),
-
                       // Charts Section (Stationary)
-                      SliverToBoxAdapter(
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 20.0,
-                          ).copyWith(bottom: 20),
-                          child: Column(
-                            children: [
-                              TasksCircularChart(
-                                theme: theme,
-                                tasks: state.alltasks,
-                              ),
-                              const SizedBox(height: 20),
-                              TaskDistributionChart(
-                                tasks: state.alltasks,
-                                navigationToTaskList: widget.onPageChanged,
-                              ),
-                            ],
-                          ),
-                        ),
+                      ChartSection(
+                        theme: theme,
+                        tasks: state.alltasks,
+                        onPageChanged: widget.onPageChanged,
                       ),
                     ],
                   );

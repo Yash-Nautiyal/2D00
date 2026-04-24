@@ -154,8 +154,16 @@ class _AnimatedSnackbarState extends State<AnimatedSnackbar>
 void showAnimatedSnackbar(
   BuildContext context,
   String message,
-  SnackbarType type,
+  SnackbarType type, {
+  OverlayState? overlayState,
+}
 ) {
+  final resolvedOverlay =
+      overlayState ??
+      Overlay.maybeOf(context, rootOverlay: true) ??
+      Navigator.maybeOf(context, rootNavigator: true)?.overlay;
+  if (resolvedOverlay == null) return;
+
   OverlayEntry? overlayEntry;
 
   overlayEntry = OverlayEntry(
@@ -169,5 +177,5 @@ void showAnimatedSnackbar(
         ),
   );
 
-  Overlay.of(context).insert(overlayEntry);
+  resolvedOverlay.insert(overlayEntry);
 }

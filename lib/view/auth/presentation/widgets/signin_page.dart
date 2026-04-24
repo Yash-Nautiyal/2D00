@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:task_app/core/common/components/custom_textbutton.dart';
 import 'package:task_app/core/common/components/custom_textfield.dart';
 import 'package:task_app/core/common/components/dialog/snackbar_dialog.dart';
+import 'package:task_app/core/navigation/app_routes.dart';
+import 'package:task_app/core/navigation/navigation_service.dart';
 import 'package:task_app/view/auth/presentation/bloc/auth_bloc.dart'
     show
         AuthBloc,
@@ -11,9 +13,6 @@ import 'package:task_app/view/auth/presentation/bloc/auth_bloc.dart'
         AuthSignInRequested,
         AuthState,
         AuthSuccessState;
-import 'package:task_app/view/auth/presentation/widgets/forgot_password.dart';
-import 'package:task_app/view/auth/presentation/widgets/signup_page.dart';
-import 'package:task_app/view/layout/presentation/pages/layout.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class AuthPage extends StatefulWidget {
@@ -38,6 +37,7 @@ class _AuthPageState extends State<AuthPage> {
 
   void _onLoginPressed() {
     if (!_formKey.currentState!.validate()) return;
+    FocusScope.of(context).unfocus();
     context.read<AuthBloc>().add(
       AuthSignInRequested(
         email: _emailController.text.trim(),
@@ -54,18 +54,19 @@ class _AuthPageState extends State<AuthPage> {
       listenWhen: (previous, current) => current is AuthListenState,
       listener: (context, state) {
         if (state is AuthSuccessState) {
-          Navigator.pushAndRemoveUntil(
-            context,
-            MaterialPageRoute(builder: (_) => Layout()),
-            (route) => false,
-          );
-          showAnimatedSnackbar(
-            context,
-            "Success Sign in",
-            SnackbarType.success,
-          );
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (!mounted) return;
+            final navigatorState = NavigationService.navigatorKey.currentState;
+            NavigationService.navigatePostAuthSuccess(context);
+            showAnimatedSnackbar(
+              context,
+              "Success Sign in",
+              SnackbarType.success,
+              overlayState: navigatorState?.overlay,
+            );
+          });
         } else if (state is AuthError) {
-          showAnimatedSnackbar(context, "Error Sign in", SnackbarType.error);
+          showAnimatedSnackbar(context, state.message, SnackbarType.error);
         }
       },
       child: Form(
@@ -87,11 +88,7 @@ class _AuthPageState extends State<AuthPage> {
                   ),
                 ),
                 GestureDetector(
-                  onTap:
-                      () => Navigator.push(
-                        context,
-                        MaterialPageRoute(builder: (_) => SignupPage()),
-                      ),
+                  onTap: () => Navigator.pushNamed(context, AppRoutes.signUp),
                   child: Text(
                     "Sign up to Get started!",
                     style: theme.textTheme.titleMedium?.copyWith(
@@ -107,11 +104,7 @@ class _AuthPageState extends State<AuthPage> {
               theme: theme,
               hintText: "Email address",
               labelText: "Email Address",
-              onchange: (text) {
-                setState(() {
-                  _emailController.text = text;
-                });
-              },
+              onchange: (text) {},
               keyboardType: TextInputType.emailAddress,
               validator: (value) {
                 if (value == null || value.trim().isEmpty) {
@@ -127,11 +120,7 @@ class _AuthPageState extends State<AuthPage> {
               keyboardType: TextInputType.visiblePassword,
               controller: _passwordController,
               isPasswordVisible: _isPasswordVisible,
-              onchange: (text) {
-                setState(() {
-                  _passwordController.text = text;
-                });
-              },
+              onchange: (text) {},
               theme: theme,
               hintText: "Password",
               labelText: "6+ characters",
@@ -155,12 +144,8 @@ class _AuthPageState extends State<AuthPage> {
               alignment: Alignment.centerRight,
               child: GestureDetector(
                 onTap:
-                    () => Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => ForgotPassword(theme: theme),
-                      ),
-                    ),
+                    () =>
+                        Navigator.pushNamed(context, AppRoutes.forgotPassword),
                 child: Text(
                   "Forgot password?",
                   style: theme.textTheme.bodyMedium,

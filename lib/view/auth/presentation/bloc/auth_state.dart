@@ -38,3 +38,10 @@ class AuthSuccessState extends AuthListenState {
   @override
   List<Object?> get props => [message];
 }
+
+class AuthSuccessResetPasswordState extends AuthListenState {
+  final String message;
+  AuthSuccessResetPasswordState(this.message);
+  @override
+  List<Object?> get props => [message];
+}

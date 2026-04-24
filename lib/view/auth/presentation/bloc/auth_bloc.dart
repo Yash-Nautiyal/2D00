@@ -89,7 +89,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       }
     } catch (e) {
       final errorMessage = (e is AuthException) ? e.message : e.toString();
-      emit(AuthError('Sign-in failed: $errorMessage'));
+      emit(AuthError(errorMessage));
       emit(Unauthenticated());
     }
   }
@@ -122,7 +122,11 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
         emit(Unauthenticated());
       }
     } catch (e) {
-      emit(AuthError('Sign-up failed: ${e.toString()}'));
+      if (e is AuthException) {
+        emit(AuthError(e.message));
+      } else {
+        emit(AuthError('Sign-up failed: ${e.toString()}'));
+      }
       emit(Unauthenticated());
     }
   }
@@ -143,10 +147,18 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   FutureOr<void> _onResetPasswordRequested(
     AuthResetPasswordRequested event,
     Emitter<AuthState> emit,
-  ) {
+  ) async {
     emit(AuthLoading());
-    try {} catch (e) {
-      emit(AuthError('Reset password failed: ${e.toString()}'));
+    try {
+      await Supabase.instance.client.auth.resetPasswordForEmail(
+        event.email,
+        redirectTo: 'taskapp://reset-password',
+      );
+      emit(AuthSuccessResetPasswordState('Password reset email sent'));
+      emit(Unauthenticated());
+    } catch (e) {
+      final errorMessage = (e is AuthException) ? e.message : e.toString();
+      emit(AuthError('Reset password failed: $errorMessage'));
       emit(Unauthenticated());
     }
   }

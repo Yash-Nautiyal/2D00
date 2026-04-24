@@ -3,10 +3,9 @@ import 'package:task_app/core/common/components/custom_textbutton.dart';
 import 'package:task_app/core/common/components/custom_textfield.dart';
 import 'package:task_app/core/common/components/dialog/snackbar_dialog.dart'
     show SnackbarType, showAnimatedSnackbar;
+import 'package:task_app/core/navigation/navigation_service.dart';
 import 'package:task_app/view/auth/presentation/bloc/auth_bloc.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:task_app/view/layout/presentation/pages/layout.dart'
-    show Layout;
 
 class SignupPage extends StatefulWidget {
   const SignupPage({super.key});
@@ -35,18 +34,10 @@ class _SignupPageState extends State<SignupPage> {
         listenWhen: (previous, current) => current is AuthListenState,
         listener: (context, state) {
           if (state is AuthError) {
-            showAnimatedSnackbar(
-              context,
-              "Failed to sign up",
-              SnackbarType.error,
-            );
+            showAnimatedSnackbar(context, state.message, SnackbarType.error);
           }
           if (state is AuthSuccessState) {
-            Navigator.pushAndRemoveUntil(
-              context,
-              MaterialPageRoute(builder: (_) => Layout()),
-              (route) => false,
-            );
+            NavigationService.navigatePostAuthSuccess(context);
             showAnimatedSnackbar(context, state.message, SnackbarType.success);
           }
         },
@@ -90,11 +81,7 @@ class _SignupPageState extends State<SignupPage> {
                   theme: theme,
                   hintText: "",
                   labelText: "First Name",
-                  onchange: (text) {
-                    setState(() {
-                      firstnameController.text = text;
-                    });
-                  },
+                  onchange: (text) {},
                   keyboardType: TextInputType.text,
                   validator: (value) {
                     if (value == null || value.trim().isEmpty) {
@@ -110,11 +97,7 @@ class _SignupPageState extends State<SignupPage> {
                   theme: theme,
                   hintText: "",
                   labelText: "Last Name",
-                  onchange: (text) {
-                    setState(() {
-                      lastnameController.text = text;
-                    });
-                  },
+                  onchange: (text) {},
                   keyboardType: TextInputType.text,
                   validator: (value) {
                     if (value == null || value.trim().isEmpty) {
@@ -130,11 +113,7 @@ class _SignupPageState extends State<SignupPage> {
                   theme: theme,
                   hintText: "",
                   labelText: "Email Address",
-                  onchange: (text) {
-                    setState(() {
-                      emailController.text = text;
-                    });
-                  },
+                  onchange: (text) {},
                   keyboardType: TextInputType.emailAddress,
                   validator: (value) {
                     if (value == null || value.trim().isEmpty) {
@@ -154,11 +133,7 @@ class _SignupPageState extends State<SignupPage> {
                   keyboardType: TextInputType.visiblePassword,
                   controller: passwordController,
                   isPasswordVisible: isPasswordVisible,
-                  onchange: (text) {
-                    setState(() {
-                      passwordController.text = text;
-                    });
-                  },
+                  onchange: (text) {},
                   theme: theme,
                   hintText: "Password",
                   labelText: "6+ characters",

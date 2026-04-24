@@ -1,11 +1,11 @@
-import 'dart:ui';
-
 import 'package:flutter/material.dart';
 import 'package:task_app/core/common/components/dialog/slide_dialog.dart';
+import 'package:task_app/core/navigation/navigation_service.dart';
 import 'package:task_app/core/theme/app_pallete.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:task_app/core/common/notification/fcm_service.dart';
 import 'package:task_app/view/auth/presentation/bloc/auth_bloc.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:task_app/view/home/presentation/pages/home_view.dart';
 
 class ProfileDialog extends StatelessWidget {
   final ThemeData theme;
@@ -29,6 +29,29 @@ class ProfileDialog extends StatelessWidget {
       theme: theme,
       title: "Profile",
       isProfile: true,
+      onDeleteAccount: () async {
+        try {
+          await FCMService.instance.removeCurrentTokenMapping();
+        } catch (_) {}
+
+        final response = await Supabase.instance.client.functions.invoke(
+          'delete_user_account',
+        );
+
+        if (response.status != 200) {
+          final payload = response.data;
+          final message =
+              payload is Map<String, dynamic> && payload['error'] != null
+                  ? payload['error'].toString()
+                  : 'Failed to delete account';
+          throw Exception(message);
+        }
+
+        // User may already be gone on backend; clear local session only.
+        await Supabase.instance.client.auth.signOut(scope: SignOutScope.local);
+      },
+      onDeleteSuccess:
+          () => NavigationService.navigateToPublicHomeAndClearStack(context),
       child: Column(
         children: [
           const SizedBox(height: 60),
@@ -82,13 +105,10 @@ class ProfileDialog extends StatelessWidget {
             child: ElevatedButton(
               onPressed: () {
                 context.read<AuthBloc>().add(AuthSignOutRequested());
-                Navigator.of(context).pushAndRemoveUntil(
-                  MaterialPageRoute(builder: (_) => HomeView()),
-                  (route) => false,
-                );
+                NavigationService.navigateToPublicHomeAndClearStack(context);
               },
               style: ElevatedButton.styleFrom(
-                backgroundColor: AppPallete.errorLight.withOpacity(0.8),
+                backgroundColor: AppPallete.errorLight.withValues(alpha: 0.8),
                 foregroundColor: AppPallete.errorLight,
                 minimumSize: const Size.fromHeight(50),
                 shape: RoundedRectangleBorder(

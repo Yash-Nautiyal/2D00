@@ -35,6 +35,7 @@ class TaskDetailDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Dialog(
+      insetPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 16),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
       child: BlocBuilder<DashboardBloc, DashboardState>(
         bloc: dashboardBloc,
@@ -62,10 +63,7 @@ class TaskDetailDialog extends StatelessWidget {
               color: theme.scaffoldBackgroundColor.withAlpha(200),
               borderRadius: BorderRadius.circular(24),
             ),
-            constraints: BoxConstraints(
-              maxWidth: MediaQuery.of(context).size.width * .85,
-              maxHeight: MediaQuery.of(context).size.height * .8,
-            ),
+            constraints: BoxConstraints(maxWidth: 350, maxHeight: 650),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [

@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
+import 'package:task_app/core/navigation/app_routes.dart';
 
 class ConfirmPage extends StatelessWidget {
-  final ThemeData theme;
-  const ConfirmPage({super.key, required this.theme});
+  const ConfirmPage({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     return Scaffold(
       extendBodyBehindAppBar: true,
       backgroundColor: theme.scaffoldBackgroundColor,
@@ -39,8 +40,10 @@ class ConfirmPage extends StatelessWidget {
 
             GestureDetector(
               onTap:
-                  () =>
-                      Navigator.of(context).popUntil((route) => route.isFirst),
+                  () => Navigator.of(context).pushNamedAndRemoveUntil(
+                    AppRoutes.auth,
+                    (route) => false,
+                  ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [

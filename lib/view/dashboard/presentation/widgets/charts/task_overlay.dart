@@ -48,7 +48,7 @@ class TaskOverlay extends StatelessWidget {
         child: GestureDetector(
           onTap: () {}, // Prevent closing when tapping the container
           child: Container(
-            width: MediaQuery.of(context).size.width * 0.9,
+            width: MediaQuery.sizeOf(context).width * 0.9,
             constraints: const BoxConstraints(maxHeight: 300, maxWidth: 400),
             margin: const EdgeInsets.all(16),
             padding: EdgeInsets.symmetric(vertical: 16),

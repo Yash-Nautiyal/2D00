@@ -1,12 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:task_app/core/common/components/home_appbar.dart'
     show HomeAppBar;
+import 'package:task_app/core/navigation/app_routes.dart';
 import 'package:task_app/view/home/presentation/widgets/home_hero.dart'
     show HomeHero;
 import 'package:task_app/view/home/presentation/widgets/home_minimal.dart'
     show HomeMinimal;
-
-import '../../../auth/presentation/pages/auth_view.dart';
 
 class HomeView extends StatefulWidget {
   const HomeView({super.key});
@@ -26,10 +25,10 @@ class _HomeViewState extends State<HomeView> with TickerProviderStateMixin {
   }
 
   void _scrollListener() {
-    if (_scrollController.offset >= MediaQuery.of(context).size.height &&
+    if (_scrollController.offset >= MediaQuery.sizeOf(context).height &&
         !_showBackToTop) {
       setState(() => _showBackToTop = true);
-    } else if (_scrollController.offset < MediaQuery.of(context).size.height &&
+    } else if (_scrollController.offset < MediaQuery.sizeOf(context).height &&
         _showBackToTop) {
       setState(() => _showBackToTop = false);
     }
@@ -58,10 +57,7 @@ class _HomeViewState extends State<HomeView> with TickerProviderStateMixin {
         theme: theme,
         landingPage: true,
         onPressed: () {
-          Navigator.push(
-            context,
-            MaterialPageRoute(builder: (context) => const AuthView()),
-          );
+          Navigator.pushNamed(context, AppRoutes.auth);
         },
       ),
       extendBodyBehindAppBar: true,

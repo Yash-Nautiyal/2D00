@@ -98,7 +98,7 @@ class _TaskCardState extends State<TaskCard>
           decoration: BoxDecoration(
             color:
                 widget.isHighlighted
-                    ? theme.primaryColor.withOpacity(0.08 * value)
+                    ? theme.primaryColor.withValues(alpha: 0.08 * value)
                     : null,
             border: Border.all(
               color:
@@ -111,7 +111,9 @@ class _TaskCardState extends State<TaskCard>
                 widget.isHighlighted
                     ? [
                       BoxShadow(
-                        color: theme.primaryColor.withOpacity(0.3 * value),
+                        color: theme.primaryColor.withValues(
+                          alpha: 0.3 * value,
+                        ),
                         blurRadius: 8 * value,
                         spreadRadius: 2 * value,
                       ),
@@ -134,7 +136,7 @@ class _TaskCardState extends State<TaskCard>
                     decoration: BoxDecoration(
                       color: getStatusColor(
                         widget.task.status,
-                      ).withOpacity(.15),
+                      ).withValues(alpha: .15),
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: Text(
@@ -280,7 +282,10 @@ class _TaskCardState extends State<TaskCard>
                         IconButton(
                           icon: SvgPicture.asset(
                             'assets/icons/common/solid/ic-solar_pen-bold.svg',
-                            color: theme.colorScheme.primaryContainer,
+                            colorFilter: ColorFilter.mode(
+                              theme.colorScheme.primaryContainer,
+                              BlendMode.srcIn,
+                            ),
                             width: 20,
                           ),
                           onPressed: () => widget.onEdit.call(),
@@ -288,7 +293,10 @@ class _TaskCardState extends State<TaskCard>
                         IconButton(
                           icon: SvgPicture.asset(
                             'assets/icons/common/solid/ic-solar_trash-bin-trash-bold.svg',
-                            color: theme.colorScheme.error,
+                            colorFilter: ColorFilter.mode(
+                              theme.colorScheme.error,
+                              BlendMode.srcIn,
+                            ),
                             width: 20,
                           ),
                           onPressed: () => _deleteSubtask(subtask.id),
@@ -309,8 +317,11 @@ class _TaskCardState extends State<TaskCard>
                         if (widget.task.status == TaskStatus.completed)
                           Container(
                             decoration: BoxDecoration(
-                              color: AppPallete.successLight.withOpacity(
-                                theme.brightness == Brightness.dark ? 0.2 : .3,
+                              color: AppPallete.successLight.withValues(
+                                alpha:
+                                    theme.brightness == Brightness.dark
+                                        ? 0.2
+                                        : .3,
                               ),
                               borderRadius: BorderRadius.circular(13),
                             ),
@@ -322,7 +333,10 @@ class _TaskCardState extends State<TaskCard>
                               children: [
                                 SvgPicture.asset(
                                   'assets/icons/arrow/ic-solid-check-one.svg',
-                                  color: AppPallete.successMain,
+                                  colorFilter: ColorFilter.mode(
+                                    AppPallete.successMain,
+                                    BlendMode.srcIn,
+                                  ),
                                   width: 20,
                                 ),
                                 const SizedBox(width: 6),
@@ -374,7 +388,10 @@ class _TaskCardState extends State<TaskCard>
                       IconButton(
                         icon: SvgPicture.asset(
                           'assets/icons/common/solid/ic-solar_pen-bold.svg',
-                          color: theme.colorScheme.primaryContainer,
+                          colorFilter: ColorFilter.mode(
+                            theme.colorScheme.primaryContainer,
+                            BlendMode.srcIn,
+                          ),
                           width: 20,
                         ),
                         onPressed: () => widget.onEdit.call(),
@@ -383,7 +400,10 @@ class _TaskCardState extends State<TaskCard>
                       IconButton(
                         icon: SvgPicture.asset(
                           'assets/icons/common/solid/ic-solar_trash-bin-trash-bold.svg',
-                          color: theme.colorScheme.error,
+                          colorFilter: ColorFilter.mode(
+                            theme.colorScheme.error,
+                            BlendMode.srcIn,
+                          ),
                           width: 20,
                         ),
                         onPressed: _deleteTask,
