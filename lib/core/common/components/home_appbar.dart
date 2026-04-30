@@ -2,6 +2,7 @@ import 'dart:ui';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:task_app/core/common/components/header/profile.dart';
 import 'package:task_app/core/common/components/header/settings/settings.dart';
 
@@ -38,6 +39,30 @@ class _HomeAppBarState extends State<HomeAppBar> with TickerProviderStateMixin {
   )..repeat();
 
   final Tween<double> turnsTween = Tween<double>(begin: 0, end: 1);
+
+  String _extractInitials() {
+    final user = Supabase.instance.client.auth.currentUser;
+    final metadata = user?.userMetadata ?? const <String, dynamic>{};
+
+    final displayName = (metadata['display_name'] ?? '').toString().trim();
+    if (displayName.isNotEmpty) {
+      final parts = displayName
+          .split(RegExp(r'\s+'))
+          .where((p) => p.isNotEmpty);
+      final list = parts.toList();
+      if (list.length >= 2) {
+        return '${list.first[0]}${list.last[0]}'.toUpperCase();
+      }
+      return list.first[0].toUpperCase();
+    }
+
+    final email = (user?.email ?? '').trim();
+    if (email.isNotEmpty) {
+      return email[0].toUpperCase();
+    }
+
+    return 'U';
+  }
 
   @override
   void initState() {
@@ -195,7 +220,16 @@ class _HomeAppBarState extends State<HomeAppBar> with TickerProviderStateMixin {
                       padding: const EdgeInsets.all(2),
                       child: CircleAvatar(
                         backgroundColor: widget.theme.scaffoldBackgroundColor,
-                        child: CircleAvatar(radius: 14),
+                        child: CircleAvatar(
+                          radius: 14,
+                          child: Text(
+                            _extractInitials(),
+                            style: widget.theme.textTheme.bodySmall?.copyWith(
+                              fontWeight: FontWeight.w700,
+                              color: widget.theme.primaryColor,
+                            ),
+                          ),
+                        ),
                       ),
                     ),
                   ),

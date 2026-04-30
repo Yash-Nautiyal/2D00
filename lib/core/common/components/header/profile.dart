@@ -12,6 +12,25 @@ class ProfileDialog extends StatelessWidget {
 
   const ProfileDialog({super.key, required this.theme});
 
+  String _buildInitials({required String displayName, required String email}) {
+    final display = displayName.trim();
+    if (display.isNotEmpty) {
+      final parts = display.split(RegExp(r'\s+')).where((p) => p.isNotEmpty);
+      final list = parts.toList();
+      if (list.length >= 2) {
+        return '${list.first[0]}${list.last[0]}'.toUpperCase();
+      }
+      return list.first[0].toUpperCase();
+    }
+
+    final safeEmail = email.trim();
+    if (safeEmail.isNotEmpty) {
+      return safeEmail[0].toUpperCase();
+    }
+
+    return 'P';
+  }
+
   @override
   Widget build(BuildContext context) {
     final authState = context.watch<AuthBloc>().state;
@@ -24,6 +43,8 @@ class ProfileDialog extends StatelessWidget {
       name = authState.user.userMetadata?['display_name'] ?? '';
       email = authState.user.email ?? '';
     }
+
+    final initials = _buildInitials(displayName: name, email: email);
 
     return SlideDialog(
       theme: theme,
@@ -59,8 +80,8 @@ class ProfileDialog extends StatelessWidget {
             alignment: Alignment.center,
             children: [
               Container(
-                width: 100,
-                height: 100,
+                width: 85,
+                height: 85,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   gradient: SweepGradient(
@@ -80,11 +101,15 @@ class ProfileDialog extends StatelessWidget {
                 ),
               ),
               CircleAvatar(
-                radius: 47,
-                child: Text(
-                  name != "" ? name[0] : "P",
-                  style: theme.textTheme.displaySmall?.copyWith(
-                    color: theme.primaryColor,
+                backgroundColor: theme.scaffoldBackgroundColor,
+                radius: 41,
+                child: CircleAvatar(
+                  radius: 39,
+                  child: Text(
+                    initials,
+                    style: theme.textTheme.displaySmall?.copyWith(
+                      color: theme.primaryColor,
+                    ),
                   ),
                 ),
               ),

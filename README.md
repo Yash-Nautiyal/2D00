@@ -27,12 +27,13 @@ Each authenticated user can manage tasks with metadata such as due date/time, pr
 
 ## Screenshots
 
-Add screenshots or GIF demos here:
+Play Store-style preview images:
 
-- `assets/screenshots/home.png`
-- `assets/screenshots/dashboard.png`
-- `assets/screenshots/task-list.png`
-- `assets/screenshots/add-task.png`
+![2DOO Screenshot 1](assets/screenshots/Screenshot1.png)
+![2DOO Screenshot 2](assets/screenshots/Screenshot2.png)
+![2DOO Screenshot 3](assets/screenshots/Screenshot3.png)
+![2DOO Screenshot 4](assets/screenshots/Screenshot4.png)
+![2DOO Screenshot 5](assets/screenshots/Screenshot5.png)
 
 ## Key Features
 

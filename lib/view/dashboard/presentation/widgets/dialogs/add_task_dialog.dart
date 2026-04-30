@@ -155,14 +155,17 @@ class _AddTaskDialogState extends State<AddTaskDialog> {
     }
 
     final now = DateTime.now();
+    final bool isCompletedTask = _selectedStatus == TaskStatus.completed;
+    final bool shouldRecomputeStatus = subtasksChanged || !isCompletedTask;
+
     final nextStatus =
-        subtasksChanged
+        shouldRecomputeStatus
             ? (_selectedDateTime!.isBefore(now)
                 ? TaskStatus.overdue
                 : TaskStatus.inProgress)
             : _selectedStatus;
     final nextCompletedAt =
-        subtasksChanged ? null : widget.task?.completedAt;
+        shouldRecomputeStatus ? null : widget.task?.completedAt;
 
     final tags = _stringTagController.getTags!.map((tag) => tag).toList();
     final task = Task(

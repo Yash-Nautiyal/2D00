@@ -45,5 +45,9 @@ app.*.map.json
 /android/app/release
 /android/key.properties
 
+
 .env
 config.json
+
+.crashlytics/
+.kotlin/
