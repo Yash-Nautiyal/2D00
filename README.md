@@ -29,7 +29,7 @@ Each authenticated user can manage tasks with metadata such as due date/time, pr
 
 Play Store-style preview strip:
 
-<p align="center">
+<p align="start">
   <img src="assets/screenshots/Screenshot1.png" alt="2DOO Screenshot 1" width="180" />
   <img src="assets/screenshots/Screenshot2.png" alt="2DOO Screenshot 2" width="180" />
   <img src="assets/screenshots/Screenshot3.png" alt="2DOO Screenshot 3" width="180" />
