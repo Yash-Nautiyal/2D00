@@ -27,13 +27,15 @@ Each authenticated user can manage tasks with metadata such as due date/time, pr
 
 ## Screenshots
 
-Play Store-style preview images:
+Play Store-style preview strip:
 
-![2DOO Screenshot 1](assets/screenshots/Screenshot1.png)
-![2DOO Screenshot 2](assets/screenshots/Screenshot2.png)
-![2DOO Screenshot 3](assets/screenshots/Screenshot3.png)
-![2DOO Screenshot 4](assets/screenshots/Screenshot4.png)
-![2DOO Screenshot 5](assets/screenshots/Screenshot5.png)
+<p align="center">
+  <img src="assets/screenshots/Screenshot1.png" alt="2DOO Screenshot 1" width="180" />
+  <img src="assets/screenshots/Screenshot2.png" alt="2DOO Screenshot 2" width="180" />
+  <img src="assets/screenshots/Screenshot3.png" alt="2DOO Screenshot 3" width="180" />
+  <img src="assets/screenshots/Screenshot4.png" alt="2DOO Screenshot 4" width="180" />
+  <img src="assets/screenshots/Screenshot5.png" alt="2DOO Screenshot 5" width="180" />
+</p>
 
 ## Key Features
 
