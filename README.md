@@ -3,7 +3,7 @@
 Mobile-first productivity app for planning, tracking, and completing tasks with a clean, minimal interface.
 
 
-<a href="[[[https://play.google.com/store/apps/details?id=com.avjindersinghsekhon.minimaltodo&utm_source=global_co&utm_medium=prtnr&utm_content=Mar2515&utm_campaign=PartBadge&pcampaignid=MKT-AC-global-none-all-co-pr-py-PartBadges-Oct1515-1](https://play.google.com/store/apps/details?id=tech.app2doo)](https://play.google.com/store/apps/details?id=tech.app2doo&pcampaignid=web_share](https://play.google.com/store/apps/details?id=tech.app2doo))">
+<a href="https://play.google.com/store/apps/details?id=tech.app2doo&pcampaignid=web_share">
 <img alt="Get it on Google Play" src="https://play.google.com/intl/en_us/badges/images/apps/en-play-badge.png" height="50px"/>
 </a>
 
