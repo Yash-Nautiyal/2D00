@@ -1,4 +1,4 @@
-// Deployed copy as of 5 Dec 2026. Called by the pg_cron job daily_digest_0800_ist (no JWT, so
+// Deployed copy as of 18 Dec 2026. Sends only to tokens with daily_summary = true. Called by the pg_cron job daily_digest_0800_ist (no JWT, so
 // deploy with --no-verify-jwt). Env: TASK_WEBHOOK_SECRET, GOOGLE_SERVICE_ACCOUNT, optional
 // FCM_PROJECT_ID, ANDROID_CHANNEL_ID.
 // functions/daily-digest/index.ts  (HTTP v1, hardened + test modes)
@@ -229,8 +229,8 @@ serve(async (req)=>{
     const supabase = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
     const { startUTC, endUTC } = istDayBounds(istNow);
     const nowISO = new Date().toISOString();
-    // Users with tokens (or filtered)
-    const { data: rows, error: uerr } = await supabase.from("user_device_tokens").select("user_id").not("user_id", "is", null);
+    // Users with a token that has Daily summary on (or filtered)
+    const { data: rows, error: uerr } = await supabase.from("user_device_tokens").select("user_id").not("user_id", "is", null).eq("daily_summary", true);
     if (uerr) throw new Error(`Supabase query error (users): ${uerr.message}`);
     let userIds = [
       ...new Set((rows ?? []).map((r)=>r.user_id))
@@ -252,7 +252,7 @@ serve(async (req)=>{
     const results = [];
     let allOk = true;
     for (const uid of userIds){
-      const { data: tokRows, error: tokErr } = await supabase.from("user_device_tokens").select("fcm_token").eq("user_id", uid);
+      const { data: tokRows, error: tokErr } = await supabase.from("user_device_tokens").select("fcm_token").eq("user_id", uid).eq("daily_summary", true);
       if (tokErr) throw new Error(`Supabase query error (tokens): ${tokErr.message}`);
       const tokens = (tokRows ?? []).map((t)=>t.fcm_token);
       const { count: remaining } = await supabase.from("tasks").select("id", {

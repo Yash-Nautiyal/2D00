@@ -1,6 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:task_app/core/data/models/app_settings.dart';
+import 'package:task_app/core/notification/fcm_service.dart';
 import 'package:task_app/core/notification/reminders.dart';
 
 /// Reads and saves [AppSettings] on the device.
@@ -32,12 +33,17 @@ class SettingsCubit extends Cubit<AppSettings> {
   }
 
   void setNotifications(bool value) {
-    _prefs.setBool('notifications', value).then((_) => Reminders.instance.refresh());
+    _prefs.setBool('notifications', value).then((_) {
+      Reminders.instance.refresh();
+      FCMService.instance.syncTokenWithSupabase();
+    });
     emit(state.copyWith(notifications: value));
   }
 
   void setDailySummary(bool value) {
-    _prefs.setBool('daily_summary', value);
+    _prefs
+        .setBool('daily_summary', value)
+        .then((_) => FCMService.instance.syncTokenWithSupabase());
     emit(state.copyWith(dailySummary: value));
   }
 }

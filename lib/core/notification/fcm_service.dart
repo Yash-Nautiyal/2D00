@@ -6,6 +6,7 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:permission_handler/permission_handler.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 /// Background handler must be a top-level function.
@@ -115,13 +116,19 @@ class FCMService {
     final userId = Supabase.instance.client.auth.currentUser?.id;
     if (userId == null) return; // saved again after login (AuthBloc)
     try {
-      await Supabase.instance.client.from('user_device_tokens').upsert({
-        'user_id': userId,
-        'fcm_token': token,
-      });
+      // Same keys and defaults as SettingsCubit; the 08:00 digest reads this flag.
+      final p = await SharedPreferences.getInstance();
+      final daily =
+          (p.getBool('notifications') ?? true) &&
+          (p.getBool('daily_summary') ?? false);
+      // The RPC also moves a token another user left on this phone to this user.
+      await Supabase.instance.client.rpc(
+        'register_device_token',
+        params: {'p_token': token, 'p_daily_summary': daily},
+      );
     } catch (e, st) {
       if (kDebugMode) {
-        print('Failed to upsert FCM token: $e\n$st');
+        print('Failed to register FCM token: $e\n$st');
       }
     }
   }
