@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:task_app/core/theme/app_pallete.dart';
-import 'package:task_app/core/data/models/task_model.dart';
+import 'package:task_app/core/core.dart';
 
 class CalendarIndicator extends StatelessWidget {
   final DateTime day;

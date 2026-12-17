@@ -1,11 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/svg.dart';
-import 'package:task_app/core/theme/app_pallete.dart';
-
-import '../../../../../core/actions/date_time_actions.dart' show formatDateTime;
-import '../../../../../core/actions/task_actions.dart'
-    show getPriorityColor, getStatusColor;
-import '../../../../../core/data/models/task_model.dart' show Task;
+import 'package:task_app/core/core.dart';
 
 class TaskDetailHeader extends StatelessWidget {
   final bool isCompleted;
@@ -55,15 +49,11 @@ class TaskDetailHeader extends StatelessWidget {
                       ),
                       decoration: BoxDecoration(
                         // ignore: deprecated_member_use
-                        color: getStatusColor(
-                          task.status,
-                        ).withOpacity(0.1),
+                        color: getStatusColor(task.status).withOpacity(0.1),
                         borderRadius: BorderRadius.circular(12),
                         border: Border.all(
                           // ignore: deprecated_member_use
-                          color: getStatusColor(
-                            task.status,
-                          ).withOpacity(0.3),
+                          color: getStatusColor(task.status).withOpacity(0.3),
                           width: 1,
                         ),
                       ),
@@ -147,9 +137,8 @@ class TaskDetailHeader extends StatelessWidget {
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          SvgPicture.asset(
-                            'assets/icons/ic-calender.svg',
-                            // ignore: deprecated_member_use
+                          AppSvgBuilder(
+                            AssetsHelper.calendarDuotoneSvg,
                             color: theme.disabledColor.withAlpha(200),
                             width: 23,
                           ),

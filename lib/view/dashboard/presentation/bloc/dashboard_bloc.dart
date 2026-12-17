@@ -3,19 +3,14 @@ import 'dart:async';
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter/foundation.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
-import 'package:task_app/core/actions/task_actions.dart'
-    show getTaskStatus, getTaskStatusString;
-import 'package:task_app/core/data/models/task_filter.dart' show FilterState;
-import 'package:task_app/core/data/models/task_model.dart';
-import 'package:task_app/core/data/repositories/task_respository.dart';
+import 'package:task_app/core/core.dart';
 
 part 'dashboard_event.dart';
 part 'dashboard_state.dart';
 
 class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
   final TaskRepository taskRepository;
-  RealtimeChannel? _updatesChannel;
+  StreamSubscription<List<Task>>? _watchSub;
 
   DashboardBloc({required this.taskRepository}) : super(DashboardInitial()) {
     on<DashboardLoadTasksEvent>(_onLoadTasks);
@@ -28,17 +23,71 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
     on<DashboardDeleteSubTaskEvent>(_onDeleteSubTask);
     on<DashboardUpdateSubTaskStatusEvent>(_onUpdateSubTaskStatus);
     on<DashboardUpdateTaskStatusEvent>(_onUpdateTaskStatus);
-    on<TaskUpdatedFromDb>(_onTaskUpdatedFromDb);
+    on<DashboardRescheduleTasksEvent>(_onRescheduleTasks);
+    on<TasksChangedLocally>(_onTasksChangedLocally);
+  }
+
+  /// The store changed (a write or a pull): show its list, keeping filters.
+  void _onTasksChangedLocally(
+    TasksChangedLocally e,
+    Emitter<DashboardState> emit,
+  ) {
+    final s = state;
+    if (s is! DashboardDataLoadedState) return;
+    emit(
+      s.copyWith(
+        alltasks: e.tasks,
+        filteredTasks: taskRepository.filterTask(
+          e.tasks,
+          s.currentFilters,
+          tabIndex: s.currentTaskIndex,
+        ),
+      ),
+    );
+  }
+
+  Future<void> _onRescheduleTasks(
+    DashboardRescheduleTasksEvent event,
+    Emitter<DashboardState> emit,
+  ) async {
+    final s = state;
+    if (s is! DashboardDataLoadedState) return;
+    final now = DateTime.now();
+    final moved = {
+      for (final t in s.alltasks.where((t) => event.taskIds.contains(t.id)))
+        t.id: moveTask(t, moveToDay(t.dueDate, event.day, now), now),
+    };
+    final all = s.alltasks.map((t) => moved[t.id] ?? t).toList();
+    final next = s.copyWith(
+      alltasks: all,
+      filteredTasks: taskRepository.filterTask(
+        all,
+        s.currentFilters,
+        tabIndex: s.currentTaskIndex,
+      ),
+    );
+    emit(next);
+    try {
+      for (final t in moved.values) {
+        await taskRepository.updateTask(event.userId, t);
+      }
+      final n = moved.length;
+      emit(
+        DashboardDataSucssfulState(
+          successMessage: n == 1 ? 'Task moved' : '$n tasks moved',
+        ),
+      );
+      emit(next);
+    } catch (_) {
+      emit(DashboardDataErrorState(error: 'Error moving tasks'));
+      emit(s);
+    }
   }
 
   @override
   Future<void> close() async {
-    try {
-      final channel = _updatesChannel;
-      if (channel != null) {
-        await Supabase.instance.client.removeChannel(channel);
-      }
-    } catch (_) {}
+    await _watchSub?.cancel();
+    taskRepository.dispose();
     return super.close();
   }
 
@@ -56,72 +105,31 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
             ? previousState.currentTaskIndex
             : 0;
 
-    emit(DashboardLoadingState());
-    try {
-      final alltasks = await taskRepository.fetchAllTasks(event.userId);
-      final filteredTasks = taskRepository.filterTask(
-        alltasks,
-        previousFilters,
-        tabIndex: previousTabIndex,
-      );
-      emit(
+    DashboardDataLoadedState loaded(List<Task> alltasks) =>
         DashboardDataLoadedState(
           alltasks: alltasks,
-          filteredTasks: filteredTasks,
+          filteredTasks: taskRepository.filterTask(
+            alltasks,
+            previousFilters,
+            tabIndex: previousTabIndex,
+          ),
           currentFilters: previousFilters,
           currentTaskIndex: previousTabIndex,
-        ),
-      );
-      // Close any old channel
-      try {
-        final oldChannel = _updatesChannel;
-        if (oldChannel != null) {
-          await Supabase.instance.client.removeChannel(oldChannel);
-        }
-      } catch (_) {}
+        );
 
-      // SUBSCRIBE: only UPDATE events on public.tasks
-      _updatesChannel =
-          Supabase.instance.client
-              .channel('public:tasks:updates:${event.userId}')
-              .onPostgresChanges(
-                event: PostgresChangeEvent.update,
-                schema: 'public',
-                table: 'tasks',
-                callback: (payload) {
-                  final newRow = payload.newRecord;
-                  if (newRow['user_id']?.toString() != event.userId) return;
-
-                  final updated = Task.fromDb(newRow); // your mapper
-                  add(TaskUpdatedFromDb(updated));
-                },
-              )
-              .subscribe();
+    // Show the saved list at once; the network answer replaces it.
+    final cached = await taskRepository
+        .cachedTasks(event.userId)
+        .catchError((_) => null);
+    emit(cached != null ? loaded(cached) : DashboardLoadingState());
+    try {
+      emit(loaded(await taskRepository.fetchAllTasks(event.userId)));
+      _watchSub ??= taskRepository
+          .watch(event.userId)
+          .listen((tasks) => add(TasksChangedLocally(tasks)));
     } catch (e) {
       emit(DashboardDataErrorState(error: e.toString()));
     }
-  }
-
-  void _onTaskUpdatedFromDb(TaskUpdatedFromDb e, Emitter<DashboardState> emit) {
-    final s = state;
-    if (s is! DashboardDataLoadedState) return;
-
-    final idx = s.alltasks.indexWhere((t) => t.id == e.task.id);
-    if (idx < 0) return;
-
-    final prev = s.alltasks[idx];
-    // Detect actual change (e.g., status changed) without oldRecord:
-    final changed = prev.status != e.task.status;
-
-    if (!changed) return;
-
-    final newAll = List<Task>.from(s.alltasks)..[idx] = e.task;
-    final newFiltered = taskRepository.filterTask(
-      newAll,
-      s.currentFilters,
-      tabIndex: s.currentTaskIndex,
-    );
-    emit(s.copyWith(alltasks: newAll, filteredTasks: newFiltered));
   }
 
   Future<void> _onAddTask(
@@ -140,11 +148,7 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
       if (event.userId != '') {
         try {
           await taskRepository.addTask(event.userId, event.task);
-          emit(
-            DashboardDataSucssfulState(
-              successMessage: "Task added successfully",
-            ),
-          );
+          // No success toast: the new task appears in the list.
           emit(s.copyWith(alltasks: newAll, filteredTasks: newFiltered));
         } catch (e) {
           emit(DashboardDataErrorState(error: 'Error adding task'));
@@ -181,11 +185,7 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
       );
       try {
         await taskRepository.updateTask(event.userId, event.task);
-        emit(
-          DashboardDataSucssfulState(
-            successMessage: "Task updated successfully",
-          ),
-        );
+        // No success toast: the edit is already on screen.
         emit(
           current.copyWith(
             alltasks: updatedList,
@@ -342,7 +342,10 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
         ),
       );
       try {
-        await taskRepository.deleteSubTask(event.userId, event.subtaskId);
+        await taskRepository.updateTask(
+          event.userId,
+          updatedList.firstWhere((t) => t.id == event.taskId),
+        );
         emit(
           DashboardDataSucssfulState(
             successMessage: "Subtask deleted successfully",
@@ -410,13 +413,7 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
       final finalAllTasks =
           updatedAllTasks.map((task) {
             if (task.id == event.taskId) {
-              return task.copyWith(
-                completedAt: allTasksCompleted ? DateTime.now() : null,
-                status:
-                    allTasksCompleted
-                        ? TaskStatus.completed
-                        : getTaskStatus(task, allTasksCompleted),
-              );
+              return task.withCompleted(allTasksCompleted);
             }
             return task;
           }).toList();
@@ -424,14 +421,7 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
       final finalFilteredTasks =
           updatedFilteredTasks.map((task) {
             if (task.id == event.taskId && allTasksCompleted) {
-              return task.copyWith(
-                completedAt: allTasksCompleted ? DateTime.now() : null,
-
-                status:
-                    allTasksCompleted
-                        ? TaskStatus.completed
-                        : getTaskStatus(task, allTasksCompleted),
-              );
+              return task.withCompleted(allTasksCompleted);
             }
             return task;
           }).toList();
@@ -446,21 +436,10 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
 
       // Step 6: Perform the API call
       try {
-        await taskRepository.toggleSubTaskStatus(
+        // One request: subtask and task status are saved in one transaction.
+        await taskRepository.updateTask(
           event.userId,
-          event.subtaskId,
-          event.isCompleted,
-        );
-
-        final updatedTask = finalAllTasks.firstWhere(
-          (t) => t.id == event.taskId,
-        );
-        final nextStatus = getTaskStatusString(updatedTask.status);
-
-        await taskRepository.toggleTaskStatus(
-          event.userId,
-          event.taskId,
-          nextStatus,
+          finalAllTasks.firstWhere((t) => t.id == event.taskId),
         );
 
         if (allTasksCompleted) {
@@ -487,16 +466,12 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
   ) async {
     final state = this.state;
     if (state is DashboardDataLoadedState) {
-      final task = state.alltasks.firstWhere((t) => t.id == event.taskId);
       final updatedList =
           state.alltasks
               .map(
                 (t) =>
                     t.id == event.taskId
-                        ? t.copyWith(
-                          status: getTaskStatus(t, event.isCompleted),
-                          completedAt:
-                              event.isCompleted ? DateTime.now() : null,
+                        ? t.withCompleted(event.isCompleted).copyWith(
                           subtasks:
                               event.isCompleted
                                   ? t.subtasks
@@ -513,11 +488,7 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
               .map(
                 (t) =>
                     t.id == event.taskId
-                        ? t.copyWith(
-                          status: getTaskStatus(t, event.isCompleted),
-                          completedAt:
-                              event.isCompleted ? DateTime.now() : null,
-
+                        ? t.withCompleted(event.isCompleted).copyWith(
                           subtasks:
                               event.isCompleted
                                   ? t.subtasks
@@ -535,20 +506,14 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
         ),
       );
       try {
-        await taskRepository.toggleTaskStatus(
+        await taskRepository.updateTask(
           event.userId,
-          event.taskId,
-          getTaskStatusString(getTaskStatus(task, event.isCompleted)),
+          updatedList.firstWhere((t) => t.id == event.taskId),
         );
         if (event.isCompleted) {
           emit(DashboardTaskCompletedState());
         }
-
-        emit(
-          DashboardDataSucssfulState(
-            successMessage: "Task status updated successfully",
-          ),
-        );
+        // No success toast: the tick itself is the feedback.
         emit(
           state.copyWith(
             alltasks: updatedList,

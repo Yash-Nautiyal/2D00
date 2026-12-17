@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/svg.dart';
-import 'package:task_app/core/common/components/custom_textbutton.dart';
-import 'package:task_app/core/theme/app_pallete.dart';
+import 'package:task_app/core/core.dart';
 
 class TaskDetailFooter extends StatelessWidget {
   final ThemeData theme;
@@ -35,8 +33,8 @@ class TaskDetailFooter extends StatelessWidget {
             backgroundColor: AppPallete.successMain.withOpacity(0.2),
             child: Row(
               children: [
-                SvgPicture.asset(
-                  'assets/icons/common/solid/ic-solar_pen-bold.svg',
+                AppSvgBuilder(
+                  AssetsHelper.penBoldSvg,
                   width: 16,
                   color: AppPallete.successMain,
                 ),
@@ -59,8 +57,8 @@ class TaskDetailFooter extends StatelessWidget {
             padding: 0,
             child: Row(
               children: [
-                SvgPicture.asset(
-                  'assets/icons/common/solid/ic-solar_trash-bin-trash-bold.svg',
+                AppSvgBuilder(
+                  AssetsHelper.binBoldSvg,
                   width: 16,
                   color: theme.colorScheme.error,
                 ),

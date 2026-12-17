@@ -1,151 +1,150 @@
-import 'dart:async';
-
-import 'package:custom_refresh_indicator/custom_refresh_indicator.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart' show BlocProvider, ReadContext;
-import 'package:supabase_flutter/supabase_flutter.dart';
-import 'package:task_app/core/common/components/home_appbar.dart';
-import 'package:task_app/core/data/models/task_filter.dart';
-import 'package:task_app/core/data/repositories/task_repository_impl.dart';
-import 'package:task_app/view/auth/presentation/bloc/auth_bloc.dart';
-import 'package:task_app/view/dashboard/presentation/bloc/dashboard_bloc.dart';
-import 'package:task_app/view/dashboard/presentation/pages/dashboard_view.dart';
-import 'package:task_app/view/taskList/presentation/pages/task_list.dart';
+import 'package:task_app/core/core.dart';
+import 'package:task_app/view/layout/layout.dart';
 
 class Layout extends StatefulWidget {
   final int initialIndex;
   final String? initialHighlightTaskId;
 
-  const Layout({
-    super.key,
-    this.initialIndex = 0,
-    this.initialHighlightTaskId,
-  });
+  const Layout({super.key, this.initialIndex = 0, this.initialHighlightTaskId});
 
   @override
   State<Layout> createState() => _LayoutState();
 }
 
 class _LayoutState extends State<Layout> {
-  final _taskRepository = TaskRepositoryImpl();
-  late int _currentIndex;
-  late final List<Widget> _pages;
-  String? _highlightedTaskId;
-  late String userId = '';
-  User? user;
-  late DashboardBloc _dashboardBloc;
-  void _onPageChanged(int index, String? taskId) {
-    setState(() {
-      if (taskId != null) {
-        _highlightedTaskId = taskId;
-      } else {
-        _highlightedTaskId = null;
-      }
-      _currentIndex = index;
-    });
-  }
+  final _bloc = DashboardBloc(taskRepository: appTaskRepository());
+  late int _index = widget.initialIndex;
+  User? _user;
+
+  String get _userId => _user?.id ?? '';
 
   @override
   void initState() {
     super.initState();
-    _currentIndex = widget.initialIndex;
-    _highlightedTaskId = widget.initialHighlightTaskId;
-    _dashboardBloc = DashboardBloc(taskRepository: _taskRepository);
-    _pages = [
-      DashboardView(onPageChanged: _onPageChanged, userId: userId, user: user),
-      TaskList(highlightTaskId: null, userId: userId),
-    ];
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      final auth = context.read<AuthBloc>().state;
-      if (auth is Authenticated) {
-        user = auth.user;
-        userId = auth.user.id;
-        setState(() {
-          _pages[0] = DashboardView(
-            onPageChanged: _onPageChanged,
-            userId: userId,
-            user: user,
-          );
-          _pages[1] = TaskList(highlightTaskId: null, userId: userId);
-        });
-        _dashboardBloc.add(DashboardLoadTasksEvent(userId: userId));
-      }
-    });
+    final auth = context.read<AuthBloc>().state;
+    if (auth is Authenticated) {
+      _user = auth.user;
+      _bloc.add(DashboardLoadTasksEvent(userId: _userId));
+    }
   }
-
-  // @override
-  // void didChangeDependencies() {
-  //   super.didChangeDependencies();
-  //   final authState = context.read<AuthBloc>().state;
-  //   if (authState is Authenticated) {
-  //     userId = authState.user.id;
-  //     _pages[0] = DashboardView(onPageChanged: _onPageChanged, userId: userId);
-  //     _dashboardBloc.add(DashboardLoadTasksEvent(userId: userId));
-  //   }
-  // }
 
   @override
   void dispose() {
-    _dashboardBloc.close();
+    _bloc.close();
     super.dispose();
   }
 
-  Future<void> _refreshTasks() async {
-    if (userId.isEmpty) return;
+  Future<void> _refresh() async {
+    if (_userId.isEmpty) return;
+    _bloc.add(DashboardUpdateFiltersEvent(filters: const FilterState()));
+    _bloc.add(DashboardLoadTasksEvent(userId: _userId));
+    await _bloc.stream
+        .firstWhere(
+          (s) => s is DashboardDataLoadedState || s is DashboardDataErrorState,
+        )
+        .timeout(
+          const Duration(seconds: 10),
+          onTimeout: () => DashboardInitial(),
+        );
+  }
 
-    final completer = Completer<void>();
-    late final StreamSubscription<DashboardState> subscription;
-
-    subscription = _dashboardBloc.stream.listen((state) {
-      if (state is DashboardDataLoadedState ||
-          state is DashboardDataErrorState) {
-        if (!completer.isCompleted) {
-          completer.complete();
-        }
-        subscription.cancel();
-      }
-    });
-
-    _dashboardBloc.add(DashboardUpdateFiltersEvent(filters: FilterState()));
-    _dashboardBloc.add(DashboardLoadTasksEvent(userId: userId));
-
-    await completer.future.timeout(
-      const Duration(seconds: 10),
-      onTimeout: () {
-        subscription.cancel();
-      },
+  Future<void> _openEditor([Task? task]) async {
+    final s = _bloc.state;
+    final saved = await openTaskEditor(
+      context,
+      task: task,
+      knownTags: s is DashboardDataLoadedState ? allTags(s.alltasks) : const [],
+    );
+    if (saved == null) return;
+    _bloc.add(
+      task == null
+          ? DashboardAddTaskEvent(userId: _userId, task: saved)
+          : DashboardUpdateTaskEvent(userId: _userId, task: saved),
     );
   }
 
+  void _openDetail(Task task) => showTaskDetail(
+    context,
+    bloc: _bloc,
+    task: task,
+    userId: _userId,
+    onEdit: _openEditor,
+  );
+
+  void _openSettings() => openSettings(context, user: _user);
+
+  // Built once and only after first visit: a tab switch then rebuilds
+  // nothing, and startup builds only the first tab.
+  late final _pages = [
+    TodayView(
+      userId: _userId,
+      user: _user,
+      onAvatar: _openSettings,
+      onOpenTask: _openDetail,
+      onRefresh: _refresh,
+    ),
+    UpcomingView(
+      userId: _userId,
+      onOpenTask: _openDetail,
+      onAdd: _openEditor,
+      onRefresh: _refresh,
+    ),
+    BrowseView(userId: _userId, onOpenTask: _openDetail, onRefresh: _refresh),
+  ];
+  late final _visited = {_index};
+
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final dark = Theme.of(context).brightness == Brightness.dark;
 
-    // Always update TaskList when page changes or highlight changes
-    if (_currentIndex == 1) {
-      _pages[1] = TaskList(highlightTaskId: _highlightedTaskId, userId: userId);
-    } else if (_currentIndex == 0) {
-      _pages[0] = DashboardView(
-        onPageChanged: _onPageChanged,
-        userId: userId,
-        user: user,
-      );
-    }
     return BlocProvider.value(
-      value: _dashboardBloc,
-      child: ScrollConfiguration(
-        behavior: const MaterialScrollBehavior().copyWith(overscroll: false),
-        child: CustomMaterialIndicator(
-          onRefresh: _refreshTasks,
+      value: _bloc,
+      child: AnnotatedRegion<SystemUiOverlayStyle>(
+        value: dark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
+        child: BlocListener<DashboardBloc, DashboardState>(
+          listenWhen:
+              (_, s) =>
+                  s is DashboardDataErrorState ||
+                  s is DashboardDataSucssfulState,
+          listener:
+              (context, s) => showAnimatedSnackbar(
+                context,
+                s is DashboardDataErrorState
+                    ? s.error
+                    : (s as DashboardDataSucssfulState).successMessage,
+                s is DashboardDataErrorState
+                    ? SnackbarType.error
+                    : SnackbarType.success,
+              ),
           child: Scaffold(
-            extendBodyBehindAppBar: true,
-            appBar: HomeAppBar(
-              theme: theme,
-              dashboardPage: true,
-              currentIndex: _currentIndex,
-              onPageChanged: _onPageChanged,
+            body: IndexedStack(
+              index: _index,
+              children: [
+                for (final (i, page) in _pages.indexed)
+                  (_visited.contains(i)
+                          // Hidden tabs pause and skip rebuilds until shown.
+                          ? TickerMode(enabled: i == _index, child: page)
+                          : const SizedBox.shrink())
+                      .animate(target: i == _index ? 1 : 0)
+                      .fade(duration: 300.ms, curve: Curves.easeOutCubic)
+                      .slideY(
+                        begin: .015,
+                        end: 0,
+                        duration: 220.ms,
+                        curve: Curves.easeOutCubic,
+                      ),
+              ],
             ),
-            body: _pages[_currentIndex],
+            extendBody: true,
+            bottomNavigationBar: AppNavBar(
+              index: _index,
+              onTap:
+                  (i) => setState(() {
+                    _index = i;
+                    _visited.add(i);
+                  }),
+              onAdd: _openEditor,
+            ),
           ),
         ),
       ),

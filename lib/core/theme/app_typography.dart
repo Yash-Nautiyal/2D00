@@ -40,6 +40,15 @@ class AppTypography {
   static const FontWeight bold = FontWeight.w700;
   static const FontWeight extraBold = FontWeight.w800;
 
+  /// Barlow ExtraBold for screen and card titles.
+  static TextStyle title(double size, Color color) => TextStyle(
+    fontFamily: secondaryFont,
+    fontWeight: extraBold,
+    fontSize: size,
+    height: 1.1,
+    color: color,
+  );
+
   // Headings
   static const TextStyle headingLarge = TextStyle(
     fontFamily: secondaryFont,

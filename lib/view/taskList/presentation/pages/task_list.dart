@@ -3,13 +3,7 @@ import 'package:confetti/confetti.dart'
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:scrollview_observer/scrollview_observer.dart';
-import 'package:task_app/core/actions/task_actions.dart'
-    show getSortedTasks, showAddTaskDialogWrapper;
-import 'package:task_app/core/common/components/custom_loader.dart';
-import 'package:task_app/core/common/components/dialog/snackbar_dialog.dart'
-    show SnackbarType, showAnimatedSnackbar;
-import 'package:task_app/core/data/models/task_filter.dart' show FilterState;
-import 'package:task_app/core/data/models/task_model.dart';
+import 'package:task_app/core/core.dart';
 import 'package:task_app/view/dashboard/presentation/bloc/dashboard_bloc.dart';
 import 'package:task_app/view/dashboard/presentation/widgets/db_add_button.dart';
 import 'package:task_app/view/dashboard/presentation/widgets/db_filters.dart';

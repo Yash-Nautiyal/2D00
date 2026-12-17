@@ -1,9 +1,6 @@
 import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/svg.dart';
-import 'package:task_app/core/theme/app_pallete.dart';
-
-import 'package:task_app/core/data/models/task_filter.dart';
+import 'package:task_app/core/core.dart';
 
 class TagField extends StatefulWidget {
   final FilterState currentFilters;
@@ -149,8 +146,8 @@ class _TagFieldState extends State<TagField> {
                           const SizedBox(width: 8),
                           GestureDetector(
                             onTap: () => widget.onTagRemoved(tag),
-                            child: SvgPicture.asset(
-                              'assets/icons/arrow/ic-solid-close.svg',
+                            child: AppSvgBuilder(
+                              AssetsHelper.solidCloseSvg,
                               color: AppPallete.infoMain,
                               width: 20,
                             ),

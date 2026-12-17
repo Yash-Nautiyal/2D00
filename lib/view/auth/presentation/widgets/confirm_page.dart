@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/svg.dart';
+import 'package:task_app/core/core.dart';
 import 'package:task_app/core/navigation/app_routes.dart';
 
 class ConfirmPage extends StatelessWidget {
@@ -19,9 +19,7 @@ class ConfirmPage extends StatelessWidget {
           children: [
             Align(
               alignment: Alignment.center,
-              child: SvgPicture.asset(
-                'assets/icons/illustrations/ic-email-inbox.svg',
-              ),
+              child: AppSvgBuilder(AssetsHelper.emailInboxSvg),
             ),
             const SizedBox(height: 10),
             Text(
@@ -40,10 +38,9 @@ class ConfirmPage extends StatelessWidget {
 
             GestureDetector(
               onTap:
-                  () => Navigator.of(context).pushNamedAndRemoveUntil(
-                    AppRoutes.auth,
-                    (route) => false,
-                  ),
+                  () => Navigator.of(
+                    context,
+                  ).pushNamedAndRemoveUntil(AppRoutes.auth, (route) => false),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [

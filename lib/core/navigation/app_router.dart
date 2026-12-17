@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:task_app/core/navigation/app_routes.dart';
-import 'package:task_app/core/navigation/route_guard.dart';
+import 'package:task_app/core/core.dart';
 import 'package:task_app/view/auth/presentation/bloc/auth_bloc.dart';
 import 'package:task_app/view/auth/presentation/pages/auth_view.dart';
 import 'package:task_app/view/auth/presentation/widgets/confirm_page.dart';

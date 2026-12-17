@@ -1,8 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/svg.dart';
-import 'package:task_app/core/common/components/custom_textfield.dart';
-import 'package:task_app/core/data/models/task_filter.dart' show FilterState;
-import 'package:task_app/core/data/models/task_model.dart';
+import 'package:task_app/core/core.dart';
 import 'package:task_app/view/dashboard/presentation/widgets/filter/tag_field.dart';
 
 class DbFilters extends StatefulWidget {
@@ -213,8 +210,8 @@ class _DbFiltersState extends State<DbFilters> with TickerProviderStateMixin {
         child: Row(
           mainAxisSize: MainAxisSize.min, // Changed from max to min
           children: [
-            SvgPicture.asset(
-              'assets/icons/common/solid/ic-solar-calendar-mark-bold-duotone.svg',
+            AppSvgBuilder(
+              AssetsHelper.calendarMarkDuotoneSvg,
               color: widget.theme.disabledColor,
               width: 20,
             ),
@@ -285,8 +282,8 @@ class _DbFiltersState extends State<DbFilters> with TickerProviderStateMixin {
                     : IconButton(
                       key: const ValueKey('search-icon'),
                       onPressed: _toggleSearch,
-                      icon: SvgPicture.asset(
-                        'assets/icons/ic-eva_search-fill.svg',
+                      icon: AppSvgBuilder(
+                        AssetsHelper.searchSvg,
                         color: widget.theme.disabledColor,
                       ),
                     ),
@@ -312,9 +309,8 @@ class _DbFiltersState extends State<DbFilters> with TickerProviderStateMixin {
                     : IconButton(
                       key: const ValueKey('date-icon'),
                       onPressed: _toggleDate,
-                      icon: SvgPicture.asset(
-                        'assets/icons/ic-calender.svg',
-                        // ignore: deprecated_member_use
+                      icon: AppSvgBuilder(
+                        AssetsHelper.calendarDuotoneSvg,
                         color: widget.theme.disabledColor,
                       ),
                     ),
@@ -351,9 +347,8 @@ class _DbFiltersState extends State<DbFilters> with TickerProviderStateMixin {
                       : IconButton(
                         key: const ValueKey('tag-icon'),
                         onPressed: _toggleTag,
-                        icon: SvgPicture.asset(
-                          'assets/icons/common/solid/ic-solar-tag.svg',
-                          // ignore: deprecated_member_use
+                        icon: AppSvgBuilder(
+                          AssetsHelper.tagBoldSvg,
                           color: widget.theme.disabledColor,
                         ),
                       ),
@@ -374,18 +369,16 @@ class _DbFiltersState extends State<DbFilters> with TickerProviderStateMixin {
                       ? IconButton(
                         key: const ValueKey('list-icon'),
                         onPressed: widget.onGridToggled?.call,
-                        icon: SvgPicture.asset(
-                          'assets/icons/common/solid/ic-solar-list.svg',
-                          // ignore: deprecated_member_use
+                        icon: AppSvgBuilder(
+                          AssetsHelper.listDuotoneSvg,
                           color: widget.theme.disabledColor,
                         ),
                       )
                       : IconButton(
                         key: const ValueKey('grid-icon'),
                         onPressed: widget.onGridToggled?.call,
-                        icon: SvgPicture.asset(
-                          'assets/icons/common/solid/ic-solar-widget.svg',
-                          // ignore: deprecated_member_use
+                        icon: AppSvgBuilder(
+                          AssetsHelper.widgetDuotoneSvg,
                           color: widget.theme.disabledColor,
                         ),
                       ),

@@ -1,11 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:task_app/core/common/components/home_appbar.dart'
-    show HomeAppBar;
-import 'package:task_app/core/navigation/app_routes.dart';
-import 'package:task_app/view/home/presentation/widgets/home_hero.dart'
-    show HomeHero;
-import 'package:task_app/view/home/presentation/widgets/home_minimal.dart'
-    show HomeMinimal;
+import 'package:task_app/core/core.dart';
+import 'package:task_app/view/home/presentation/widgets/feature_bento.dart';
+import 'package:task_app/view/home/presentation/widgets/try_it_card.dart';
+import 'package:task_app/view/home/presentation/widgets/welcome_headline.dart';
 
 class HomeView extends StatefulWidget {
   const HomeView({super.key});
@@ -14,67 +11,93 @@ class HomeView extends StatefulWidget {
   State<HomeView> createState() => _HomeViewState();
 }
 
-class _HomeViewState extends State<HomeView> with TickerProviderStateMixin {
-  final _scrollController = ScrollController();
-  bool _showBackToTop = false;
+class _HomeViewState extends State<HomeView> {
+  bool _scrolled = false;
 
-  @override
-  void initState() {
-    super.initState();
-    _scrollController.addListener(_scrollListener);
-  }
-
-  void _scrollListener() {
-    if (_scrollController.offset >= MediaQuery.sizeOf(context).height &&
-        !_showBackToTop) {
-      setState(() => _showBackToTop = true);
-    } else if (_scrollController.offset < MediaQuery.sizeOf(context).height &&
-        _showBackToTop) {
-      setState(() => _showBackToTop = false);
-    }
-  }
-
-  // void _scrollToTop() {
-  //   _scrollController.animateTo(
-  //     0,
-  //     duration: const Duration(milliseconds: 500),
-  //     curve: Curves.easeInOut,
-  //   );
-  // }
-
-  @override
-  void dispose() {
-    _scrollController.dispose();
-    super.dispose();
+  bool _onScroll(ScrollUpdateNotification n) {
+    final scrolled = n.metrics.pixels > 0;
+    if (scrolled != _scrolled) setState(() => _scrolled = scrolled);
+    return false;
   }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final primary = theme.colorScheme.primary;
+    final topInset = MediaQuery.paddingOf(context).top;
 
     return Scaffold(
       appBar: HomeAppBar(
         theme: theme,
         landingPage: true,
-        onPressed: () {
-          Navigator.pushNamed(context, AppRoutes.auth);
-        },
+        scrolled: _scrolled,
+        onPressed: () => Navigator.pushNamed(context, AppRoutes.auth),
       ),
       extendBodyBehindAppBar: true,
-      extendBody: true,
-      body: SingleChildScrollView(
-        physics: const RangeMaintainingScrollPhysics(
-          parent: BouncingScrollPhysics(
-            decelerationRate: ScrollDecelerationRate.fast,
+      body: Stack(
+        children: [
+          // Soft brand glow behind the headline; follows the theme preset.
+          Positioned(
+            top: -120,
+            right: -140,
+            child: Container(
+              width: 380,
+              height: 380,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: RadialGradient(
+                  colors: [
+                    primary.withValues(alpha: .22),
+                    primary.withValues(alpha: 0),
+                  ],
+                ),
+              ),
+            ),
           ),
+          NotificationListener<ScrollUpdateNotification>(
+            onNotification: _onScroll,
+            child: SingleChildScrollView(
+              physics: const BouncingScrollPhysics(),
+              padding: EdgeInsets.fromLTRB(20, topInset + 86, 20, 32),
+              child: const Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  WelcomeHeadline(),
+                  SizedBox(height: 32),
+                  TryItCard(),
+                  SizedBox(height: 48),
+                  FeatureBento(),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+      bottomNavigationBar: DecoratedBox(
+        decoration: BoxDecoration(
+          color: theme.scaffoldBackgroundColor,
+          border: Border(top: BorderSide(color: theme.hoverColor)),
         ),
-        controller: _scrollController,
-        child: Column(
-          children: [
-            const SizedBox(height: 20),
-            const HomeHero(),
-            HomeMinimal(theme: theme),
-          ],
+        child: SafeArea(
+          top: false,
+          minimum: const EdgeInsets.fromLTRB(20, 12, 20, 12),
+          child: FilledButton.icon(
+            onPressed: () => Navigator.pushNamed(context, AppRoutes.signUp),
+            iconAlignment: IconAlignment.end,
+            icon: const Icon(Icons.arrow_forward_rounded),
+            label: const Text('Get started, it\'s free'),
+            style: FilledButton.styleFrom(
+              backgroundColor: primary,
+              foregroundColor: Colors.white,
+              minimumSize: const Size.fromHeight(56),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16),
+              ),
+              textStyle: theme.textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+          ),
         ),
       ),
     );

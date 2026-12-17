@@ -5,16 +5,12 @@ import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:firebase_analytics/firebase_analytics.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart' show timeDilation;
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_native_splash/flutter_native_splash.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
-import 'package:task_app/core/common/notification/fcm_service.dart';
-import 'package:task_app/core/navigation/app_router.dart';
-import 'package:task_app/core/navigation/app_routes.dart';
-import 'package:task_app/core/navigation/navigation_service.dart';
-import 'package:task_app/core/theme/app_theme.dart';
-import 'package:task_app/core/theme/bloc/theme_bloc.dart';
+import 'package:task_app/core/core.dart';
 import 'package:task_app/view/auth/presentation/bloc/auth_bloc.dart'
     as auth_bloc;
 import 'package:firebase_core/firebase_core.dart';
@@ -27,6 +23,13 @@ void main() {
   runZonedGuarded(
     () async {
       WidgetsBinding widgetsBinding = WidgetsFlutterBinding.ensureInitialized();
+      // `--dart-define=SLOW_ANIMATIONS=5` plays every animation 5x slower, to
+      // check them frame by frame. Debug builds only.
+      if (kDebugMode) {
+        timeDilation =
+            const int.fromEnvironment('SLOW_ANIMATIONS', defaultValue: 1)
+                .toDouble();
+      }
       await SystemChrome.setPreferredOrientations([
         DeviceOrientation.portraitUp,
         DeviceOrientation.portraitDown,
@@ -48,6 +51,7 @@ void main() {
       };
 
       final themeBloc = await ThemeBloc.create();
+      final settings = await SettingsCubit.create();
       if (_supabaseUrl.isEmpty || _supabaseAnonKey.isEmpty) {
         throw Exception(
           'Missing SUPABASE_URL/SUPABASE_ANON_KEY. '
@@ -66,6 +70,7 @@ void main() {
               create: (_) => auth_bloc.AuthBloc(),
             ),
             BlocProvider.value(value: themeBloc),
+            BlocProvider.value(value: settings),
           ],
           child: MyApp(),
         ),
@@ -177,25 +182,19 @@ class _MyAppState extends State<MyApp> {
   Widget build(BuildContext context) {
     return BlocBuilder<ThemeBloc, ThemeState>(
       builder:
-          (context, state) => AnimatedTheme(
-            data: buildTheme(
-              preset: state.preset,
-              brightness: state.brightness,
-            ),
-            duration: const Duration(milliseconds: 100),
-            child: MaterialApp(
-              navigatorKey: NavigationService.navigatorKey,
-              title: '2Doo',
-              debugShowCheckedModeBanner: false,
-              theme: state.themeData,
-              initialRoute: AppRoutes.root,
-              onGenerateRoute: AppRouter.onGenerateRoute,
-              navigatorObservers: [
-                FirebaseAnalyticsObserver(
-                  analytics: FirebaseAnalytics.instance,
-                ),
-              ],
-            ),
+          (context, state) => MaterialApp(
+            theme: state.light,
+            darkTheme: state.dark,
+            themeMode: state.mode,
+            themeAnimationDuration: const Duration(milliseconds: 250),
+            navigatorKey: NavigationService.navigatorKey,
+            title: '2Doo',
+            debugShowCheckedModeBanner: false,
+            initialRoute: AppRoutes.root,
+            onGenerateRoute: AppRouter.onGenerateRoute,
+            navigatorObservers: [
+              FirebaseAnalyticsObserver(analytics: FirebaseAnalytics.instance),
+            ],
           ),
     );
   }

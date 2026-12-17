@@ -1,81 +1,60 @@
 import 'package:bloc/bloc.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:task_app/core/theme/app_pallete.dart' show Presets;
-import 'package:task_app/core/theme/app_theme.dart';
-import 'package:task_app/core/theme/app_typography.dart';
+import 'package:task_app/core/core.dart';
 part 'theme_event.dart';
 part 'theme_state.dart';
 
+/// Look of the app: light / dark / system, accent preset and font. Saved on
+/// the device.
 class ThemeBloc extends Bloc<ThemeEvent, ThemeState> {
   final SharedPreferences _prefs;
 
   ThemeBloc._(this._prefs, ThemeState initial) : super(initial) {
-    on<ToggleBrightnessEvent>(_onToggleBrightness);
-    on<ChangePresetEvent>(_onChangePreset);
-    on<ChangeFontEvent>(_onChangeFont);
+    on<ToggleBrightnessEvent>(
+      (_, emit) => _setMode(
+        state.brightness == Brightness.dark ? ThemeMode.light : ThemeMode.dark,
+        emit,
+      ),
+    );
+    on<ChangeThemeModeEvent>((e, emit) => _setMode(e.mode, emit));
+    on<ChangePresetEvent>((e, emit) {
+      _prefs.setInt('theme_preset', e.preset.index);
+      emit(state.copyWith(preset: e.preset));
+    });
+    on<ChangeFontEvent>((e, emit) {
+      _prefs.setInt('theme_font', e.font.index);
+      AppTypography.setPrimaryFont(e.font);
+      emit(state.copyWith(font: e.font));
+    });
   }
 
   static Future<ThemeBloc> create() async {
     final prefs = await SharedPreferences.getInstance();
-    final savedPreset =
-        Presets.values[prefs.getInt('theme_preset') ?? Presets.green.index];
-    final savedIsDark = prefs.getBool('theme_isDark') ?? false;
-    final savedFont =
+    final font =
         Fonts.values[prefs.getInt('theme_font') ?? Fonts.publicSans.index];
-    final brightness = savedIsDark ? Brightness.dark : Brightness.light;
-    final theme = buildTheme(
-      preset: savedPreset,
-      brightness: brightness,
-      font: savedFont,
-    );
-
+    AppTypography.setPrimaryFont(font);
+    // Older installs saved only a dark/light flag.
+    final savedMode = prefs.getInt('theme_mode');
+    final mode =
+        savedMode != null
+            ? ThemeMode.values[savedMode]
+            : (prefs.getBool('theme_isDark') ?? false)
+            ? ThemeMode.dark
+            : ThemeMode.light;
     return ThemeBloc._(
       prefs,
       ThemeState(
-        themeData: theme,
-        preset: savedPreset,
-        brightness: brightness,
-        font: savedFont,
+        preset:
+            Presets.values[prefs.getInt('theme_preset') ?? Presets.green.index],
+        mode: mode,
+        font: font,
       ),
     );
   }
 
-  void _onToggleBrightness(
-    ToggleBrightnessEvent event,
-    Emitter<ThemeState> emit,
-  ) {
-    final newBrightness =
-        state.brightness == Brightness.dark
-            ? Brightness.light
-            : Brightness.dark;
-    _prefs.setBool('theme_isDark', newBrightness == Brightness.dark);
-    final newTheme = buildTheme(
-      preset: state.preset,
-      brightness: newBrightness,
-    );
-    emit(state.copyWith(themeData: newTheme, brightness: newBrightness));
-  }
-
-  void _onChangePreset(ChangePresetEvent event, Emitter<ThemeState> emit) {
-    _prefs.setInt('theme_preset', event.preset.index);
-    final newTheme = buildTheme(
-      preset: event.preset,
-      brightness: state.brightness,
-    );
-    emit(state.copyWith(themeData: newTheme, preset: event.preset));
-  }
-
-  void _onChangeFont(ChangeFontEvent event, Emitter<ThemeState> emit) {
-    _prefs.setInt('theme_font', event.font.index);
-    AppTypography.setPrimaryFont(event.font);
-
-    final newTheme = buildTheme(
-      preset: state.preset,
-      brightness: state.brightness,
-      font: event.font,
-    );
-
-    emit(state.copyWith(themeData: newTheme, font: event.font));
+  void _setMode(ThemeMode mode, Emitter<ThemeState> emit) {
+    _prefs.setInt('theme_mode', mode.index);
+    emit(state.copyWith(mode: mode));
   }
 }

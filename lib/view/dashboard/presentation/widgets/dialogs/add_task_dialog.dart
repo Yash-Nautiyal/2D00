@@ -1,10 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
-import 'package:task_app/core/actions/task_actions.dart'
-    show getPriorityColor, getPriorityText;
-import 'package:task_app/core/common/components/custom_dropdown.dart';
-import 'package:task_app/core/common/components/custom_textfield.dart';
-import 'package:task_app/core/data/models/task_model.dart';
+import 'package:task_app/core/core.dart';
 import 'package:task_app/view/dashboard/presentation/widgets/dialogs/footer_buttons.dart';
 import 'package:task_app/view/dashboard/presentation/widgets/dialogs/tags_field.dart';
 import 'package:task_app/view/dashboard/presentation/widgets/dialogs/subtasks_field.dart';
@@ -154,27 +149,18 @@ class _AddTaskDialogState extends State<AddTaskDialog> {
           );
     }
 
-    final now = DateTime.now();
     final bool isCompletedTask = _selectedStatus == TaskStatus.completed;
     final bool shouldRecomputeStatus = subtasksChanged || !isCompletedTask;
-
-    final nextStatus =
-        shouldRecomputeStatus
-            ? (_selectedDateTime!.isBefore(now)
-                ? TaskStatus.overdue
-                : TaskStatus.inProgress)
-            : _selectedStatus;
     final nextCompletedAt =
         shouldRecomputeStatus ? null : widget.task?.completedAt;
 
     final tags = _stringTagController.getTags!.map((tag) => tag).toList();
     final task = Task(
-      id: widget.task?.id ?? DateTime.now().millisecondsSinceEpoch.toString(),
+      id: widget.task?.id ?? uuid.v4(),
       title: _titleController.text.trim(),
       description: _descriptionController.text.trim(),
       dueDate: _selectedDateTime!,
       priority: _selectedPriority,
-      status: nextStatus,
       completedAt: nextCompletedAt,
       subtasks: _subtasks,
       tags: tags,
@@ -298,8 +284,8 @@ class _AddTaskDialogState extends State<AddTaskDialog> {
                               ),
                             ),
                             const SizedBox(width: 8),
-                            SvgPicture.asset(
-                              "assets/icons/ic-calender.svg",
+                            AppSvgBuilder(
+                              AssetsHelper.calendarDuotoneSvg,
                               color: theme.disabledColor,
                             ),
                           ],

@@ -3,8 +3,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-import '../../../../../core/data/models/task_filter.dart';
-import '../../../../../core/data/models/task_model.dart' show Task;
+import 'package:task_app/core/core.dart';
 import '../../bloc/dashboard_bloc.dart';
 import '../db_add_button.dart';
 import '../db_filters.dart';

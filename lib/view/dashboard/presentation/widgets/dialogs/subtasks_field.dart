@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:task_app/core/common/components/custom_textfield.dart';
+import 'package:task_app/core/common/widgets/custom_textfield.dart';
 
 class SubtasksField extends StatelessWidget {
   final ThemeData theme;

@@ -1,11 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/svg.dart';
-import 'package:task_app/core/actions/date_time_actions.dart'
-    show formatDateTime;
-import 'package:task_app/core/actions/task_actions.dart'
-    show getPriorityColor, getStatusColor;
-import 'package:task_app/core/data/models/task_model.dart';
-import 'package:task_app/core/theme/app_pallete.dart' show AppPallete;
+import 'package:task_app/core/core.dart';
 import 'package:task_app/view/dashboard/presentation/bloc/dashboard_bloc.dart';
 import 'package:task_app/view/taskList/presentation/widgets/task_detail_dialog.dart'
     show TaskDetailDialog;
@@ -261,8 +255,8 @@ class TaskGridCard extends StatelessWidget {
                       padding: EdgeInsets.symmetric(vertical: 4, horizontal: 7),
                       child: Row(
                         children: [
-                          SvgPicture.asset(
-                            'assets/icons/ic-calender.svg',
+                          AppSvgBuilder(
+                            AssetsHelper.calendarDuotoneSvg,
                             color: theme.dividerColor,
                             width: 19,
                           ),
@@ -298,8 +292,8 @@ class TaskGridCard extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.end,
                   children: [
                     IconButton(
-                      icon: SvgPicture.asset(
-                        'assets/icons/common/solid/ic-solar-eye-bold.svg',
+                      icon: AppSvgBuilder(
+                        AssetsHelper.eyeBoldSvg,
                         color: AppPallete.infoMain,
                         width: 16,
                       ),
@@ -311,8 +305,8 @@ class TaskGridCard extends StatelessWidget {
                       ),
                     ),
                     IconButton(
-                      icon: SvgPicture.asset(
-                        'assets/icons/common/solid/ic-solar_pen-bold.svg',
+                      icon: AppSvgBuilder(
+                        AssetsHelper.penBoldSvg,
                         color: theme.colorScheme.primaryContainer,
                         width: 16,
                       ),
@@ -324,8 +318,8 @@ class TaskGridCard extends StatelessWidget {
                       ),
                     ),
                     IconButton(
-                      icon: SvgPicture.asset(
-                        'assets/icons/common/solid/ic-solar_trash-bin-trash-bold.svg',
+                      icon: AppSvgBuilder(
+                        AssetsHelper.binBoldSvg,
                         color: theme.colorScheme.error,
                         width: 16,
                       ),

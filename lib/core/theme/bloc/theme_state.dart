@@ -2,30 +2,34 @@
 part of 'theme_bloc.dart';
 
 class ThemeState {
-  final ThemeData themeData;
   final Presets preset;
-  final Brightness brightness;
+  final ThemeMode mode;
   final Fonts font;
-  
 
   const ThemeState({
-    required this.themeData,
     required this.preset,
-    required this.brightness,
+    required this.mode,
     required this.font,
   });
 
-  ThemeState copyWith({
-    ThemeData? themeData,
-    Presets? preset,
-    Brightness? brightness,
-    Fonts? font,
-  }) {
-    return ThemeState(
-      themeData: themeData ?? this.themeData,
-      preset: preset ?? this.preset,
-      brightness: brightness ?? this.brightness,
-      font: font ?? this.font,
-    );
-  }
+  ThemeData get light =>
+      buildTheme(preset: preset, brightness: Brightness.light, font: font);
+
+  ThemeData get dark =>
+      buildTheme(preset: preset, brightness: Brightness.dark, font: font);
+
+  /// What the app shows right now; "System" follows the phone.
+  Brightness get brightness => switch (mode) {
+    ThemeMode.light => Brightness.light,
+    ThemeMode.dark => Brightness.dark,
+    ThemeMode.system =>
+      WidgetsBinding.instance.platformDispatcher.platformBrightness,
+  };
+
+  ThemeState copyWith({Presets? preset, ThemeMode? mode, Fonts? font}) =>
+      ThemeState(
+        preset: preset ?? this.preset,
+        mode: mode ?? this.mode,
+        font: font ?? this.font,
+      );
 }

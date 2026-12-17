@@ -2,17 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:confetti/confetti.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
-import 'package:task_app/core/actions/task_actions.dart'
-    show
-        applyFilters,
-        getPriorityTask,
-        getSortedTasks,
-        showAddTaskDialogWrapper;
-import 'package:task_app/core/common/components/custom_loader.dart'
-    show AnimatedLoader;
-import 'package:task_app/core/common/components/dialog/snackbar_dialog.dart'
-    show SnackbarType, showAnimatedSnackbar;
-import 'package:task_app/core/data/models/task_model.dart';
+import 'package:task_app/core/core.dart';
 
 import '../widgets/db_tab_bar.dart';
 import '../widgets/sections/chart_section.dart';

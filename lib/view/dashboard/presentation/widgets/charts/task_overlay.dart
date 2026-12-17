@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
+import 'package:task_app/core/core.dart';
 import 'package:task_app/core/data/models/task_model.dart';
 import 'package:task_app/view/dashboard/presentation/widgets/charts/calendar_overlay_task_item.dart';
 
@@ -79,8 +79,8 @@ class TaskOverlay extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(horizontal: 16.0),
                   child: Row(
                     children: [
-                      SvgPicture.asset(
-                        'assets/icons/common/solid/ic-solar-calendar-mark-bold-duotone.svg',
+                      AppSvgBuilder(
+                        AssetsHelper.calendarMarkDuotoneSvg,
                         color: theme.disabledColor,
                       ),
                       const SizedBox(width: 8),

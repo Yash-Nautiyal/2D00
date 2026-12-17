@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/svg.dart';
-import 'package:task_app/core/theme/app_pallete.dart';
-import 'package:task_app/core/data/models/task_model.dart';
+import 'package:task_app/core/core.dart';
 
 class CalendarOverlayTaskItem extends StatelessWidget {
   final Task task;
@@ -118,8 +116,8 @@ class CalendarOverlayTaskItem extends StatelessWidget {
         ),
         IconButton(
           onPressed: () => onTaskSelected.call(1, task.id),
-          icon: SvgPicture.asset(
-            'assets/icons/arrow/ic-redirect.svg',
+          icon: AppSvgBuilder(
+            AssetsHelper.redirectSvg,
             width: 20,
             color: AppPallete.infoMain,
           ),
