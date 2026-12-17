@@ -1,0 +1,43 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: gradle
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.41.2
+          channel: stable
+          cache: true # caches the SDK and the pub cache
+
+      - run: flutter pub get
+
+      - name: Check formatting
+        run: dart format --output=none --set-exit-if-changed lib test
+
+      # Infos (deprecations etc.) are reported but don't fail the build; warnings and errors do.
+      - run: flutter analyze --no-fatal-infos
+
+      - run: flutter test
+
+      # No secrets here, so PRs from forks work. The app compiles with empty Supabase values.
+      - name: Build debug APK
+        run: flutter build apk --debug
