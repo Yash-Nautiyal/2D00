@@ -25,10 +25,11 @@ class SyncTaskRepository implements TaskRepository {
   Future<List<Task>?> cachedTasks(String userId) => _store.loadAll(userId);
 
   @override
-  Stream<List<Task>> watch(String userId) => _store.changes
-      .asyncMap((_) => _store.loadAll(userId))
-      .where((tasks) => tasks != null)
-      .cast<List<Task>>();
+  Stream<List<Task>> watch(String userId) =>
+      _store.changes
+          .asyncMap((_) => _store.loadAll(userId))
+          .where((tasks) => tasks != null)
+          .cast<List<Task>>();
 
   @override
   Future<void> addTask(String userId, Task task) => _write(userId, task);

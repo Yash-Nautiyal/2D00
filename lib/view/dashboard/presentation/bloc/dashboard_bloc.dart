@@ -471,14 +471,19 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
               .map(
                 (t) =>
                     t.id == event.taskId
-                        ? t.withCompleted(event.isCompleted).copyWith(
-                          subtasks:
-                              event.isCompleted
-                                  ? t.subtasks
-                                      .map((s) => s.copyWith(isCompleted: true))
-                                      .toList()
-                                  : t.subtasks,
-                        )
+                        ? t
+                            .withCompleted(event.isCompleted)
+                            .copyWith(
+                              subtasks:
+                                  event.isCompleted
+                                      ? t.subtasks
+                                          .map(
+                                            (s) =>
+                                                s.copyWith(isCompleted: true),
+                                          )
+                                          .toList()
+                                      : t.subtasks,
+                            )
                         : t,
               )
               .toList();
@@ -488,14 +493,19 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
               .map(
                 (t) =>
                     t.id == event.taskId
-                        ? t.withCompleted(event.isCompleted).copyWith(
-                          subtasks:
-                              event.isCompleted
-                                  ? t.subtasks
-                                      .map((s) => s.copyWith(isCompleted: true))
-                                      .toList()
-                                  : t.subtasks,
-                        )
+                        ? t
+                            .withCompleted(event.isCompleted)
+                            .copyWith(
+                              subtasks:
+                                  event.isCompleted
+                                      ? t.subtasks
+                                          .map(
+                                            (s) =>
+                                                s.copyWith(isCompleted: true),
+                                          )
+                                          .toList()
+                                      : t.subtasks,
+                            )
                         : t,
               )
               .toList();

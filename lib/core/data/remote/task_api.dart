@@ -26,20 +26,21 @@ class TaskApi {
 
   /// Calls [onChange] on any insert, update or delete of the user's tasks.
   /// Only a nudge: the pull brings the data.
-  RealtimeChannel listen(String userId, void Function() onChange) => _db
-      .channel('tasks:$userId')
-      .onPostgresChanges(
-        event: PostgresChangeEvent.all,
-        schema: 'public',
-        table: 'tasks',
-        filter: PostgresChangeFilter(
-          type: PostgresChangeFilterType.eq,
-          column: 'user_id',
-          value: userId,
-        ),
-        callback: (_) => onChange(),
-      )
-      .subscribe();
+  RealtimeChannel listen(String userId, void Function() onChange) =>
+      _db
+          .channel('tasks:$userId')
+          .onPostgresChanges(
+            event: PostgresChangeEvent.all,
+            schema: 'public',
+            table: 'tasks',
+            filter: PostgresChangeFilter(
+              type: PostgresChangeFilterType.eq,
+              column: 'user_id',
+              value: userId,
+            ),
+            callback: (_) => onChange(),
+          )
+          .subscribe();
 
   Future<void> unlisten(RealtimeChannel channel) async {
     await _db.removeChannel(channel);

@@ -131,7 +131,10 @@ class TaskStore {
 
   /// Applies rows from sync_pull. A task with a queued change keeps the
   /// local copy: the push decides which edit wins.
-  Future<void> applyPulled(String userId, List<Map<String, dynamic>> rows) async {
+  Future<void> applyPulled(
+    String userId,
+    List<Map<String, dynamic>> rows,
+  ) async {
     final db = await _open;
     await db.transaction((txn) async {
       await _setOwner(txn, userId);

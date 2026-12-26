@@ -79,12 +79,8 @@ Color priorityColor(TaskPriority p, TaskColors c) => switch (p) {
 };
 
 /// A new open task.
-Task newTask(String title, DateTime due) => Task(
-  id: const Uuid().v4(),
-  title: title,
-  description: '',
-  dueDate: due,
-);
+Task newTask(String title, DateTime due) =>
+    Task(id: const Uuid().v4(), title: title, description: '', dueDate: due);
 
 /// Today at [hour] o'clock, or tomorrow if that time has passed.
 DateTime nextAt(int hour, DateTime now) {

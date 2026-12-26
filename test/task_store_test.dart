@@ -16,7 +16,11 @@ void main() {
     tags: ['travel', 'home'],
   );
 
-  Map<String, dynamic> serverRow(String id, {String title = 'From server', bool deleted = false}) => {
+  Map<String, dynamic> serverRow(
+    String id, {
+    String title = 'From server',
+    bool deleted = false,
+  }) => {
     'task_id': id,
     'title': title,
     'description': null,
@@ -94,7 +98,10 @@ void main() {
       serverRow('b2'),
     ]);
     var tasks = await store.loadAll('u1');
-    expect(tasks!.map((t) => t.title), containsAll(['Pack bags', 'From server']));
+    expect(
+      tasks!.map((t) => t.title),
+      containsAll(['Pack bags', 'From server']),
+    );
     final b2 = tasks.firstWhere((t) => t.id == 'b2');
     expect(b2.subtasks.single.title, 'Sub');
     expect(b2.tags, ['work']);

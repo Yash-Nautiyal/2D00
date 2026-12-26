@@ -27,8 +27,10 @@ void main() {
       // check them frame by frame. Debug builds only.
       if (kDebugMode) {
         timeDilation =
-            const int.fromEnvironment('SLOW_ANIMATIONS', defaultValue: 1)
-                .toDouble();
+            const int.fromEnvironment(
+              'SLOW_ANIMATIONS',
+              defaultValue: 1,
+            ).toDouble();
       }
       await SystemChrome.setPreferredOrientations([
         DeviceOrientation.portraitUp,

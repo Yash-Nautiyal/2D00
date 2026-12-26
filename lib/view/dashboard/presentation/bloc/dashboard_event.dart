@@ -130,4 +130,3 @@ class TasksChangedLocally extends DashboardEvent {
   final List<Task> tasks;
   const TasksChangedLocally(this.tasks);
 }
-

@@ -23,10 +23,8 @@ List<Task> sortTasks(List<Task> tasks, BrowseSort sort) {
           : a.dueDate.compareTo(b.dueDate),
     BrowseSort.title => a.title.toLowerCase().compareTo(b.title.toLowerCase()),
   };
-  return [...tasks]..sort(
-    (a, b) =>
-        isDone(a) != isDone(b) ? (isDone(a) ? 1 : -1) : by(a, b),
-  );
+  return [...tasks]
+    ..sort((a, b) => isDone(a) != isDone(b) ? (isDone(a) ? 1 : -1) : by(a, b));
 }
 
 /// Every tag with how many open tasks use it; busiest first.
@@ -37,9 +35,9 @@ List<(String, int)> tagCounts(List<Task> tasks) {
       counts[tag] = (counts[tag] ?? 0) + (isDone(t) ? 0 : 1);
     }
   }
-  return [for (final e in counts.entries) (e.key, e.value)]..sort(
-    (a, b) => b.$2 != a.$2 ? b.$2.compareTo(a.$2) : a.$1.compareTo(b.$1),
-  );
+  return [
+    for (final e in counts.entries) (e.key, e.value),
+  ]..sort((a, b) => b.$2 != a.$2 ? b.$2.compareTo(a.$2) : a.$1.compareTo(b.$1));
 }
 
 /// Tasks whose title, note, tags or subtasks contain [query]. A leading #
@@ -95,9 +93,10 @@ List<(DateTime, List<Task>)> doneByDay(List<Task> tasks) {
 List<String> addRecent(List<String> recent, String query) {
   final q = query.trim();
   if (q.isEmpty) return recent;
-  return [q, ...recent.where((r) => r.toLowerCase() != q.toLowerCase())]
-      .take(5)
-      .toList();
+  return [
+    q,
+    ...recent.where((r) => r.toLowerCase() != q.toLowerCase()),
+  ].take(5).toList();
 }
 
 /// Rail label for a list row: the time when due today, the date otherwise.

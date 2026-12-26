@@ -23,10 +23,25 @@ void main() {
 
   final tasks = [
     t('Late call', DateTime(2026, 11, 24, 9), tags: ['home']),
-    t('Big report', DateTime(2026, 11, 26, 9), p: TaskPriority.high, tags: ['work']),
-    t('Groceries', DateTime(2026, 11, 25, 18), note: 'milk and eggs', tags: ['home']),
+    t(
+      'Big report',
+      DateTime(2026, 11, 26, 9),
+      p: TaskPriority.high,
+      tags: ['work'],
+    ),
+    t(
+      'Groceries',
+      DateTime(2026, 11, 25, 18),
+      note: 'milk and eggs',
+      tags: ['home'],
+    ),
     t('Old done', DateTime(2026, 11, 20), done: true, tags: ['work']),
-    t('Done today', DateTime(2026, 11, 22), done: true, finished: DateTime(2026, 11, 25, 8)),
+    t(
+      'Done today',
+      DateTime(2026, 11, 22),
+      done: true,
+      finished: DateTime(2026, 11, 25, 8),
+    ),
   ];
   List<String> ids(List<Task> l) => l.map((x) => x.id).toList();
 
@@ -69,7 +84,10 @@ void main() {
   test('done week and days use finish time, falling back to due', () {
     expect(weekDone(tasks, now), [0, 1, 0, 0, 0, 0, 1]); // 19..25 Nov
     final days = doneByDay(tasks);
-    expect(days.map((d) => d.$1), [DateTime(2026, 11, 25), DateTime(2026, 11, 20)]);
+    expect(days.map((d) => d.$1), [
+      DateTime(2026, 11, 25),
+      DateTime(2026, 11, 20),
+    ]);
   });
 
   test('recent searches: newest first, no repeats, max 5', () {
