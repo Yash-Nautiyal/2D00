@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:task_app/core/navigation/app_routes.dart';
-import 'package:task_app/core/navigation/route_guard.dart';
+import 'package:task_app/core/core.dart';
 
 class NavigationService {
   static final GlobalKey<NavigatorState> navigatorKey =

@@ -1,0 +1,42 @@
+opt_out_usage
+default_platform(:android)
+
+PROJECT_ROOT = File.expand_path("../..", __dir__)
+AAB_PATH = File.join(PROJECT_ROOT, "build/app/outputs/bundle/release/app-release.aab")
+
+# Play already has versionCodes up to pubspec's "+4"; the offset keeps CI numbers above them.
+BUILD_NUMBER_OFFSET = 100
+
+# Only store binaries; the Play listing is edited in the Play Console.
+SKIP_LISTING = {
+  skip_upload_metadata: true,
+  skip_upload_changelogs: true,
+  skip_upload_images: true,
+  skip_upload_screenshots: true,
+}.freeze
+
+platform :android do
+  desc "Build a release AAB and upload it to the Play internal track"
+  desc "Version name comes from pubspec.yaml; on CI the build number is the run number + #{BUILD_NUMBER_OFFSET}"
+  lane :internal do
+    args = ["flutter", "build", "appbundle", "--release", "--dart-define-from-file=config.json"]
+    run_number = ENV["GITHUB_RUN_NUMBER"]
+    args << "--build-number=#{run_number.to_i + BUILD_NUMBER_OFFSET}" if run_number
+
+    Dir.chdir(PROJECT_ROOT) { sh(*args) }
+
+    upload_to_play_store(track: "internal", aab: AAB_PATH, **SKIP_LISTING)
+  end
+
+  desc "Promote the latest internal release to another track"
+  desc "Usage: fastlane promote to:production (default) | to:beta | to:alpha"
+  lane :promote do |options|
+    upload_to_play_store(
+      track: "internal",
+      track_promote_to: options[:to] || "production",
+      skip_upload_aab: true,
+      skip_upload_apk: true,
+      **SKIP_LISTING,
+    )
+  end
+end

@@ -49,12 +49,8 @@ class DbTaskList extends StatelessWidget {
             onEdit: () => showAddTaskDialog(priorityTask),
             onDelete: () => onDeleteTask(priorityTask.id),
             onToggleSubtask:
-                (subtaskId, value) => onCompleteSubtask(
-                  priorityTask.id,
-                  subtaskId,
-                  value,
-                  
-                ),
+                (subtaskId, value) =>
+                    onCompleteSubtask(priorityTask.id, subtaskId, value),
             onDeleteSubtask:
                 (subtaskId, taskId) => onDeleteSubtask(subtaskId, taskId),
           ),
@@ -80,11 +76,7 @@ class DbTaskList extends StatelessWidget {
                     task: task,
                     onToggleSubtask:
                         (subtaskId, value) =>
-                            onCompleteSubtask(
-                              task.id,
-                              subtaskId,
-                              value,
-                            ),
+                            onCompleteSubtask(task.id, subtaskId, value),
                     onDeleteSubtask:
                         (subtaskId, taskId) =>
                             onDeleteSubtask(subtaskId, taskId),

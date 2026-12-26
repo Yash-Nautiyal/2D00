@@ -51,10 +51,10 @@ class Task {
   final String description;
   final DateTime dueDate; // This will now include both date and time
   final TaskPriority priority;
-  TaskStatus status;
   final List<SubTask> subtasks;
   final List<String> tags;
   final DateTime? completedAt;
+  final String remind; // one of reminderOptions, e.g. '15 min'
 
   Task({
     required this.id,
@@ -63,10 +63,27 @@ class Task {
     required this.dueDate,
     this.completedAt,
     this.priority = TaskPriority.medium,
-    this.status = TaskStatus.todo,
     this.subtasks = const [],
     this.tags = const [],
+    this.remind = 'At due',
   });
+
+  /// Done is completedAt != null; late and in progress follow from the due
+  /// date and subtasks, so nothing stores a status.
+  TaskStatus get status => getTaskStatus(this, completedAt != null);
+
+  /// Ticked or un-ticked. Keeps the first completion time when already done.
+  Task withCompleted(bool done) => Task(
+    id: id,
+    title: title,
+    description: description,
+    dueDate: dueDate,
+    completedAt: done ? (completedAt ?? DateTime.now()) : null,
+    priority: priority,
+    subtasks: subtasks,
+    tags: tags,
+    remind: remind,
+  );
 
   Task copyWith({
     String? id,
@@ -75,9 +92,9 @@ class Task {
     DateTime? dueDate,
     DateTime? completedAt,
     TaskPriority? priority,
-    TaskStatus? status,
     List<SubTask>? subtasks,
     List<String>? tags,
+    String? remind,
   }) {
     return Task(
       id: id ?? this.id,
@@ -86,9 +103,9 @@ class Task {
       dueDate: dueDate ?? this.dueDate,
       completedAt: completedAt ?? this.completedAt,
       priority: priority ?? this.priority,
-      status: status ?? this.status,
       subtasks: subtasks ?? this.subtasks,
       tags: tags ?? this.tags,
+      remind: remind ?? this.remind,
     );
   }
 
@@ -100,9 +117,9 @@ class Task {
       'dueDate': dueDate.toUtc().toIso8601String(),
       'completedAt': completedAt?.toUtc().toIso8601String(),
       'priority': getPriorityText(priority).toLowerCase(),
-      'status': getTaskStatusString(status),
       'subtasks': subtasks.map((st) => st.toJson()).toList(),
       'tags': tags,
+      'remind': remind,
     };
   }
 
@@ -122,18 +139,6 @@ class Task {
         (e) => e.toString().split('.').last == json['priority'],
         orElse: () => TaskPriority.medium,
       ),
-      status:
-          json['status'].toString().toLowerCase() == 'pending'
-              ? TaskStatus.overdue
-              : TaskStatus.values.firstWhere(
-                (e) =>
-                    e.toString().split('.').last.toLowerCase() ==
-                    json['status']
-                        .toString()
-                        .replaceFirst("-", '')
-                        .toLowerCase(),
-                orElse: () => TaskStatus.todo,
-              ),
       subtasks:
           (json['subtasks'] != null ? json['subtasks'] as List<dynamic> : [])
               .map((st) => SubTask.fromJson(st as Map<String, dynamic>))
@@ -142,6 +147,7 @@ class Task {
           (json['tags'] != null ? json['tags'] as List<dynamic> : [])
               .map((e) => e as String)
               .toList(),
+      remind: json['remind'] as String? ?? 'At due',
     );
   }
 
@@ -149,7 +155,7 @@ class Task {
     return Task(
       id: json['task_id'] as String,
       title: json['title'] as String,
-      description: json['description'] as String,
+      description: json['description'] as String? ?? '',
       dueDate: DateTime.parse(json['due_date'] as String).toLocal(),
       completedAt:
           (json['completed_at'] == null ||
@@ -161,18 +167,6 @@ class Task {
         (e) => e.toString().split('.').last == json['priority'],
         orElse: () => TaskPriority.medium,
       ),
-      status:
-          json['status'].toString().toLowerCase() == 'pending'
-              ? TaskStatus.overdue
-              : TaskStatus.values.firstWhere(
-                (e) =>
-                    e.toString().split('.').last.toLowerCase() ==
-                    json['status']
-                        .toString()
-                        .replaceFirst("-", '')
-                        .toLowerCase(),
-                orElse: () => TaskStatus.todo,
-              ),
       subtasks:
           (json['subtasks'] != null ? json['subtasks'] as List<dynamic> : [])
               .map((st) => SubTask.fromJson(st as Map<String, dynamic>))
@@ -181,6 +175,7 @@ class Task {
           (json['tags'] != null ? json['tags'] as List<dynamic> : [])
               .map((e) => e as String)
               .toList(),
+      remind: json['remind'] as String? ?? 'At due',
     );
   }
 }

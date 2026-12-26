@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
-import 'package:task_app/core/common/notification/fcm_service.dart';
+import 'package:task_app/core/core.dart';
 
 part 'auth_event.dart';
 part 'auth_state.dart';
@@ -24,6 +24,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     _authSubscription = Supabase.instance.client.auth.onAuthStateChange.listen((
       event,
     ) {
+      if (event.event == AuthChangeEvent.signedOut) TaskStore.instance.clear();
       final session = Supabase.instance.client.auth.currentSession;
       if (session != null) {
         add(AuthLoggedIn());

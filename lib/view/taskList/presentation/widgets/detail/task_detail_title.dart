@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../../../core/data/models/task_model.dart' show Task, TaskStatus;
-import '../../../../../core/theme/app_pallete.dart';
+import 'package:task_app/core/core.dart';
 
 class TaskDetailTitle extends StatelessWidget {
   final Task latest;

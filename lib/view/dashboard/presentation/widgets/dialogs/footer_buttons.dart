@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:task_app/core/common/components/custom_textbutton.dart';
+import 'package:task_app/core/common/widgets/custom_textbutton.dart';
 
 class FooterButtons extends StatelessWidget {
   final ThemeData theme;

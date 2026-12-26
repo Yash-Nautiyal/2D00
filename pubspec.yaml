@@ -16,7 +16,7 @@ publish_to: "none" # Remove this line if you wish to publish to pub.dev
 # https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html
 # In Windows, build-name is used as the major, minor, and patch parts
 # of the product and file versions while build-number is used as the build suffix.
-version: 1.0.0+1
+version: 1.0.0+4
 
 environment:
   sdk: ^3.7.2
@@ -47,7 +47,7 @@ dependencies:
   textfield_tags: ^3.0.1
   scrollview_observer: ^1.26.1
   dropdown_button2: ^2.3.9
-  google_fonts: ^6.2.1
+  google_fonts:
   flutter_native_splash: ^2.4.6
   supabase_flutter: ^2.3.4
   equatable: ^2.0.7
@@ -63,6 +63,7 @@ dependencies:
   firebase_crashlytics: ^5.2.0
   firebase_analytics: ^12.3.0
   app_links: ^6.4.0
+  sqflite: ^2.4.2+1
 
 dev_dependencies:
   flutter_test:
@@ -74,6 +75,7 @@ dev_dependencies:
   # package. See that file for information about deactivating specific lint
   # rules and activating additional ones.
   flutter_lints: ^5.0.0
+  sqflite_common_ffi: ^2.4.0+3
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
@@ -90,12 +92,13 @@ flutter:
     - assets/images/
     - assets/logo/
     - assets/icons/
-    - assets/icons/illustrations/
     - assets/icons/nav/
-    - assets/icons/common/
-    - assets/icons/arrow/
     - assets/icons/setting/
+    - assets/icons/illustrations/
+    - assets/icons/common/bold/
+    - assets/icons/common/outline/
     - assets/icons/common/solid/
+    - assets/icons/common/duotone/
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images

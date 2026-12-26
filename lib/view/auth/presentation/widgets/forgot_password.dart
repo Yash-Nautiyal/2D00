@@ -1,10 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_svg/flutter_svg.dart';
-import 'package:task_app/core/common/components/custom_textbutton.dart';
-import 'package:task_app/core/common/components/custom_textfield.dart';
-import 'package:task_app/core/common/components/dialog/snackbar_dialog.dart';
-import 'package:task_app/core/navigation/app_routes.dart';
+import 'package:task_app/core/core.dart';
 import 'package:task_app/view/auth/presentation/bloc/auth_bloc.dart';
 
 class ForgotPassword extends StatefulWidget {
@@ -62,9 +58,7 @@ class _ForgotPasswordState extends State<ForgotPassword> {
               children: [
                 Align(
                   alignment: Alignment.center,
-                  child: SvgPicture.asset(
-                    'assets/icons/illustrations/ic-password.svg',
-                  ),
+                  child: AppSvgBuilder(AssetsHelper.passwordSvg),
                 ),
                 const SizedBox(height: 10),
                 Text(
@@ -117,11 +111,10 @@ class _ForgotPasswordState extends State<ForgotPassword> {
                                     : theme.colorScheme.tertiary,
                             child: Text(
                               isLoading ? "Sending..." : "Send Request",
-                              style: theme.textTheme.labelLarge
-                                  ?.copyWith(
-                                    color: theme.scaffoldBackgroundColor,
-                                    fontSize: 16,
-                                  ),
+                              style: theme.textTheme.labelLarge?.copyWith(
+                                color: theme.scaffoldBackgroundColor,
+                                fontSize: 16,
+                              ),
                             ),
                           );
                         },

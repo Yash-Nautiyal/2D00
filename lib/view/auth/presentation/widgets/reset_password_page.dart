@@ -1,9 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
-import 'package:task_app/core/common/components/custom_textbutton.dart';
-import 'package:task_app/core/common/components/custom_textfield.dart';
-import 'package:task_app/core/common/components/dialog/snackbar_dialog.dart';
-import 'package:task_app/core/navigation/app_routes.dart';
+import 'package:task_app/core/core.dart';
 
 class ResetPasswordPage extends StatefulWidget {
   const ResetPasswordPage({super.key});
@@ -45,10 +42,9 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
         'Password updated. Please sign in again.',
         SnackbarType.success,
       );
-      Navigator.of(context).pushNamedAndRemoveUntil(
-        AppRoutes.auth,
-        (route) => false,
-      );
+      Navigator.of(
+        context,
+      ).pushNamedAndRemoveUntil(AppRoutes.auth, (route) => false);
     } on AuthException catch (e) {
       if (!mounted) return;
       showAnimatedSnackbar(context, e.message, SnackbarType.error);

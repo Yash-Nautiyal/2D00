@@ -1,9 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:task_app/core/common/components/custom_textbutton.dart';
-import 'package:task_app/core/common/components/custom_textfield.dart';
-import 'package:task_app/core/common/components/dialog/snackbar_dialog.dart'
-    show SnackbarType, showAnimatedSnackbar;
-import 'package:task_app/core/navigation/navigation_service.dart';
+import 'package:task_app/core/core.dart';
 import 'package:task_app/view/auth/presentation/bloc/auth_bloc.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 

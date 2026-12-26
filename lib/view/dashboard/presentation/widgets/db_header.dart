@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:task_app/core/common/components/animated_gradient_text.dart';
-import 'package:task_app/core/theme/app_pallete.dart';
+import 'package:task_app/core/core.dart';
 
 class DbHeader extends StatelessWidget {
   final ThemeData theme;

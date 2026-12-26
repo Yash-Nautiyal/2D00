@@ -11,12 +11,13 @@ class AppPallete {
     "Dark": infoDark,
     "Darker": infoDarker,
   };
+  // Brand green #00A76F (the success scale #22C55E is too light for white text).
   static const green = {
-    "Lighter": successLighter,
-    "Light": successLight,
-    "Main": successMain,
-    "Dark": successDark,
-    "Darker": successDarker,
+    "Lighter": primaryLighter,
+    "Light": primaryLight,
+    "Main": primaryMain,
+    "Dark": primaryDark,
+    "Darker": primaryDarker,
   };
   static const purple = {
     "Lighter": secondaryLighter,

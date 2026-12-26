@@ -92,12 +92,7 @@ class DashboardUpdateSubTaskStatusEvent extends DashboardEvent {
     required this.isCompleted,
   });
   @override
-  List<Object> get props => [
-    taskId,
-    subtaskId,
-    userId,
-    isCompleted,
-  ];
+  List<Object> get props => [taskId, subtaskId, userId, isCompleted];
 }
 
 class DashboardUpdateTaskStatusEvent extends DashboardEvent {
@@ -115,7 +110,23 @@ class DashboardUpdateTaskStatusEvent extends DashboardEvent {
   List<Object> get props => [taskId, isCompleted, userId];
 }
 
-class TaskUpdatedFromDb extends DashboardEvent {
-  final Task task;
-  const TaskUpdatedFromDb(this.task);
+/// Moves tasks to [day], keeping each task's time of day.
+class DashboardRescheduleTasksEvent extends DashboardEvent {
+  final String userId;
+  final List<String> taskIds;
+  final DateTime day;
+
+  const DashboardRescheduleTasksEvent({
+    required this.userId,
+    required this.taskIds,
+    required this.day,
+  });
+
+  @override
+  List<Object> get props => [userId, taskIds, day];
+}
+
+class TasksChangedLocally extends DashboardEvent {
+  final List<Task> tasks;
+  const TasksChangedLocally(this.tasks);
 }

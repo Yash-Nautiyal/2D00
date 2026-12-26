@@ -1,8 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:supabase_flutter/supabase_flutter.dart' show Supabase;
-import 'package:task_app/core/data/models/task_filter.dart';
-import 'package:task_app/core/theme/app_pallete.dart';
-import 'package:task_app/core/data/models/task_model.dart';
+import 'package:task_app/core/core.dart';
 import 'package:task_app/view/dashboard/presentation/widgets/dialogs/add_task_dialog.dart';
 
 Color getPriorityColor(TaskPriority priority) {
@@ -137,60 +134,6 @@ void showAddTaskDialog({
   );
 }
 
-// Add these functions after the existing functions in task_actions.dart
-
-Future<List<Task>> fetchUserTasks(String userId) async {
-  try {
-    final response = await Supabase.instance.client.rpc(
-      'get_user_tasks',
-      params: {'uid': userId},
-    );
-    if (response == null || (response is List && response.isEmpty)) return [];
-    return (response as List)
-        .map((t) => Task.fromJson(t as Map<String, dynamic>))
-        .toList();
-  } catch (e) {
-    debugPrint('Error fetching tasks: $e');
-    return []; // Return an empty list in case of error
-  }
-}
-
-Future<void> createTaskOnServer(String userId, Task task) async {
-  try {
-    await Supabase.instance.client.rpc(
-      'add_task',
-      params: {'uid': userId, 't': task.toJson()},
-    );
-  } catch (e) {
-    debugPrint('Error creating task: $e');
-    throw Exception('Failed to create task');
-  }
-}
-
-Future<void> updateTaskOnServer(String userId, Task task) async {
-  try {
-    await Supabase.instance.client.rpc(
-      'update_task',
-      params: {'uid': userId, 't': task.toJson(), 'delete_missing': true},
-    );
-  } catch (e) {
-    debugPrint('Error updating task: $e');
-    throw Exception('Failed to update task');
-  }
-}
-
-Future<void> deleteTaskOnServer(String userId, String taskId) async {
-  try {
-    await Supabase.instance.client.rpc(
-      'delete_task',
-      params: {'uid': userId, 'tid': taskId},
-    );
-  } catch (e) {
-    debugPrint('Error deleting task: $e');
-    throw Exception('Failed to delete task');
-  }
-}
-
 List<Task> getSortedTasks(List<Task> tasks) {
   return List<Task>.from(tasks)..sort((a, b) {
     // First put completed tasks at the end
@@ -291,7 +234,7 @@ TaskStatus getTaskStatus(Task task, bool isCompleted) {
   } else if (task.subtasks.any((s) => s.isCompleted)) {
     return TaskStatus.inProgress;
   } else {
-    return TaskStatus.inProgress;
+    return TaskStatus.todo;
   }
 }
 
@@ -305,50 +248,5 @@ String getTaskStatusString(TaskStatus status) {
       return "pending";
     case TaskStatus.todo:
       return "todo";
-  }
-}
-
-// Mark a task as completed or in progress
-Future<void> updateTaskStatusOnServer(String taskId, String status) async {
-  try {
-    await Supabase.instance.client.rpc(
-      'update_task_status',
-      params: {'tid': taskId, 'new_status': status},
-    );
-  } catch (e) {
-    // print('Error updating task status: $e');
-    throw Exception('Failed to update task status');
-  }
-}
-
-// Mark a subtask as completed or not
-Future<void> updateSubtaskStatusOnServer(
-  String subtaskId,
-  bool isCompleted,
-) async {
-  try {
-    await Supabase.instance.client.rpc(
-      'set_subtask_status',
-      params: {'p_sid': subtaskId.trim(), 'p_completed': isCompleted},
-    );
-    // print('rows affected: ${up}');
-    // print(
-    //   " Subtask status updated: $isCompleted for subtask with ID $subtaskId",
-    // );
-  } catch (e) {
-    // print('Error updating subtask status: $e');
-    throw Exception('Failed to update subtask status');
-  }
-}
-
-Future<void> deleteSubtaskOnServer(String subtaskId) async {
-  try {
-    await Supabase.instance.client.rpc(
-      'delete_subtask',
-      params: {'sid': subtaskId},
-    );
-  } catch (e) {
-    // print('Error deleting subtask: $e');
-    throw Exception('Failed to delete subtask');
   }
 }

@@ -65,5 +65,4 @@ class DefaultFirebaseOptions {
     storageBucket: 'task-notification-badec.firebasestorage.app',
     iosBundleId: 'tech.app2doo',
   );
-
 }

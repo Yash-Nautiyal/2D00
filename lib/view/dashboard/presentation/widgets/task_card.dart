@@ -1,12 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_svg/flutter_svg.dart';
-import 'package:task_app/core/actions/date_time_actions.dart'
-    show formatDateTime;
-import 'package:task_app/core/actions/task_actions.dart'
-    show getPriorityColor, getStatusColor;
-import 'package:task_app/core/data/models/task_model.dart';
-import 'package:task_app/core/theme/app_pallete.dart';
+import 'package:task_app/core/core.dart';
 import 'package:task_app/view/dashboard/presentation/bloc/dashboard_bloc.dart';
 import 'package:task_app/view/dashboard/presentation/widgets/dialogs/delete_dialog.dart';
 import 'package:task_app/view/taskList/presentation/widgets/task_grid_card.dart';
@@ -280,23 +274,17 @@ class _TaskCardState extends State<TaskCard>
                           ),
                         ),
                         IconButton(
-                          icon: SvgPicture.asset(
-                            'assets/icons/common/solid/ic-solar_pen-bold.svg',
-                            colorFilter: ColorFilter.mode(
-                              theme.colorScheme.primaryContainer,
-                              BlendMode.srcIn,
-                            ),
+                          icon: AppSvgBuilder(
+                            AssetsHelper.penBoldSvg,
+                            color: theme.colorScheme.primaryContainer,
                             width: 20,
                           ),
                           onPressed: () => widget.onEdit.call(),
                         ),
                         IconButton(
-                          icon: SvgPicture.asset(
-                            'assets/icons/common/solid/ic-solar_trash-bin-trash-bold.svg',
-                            colorFilter: ColorFilter.mode(
-                              theme.colorScheme.error,
-                              BlendMode.srcIn,
-                            ),
+                          icon: AppSvgBuilder(
+                            AssetsHelper.binBoldSvg,
+                            color: theme.colorScheme.error,
                             width: 20,
                           ),
                           onPressed: () => _deleteSubtask(subtask.id),
@@ -331,12 +319,9 @@ class _TaskCardState extends State<TaskCard>
                             ),
                             child: Row(
                               children: [
-                                SvgPicture.asset(
-                                  'assets/icons/arrow/ic-solid-check-one.svg',
-                                  colorFilter: ColorFilter.mode(
-                                    AppPallete.successMain,
-                                    BlendMode.srcIn,
-                                  ),
+                                AppSvgBuilder(
+                                  AssetsHelper.solidCheckSvg,
+                                  color: AppPallete.successMain,
                                   width: 20,
                                 ),
                                 const SizedBox(width: 6),
@@ -366,8 +351,8 @@ class _TaskCardState extends State<TaskCard>
                           ),
                           child: Row(
                             children: [
-                              SvgPicture.asset(
-                                'assets/icons/ic-calender.svg',
+                              AppSvgBuilder(
+                                AssetsHelper.calendarDuotoneSvg,
                                 color: theme.dividerColor,
                               ),
                               const SizedBox(width: 6),
@@ -386,24 +371,18 @@ class _TaskCardState extends State<TaskCard>
                     const Spacer(),
                     if (widget.task.status != TaskStatus.completed)
                       IconButton(
-                        icon: SvgPicture.asset(
-                          'assets/icons/common/solid/ic-solar_pen-bold.svg',
-                          colorFilter: ColorFilter.mode(
-                            theme.colorScheme.primaryContainer,
-                            BlendMode.srcIn,
-                          ),
+                        icon: AppSvgBuilder(
+                          AssetsHelper.penBoldSvg,
+                          color: theme.colorScheme.primaryContainer,
                           width: 20,
                         ),
                         onPressed: () => widget.onEdit.call(),
                       ),
                     if (widget.task.status != TaskStatus.completed)
                       IconButton(
-                        icon: SvgPicture.asset(
-                          'assets/icons/common/solid/ic-solar_trash-bin-trash-bold.svg',
-                          colorFilter: ColorFilter.mode(
-                            theme.colorScheme.error,
-                            BlendMode.srcIn,
-                          ),
+                        icon: AppSvgBuilder(
+                          AssetsHelper.binBoldSvg,
+                          color: theme.colorScheme.error,
                           width: 20,
                         ),
                         onPressed: _deleteTask,

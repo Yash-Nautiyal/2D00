@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:task_app/core/common/components/home_appbar.dart';
+import 'package:task_app/core/common/widgets/home_appbar.dart';
 import 'package:task_app/view/auth/presentation/widgets/signin_page.dart';
 
 class AuthView extends StatelessWidget {

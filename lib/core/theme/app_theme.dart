@@ -1,8 +1,7 @@
 import 'package:google_fonts/google_fonts.dart' show GoogleFonts;
-import 'package:task_app/core/theme/app_pallete.dart';
+import 'package:task_app/core/core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:task_app/core/theme/app_typography.dart';
 
 class AppTheme {
   static ThemeData lightTheme = buildTheme(brightness: Brightness.light);
@@ -71,6 +70,10 @@ ThemeData buildTheme({
   return ThemeData(
     useMaterial3: true,
     brightness: brightness,
+    extensions: [
+      (brightness == Brightness.dark ? TaskColors.dark : TaskColors.light)
+          .withAccent(Map<String, Color>.from(colorscheme)),
+    ],
     primaryColor: colorscheme["Main"],
     scaffoldBackgroundColor:
         brightness == Brightness.dark ? AppPallete.grey900 : AppPallete.white,

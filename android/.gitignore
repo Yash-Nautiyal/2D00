@@ -12,3 +12,8 @@ GeneratedPluginRegistrant.java
 key.properties
 **/*.keystore
 **/*.jks
+
+# fastlane / bundler
+/vendor/
+/.bundle/
+/fastlane/report.xml

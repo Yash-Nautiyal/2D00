@@ -1,9 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:task_app/core/common/components/custom_textbutton.dart';
-import 'package:task_app/core/common/components/custom_textfield.dart';
-import 'package:task_app/core/common/components/dialog/snackbar_dialog.dart';
-import 'package:task_app/core/navigation/app_routes.dart';
-import 'package:task_app/core/navigation/navigation_service.dart';
+import 'package:task_app/core/core.dart';
 import 'package:task_app/view/auth/presentation/bloc/auth_bloc.dart'
     show
         AuthBloc,

@@ -1,0 +1,4 @@
+package_name("tech.app2doo")
+
+# Play Console service-account key. CI writes it to a temp file and sets PLAY_JSON_KEY_PATH.
+json_key_file(ENV["PLAY_JSON_KEY_PATH"])
